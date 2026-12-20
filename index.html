@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>THE BELL. — Coming Soon</title>
+<style>
+@font-face{font-family:'Archivo Black';src:url('fonts/ArchivoBlack-Regular.ttf') format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'Inter';src:url('fonts/Inter-var.ttf') format('truetype');font-weight:100 900;font-display:block}
+:root{--ink:#0A0A0C;--acid:#E6FF00;--white:#fff;--line:#2a2a32;--muted:#b9b9c4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--white);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;position:relative;isolation:isolate}
+/* grid backdrop + glow */
+.page::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(120% 90% at 50% 40%,#000 30%,transparent 100%)}
+.page::after{content:"";position:absolute;z-index:-1;width:60vmax;height:60vmax;right:-22vmax;top:-10vmax;border-radius:50%;background:radial-gradient(circle,rgba(230,255,0,.16) 0%,rgba(230,255,0,0) 62%)}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--acid);color:var(--ink);overflow:hidden;white-space:nowrap;height:42px;display:flex;align-items:center;border-bottom:3px solid var(--ink)}
+.ticker .track{display:flex;flex:none;animation:scroll 40s linear infinite;will-change:transform}
+.ticker .grp{display:flex;align-items:center;flex:none}
+.ticker span{font-family:'Archivo Black',Impact,sans-serif;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:0 22px}
+.ticker i{font-style:normal;display:inline-block;width:10px;height:10px;background:var(--ink);transform:rotate(45deg);flex:none}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px clamp(20px,4.5vw,64px) 0}
+.logo{font-family:'Archivo Black',Impact,sans-serif;line-height:1;white-space:nowrap;letter-spacing:-.03em;display:inline-flex;align-items:baseline;padding-right:.08em}
+.logo .dot{display:inline-block;background:var(--acid);width:.2em;height:.2em;margin-left:.07em;flex:none}
+.logo.sm{font-size:30px}
+.badge{font-weight:800;font-size:12px;letter-spacing:.18em;background:var(--acid);color:var(--ink);padding:7px 11px;border-radius:3px;white-space:nowrap}
+
+/* ---------- hero ---------- */
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding:20px clamp(20px,4.5vw,64px) 28px}
+.hero-logo{font-size:clamp(64px,9.2vw,140px);margin-bottom:6px}
+.top .logo.sm{font-size:30px}
+.kicker{display:flex;align-items:center;gap:12px;font-weight:700;font-size:13px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+.kicker b{width:34px;height:3px;background:var(--acid);display:inline-block}
+
+.coming{font-family:'Archivo Black',Impact,sans-serif;text-transform:uppercase;line-height:.86;letter-spacing:-.02em;margin:26px 0 22px;display:flex;flex-direction:column;gap:.06em}
+.coming .word{display:flex;white-space:nowrap}
+.coming .ch{display:inline-block;font-size:clamp(74px,10.6vw,168px);animation:drop .7s cubic-bezier(.2,.9,.25,1.2) both, wave 3.6s ease-in-out infinite;animation-delay:calc(var(--i) * .06s), calc(1s + var(--i) * .12s);transform-origin:50% 100%}
+.coming .w2 .ch{color:var(--acid)}
+.coming .w2{transform:translateX(clamp(10px,3vw,48px)) skewX(-6deg)}
+.coming .w1 .ch:nth-child(even){-webkit-text-stroke:2.5px var(--white);color:transparent}
+@keyframes drop{from{opacity:0;transform:translateY(-.5em) rotate(-8deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes wave{0%,100%{transform:translateY(0)}8%{transform:translateY(-.08em) rotate(-2deg)}16%{transform:translateY(0)}}
+
+.tag{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tag p{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(22px,2.4vw,36px);letter-spacing:-.01em;line-height:1.1}
+.tag p em{font-style:normal;color:var(--acid)}
+.cat{display:inline-flex;align-items:center;gap:10px;background:var(--acid);color:var(--ink);font-family:'Archivo Black',Impact,sans-serif;font-size:15px;letter-spacing:.06em;padding:8px 14px;border-left:6px solid #FF2E4C;white-space:nowrap}
+.cat::before{content:"";width:9px;height:9px;background:var(--ink)}
+
+/* ---------- bell ---------- */
+.bellwrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:420px}
+.bellwrap svg{width:min(100%,460px);height:auto;overflow:visible}
+.bell{transform-origin:200px 58px;animation:ring 3.2s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:rotate(0)}6%{transform:rotate(13deg)}14%{transform:rotate(-11deg)}22%{transform:rotate(8deg)}30%{transform:rotate(-6deg)}38%{transform:rotate(3deg)}46%{transform:rotate(-1deg)}54%{transform:rotate(0)}}
+.clap{transform-origin:200px 250px;animation:clap 3.2s ease-in-out infinite}
+@keyframes clap{0%,100%{transform:rotate(0)}6%{transform:rotate(-16deg)}14%{transform:rotate(14deg)}22%{transform:rotate(-10deg)}30%{transform:rotate(7deg)}38%{transform:rotate(-3deg)}46%{transform:rotate(0)}}
+.snd{opacity:0;transform-origin:200px 250px;animation:snd 3.2s ease-out infinite}
+.snd.s2{animation-delay:.25s}
+@keyframes snd{0%{opacity:0;transform:scale(.85)}8%{opacity:.9}45%{opacity:0;transform:scale(1.18)}100%{opacity:0}}
+.orbit{transform-origin:200px 250px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sticker{position:absolute;right:2%;bottom:6%;background:var(--white);color:var(--ink);font-family:'Archivo Black',Impact,sans-serif;text-align:center;padding:14px 16px 12px;transform:rotate(7deg);box-shadow:8px 8px 0 var(--acid);line-height:1}
+.sticker small{display:block;font-family:'Inter',sans-serif;font-weight:800;font-size:11px;letter-spacing:.2em;margin-bottom:6px}
+.sticker b{display:block;font-size:44px}
+.sticker span{display:block;font-size:15px;letter-spacing:.08em;margin-top:5px}
+
+/* ---------- bottom strip ---------- */
+.info{display:grid;grid-template-columns:1fr 1.1fr 1.25fr;border-top:1px solid var(--line);margin:0 clamp(20px,4.5vw,64px)}
+.info div{padding:18px 0 20px;display:flex;flex-direction:column;gap:6px}
+.info div+div{padding-left:28px;border-left:1px solid var(--line)}
+.info small{font-weight:800;font-size:11.5px;letter-spacing:.22em;color:var(--acid);text-transform:uppercase}
+.info b{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(18px,1.7vw,26px);letter-spacing:-.01em}
+.count{font-variant-numeric:tabular-nums}
+.count span{white-space:nowrap}
+.info .apps{white-space:nowrap}
+.foot{display:flex;justify-content:space-between;gap:12px;padding:12px clamp(20px,4.5vw,64px) 16px;font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#8d8d98;text-transform:uppercase}
+.foot .sq{display:inline-block;width:8px;height:8px;background:var(--acid);margin-right:8px}
+
+/* ---------- mobile ---------- */
+@media (max-width:820px){
+  .ticker{height:36px}
+  .ticker span{font-size:12.5px;padding:0 16px}
+  .top{padding-top:18px}
+  .top .logo.sm{font-size:24px}
+  .badge{font-size:10px;padding:6px 8px;letter-spacing:.14em}
+  main{grid-template-columns:1fr;gap:0;padding:18px 20px 18px}
+  .kicker{font-size:11px;letter-spacing:.2em;margin-bottom:12px}
+  .hero-logo{font-size:clamp(48px,16vw,68px)}
+  .kicker{margin-top:4px}
+  .coming{margin:18px 0 16px}
+  .coming .ch{font-size:clamp(58px,20vw,84px)}
+  .coming .w1 .ch:nth-child(even){-webkit-text-stroke:2px var(--white)}
+  .coming .w2{transform:translateX(14px) skewX(-6deg)}
+  .tag{gap:12px}
+  .tag p{font-size:22px}
+  .cat{font-size:12.5px;padding:7px 10px}
+  .bellwrap{min-height:0;margin-top:14px;justify-content:flex-end;padding-right:6px}
+  .bellwrap svg{width:56%;max-width:220px;margin-right:auto}
+  .sticker{right:0;bottom:2%;padding:10px 12px 9px;box-shadow:6px 6px 0 var(--acid)}
+  .sticker small{font-size:9px}
+  .sticker b{font-size:32px}
+  .sticker span{font-size:12px}
+  .info{grid-template-columns:1fr 1fr;margin:0 20px}
+  .info div{padding:12px 0}
+  .info div+div{padding-left:16px}
+  .info div:nth-child(3){grid-column:1 / 3;border-left:0;border-top:1px solid var(--line);padding-left:0;flex-direction:row;align-items:baseline;gap:12px}
+  .info div:nth-child(3) small{white-space:nowrap}
+  .info b{font-size:17px}
+  .info .apps{font-size:15px}
+  .foot{padding:10px 20px 14px;font-size:9.5px;letter-spacing:.14em;flex-direction:column;gap:6px}
+}
+@media (max-width:820px) and (max-height:880px){
+  .bellwrap{margin-top:8px}
+  .bellwrap svg{max-width:196px}
+  .coming{margin:14px 0 12px}
+  .foot{padding:8px 20px 12px}
+}
+@media (max-width:820px) and (max-height:760px){
+  .bellwrap svg{max-width:160px}
+  .coming .ch{font-size:clamp(50px,17vw,70px)}
+}
+@media (min-width:821px) and (max-height:780px){
+  .bellwrap{min-height:320px}
+  .bellwrap svg{width:min(100%,360px)}
+  .top{padding-top:16px}
+  main{padding-top:8px;padding-bottom:14px}
+  .coming{margin:16px 0 14px}
+  .info div{padding:12px 0 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .snd{opacity:.55}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="ticker" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+
+  <header class="top">
+    <div class="logo sm" aria-label="THE BELL.">THE BELL<span class="dot"></span></div>
+    <div class="badge">DIGITAL ONLY</div>
+  </header>
+
+  <main>
+    <section>
+      <div class="kicker"><b></b>Online school magazine</div>
+      <h1 class="logo hero-logo" aria-label="THE BELL.">THE BELL<span class="dot"></span></h1>
+
+      <div class="coming" aria-label="Coming soon">
+        <div class="word w1" aria-hidden="true"><span class="ch" style="--i:0">C</span><span class="ch" style="--i:1">O</span><span class="ch" style="--i:2">M</span><span class="ch" style="--i:3">I</span><span class="ch" style="--i:4">N</span><span class="ch" style="--i:5">G</span></div>
+        <div class="word w2" aria-hidden="true"><span class="ch" style="--i:6">S</span><span class="ch" style="--i:7">O</span><span class="ch" style="--i:8">O</span><span class="ch" style="--i:9">N</span></div>
+      </div>
+
+      <div class="tag">
+        <p>More than <em>just</em> school news</p>
+        <span class="cat">SCHOOL REPORT</span>
+      </div>
+    </section>
+
+    <div class="bellwrap" aria-hidden="true">
+      <svg viewBox="0 0 400 420">
+        <circle class="orbit" cx="200" cy="250" r="176" fill="none" stroke="#E6FF00" stroke-width="2" stroke-dasharray="3 14" opacity=".55"/>
+        <circle cx="200" cy="250" r="150" fill="#E6FF00" opacity=".06"/>
+        <g class="snd"><path d="M70 170a150 150 0 0 0-20 130" fill="none" stroke="#E6FF00" stroke-width="7" stroke-linecap="round"/><path d="M330 170a150 150 0 0 1 20 130" fill="none" stroke="#E6FF00" stroke-width="7" stroke-linecap="round"/></g>
+        <g class="snd s2"><path d="M40 150a190 190 0 0 0-22 170" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M360 150a190 190 0 0 1 22 170" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+        <g class="bell">
+          <circle cx="200" cy="52" r="14" fill="none" stroke="#fff" stroke-width="8"/>
+          <path d="M200 66v18" stroke="#fff" stroke-width="8"/>
+          <path d="M200 84c-62 0-92 44-92 112 0 52-14 84-34 104h252c-20-20-34-52-34-104 0-68-30-112-92-112z" fill="#E6FF00" stroke="#0A0A0C" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M146 150c-8 22-10 46-10 70" fill="none" stroke="#0A0A0C" stroke-width="7" stroke-linecap="round" opacity=".28"/>
+          <rect x="62" y="298" width="276" height="22" rx="6" fill="#fff"/>
+          <g class="clap"><path d="M200 322v22" stroke="#fff" stroke-width="8"/><circle cx="200" cy="356" r="17" fill="#fff"/></g>
+        </g>
+      </svg>
+      <div class="sticker"><small>FIRST ISSUE</small><b>25</b><span>JAN 2027</span></div>
+    </div>
+  </main>
+
+  <section class="info">
+    <div><small>First issue</small><b>25 January 2027</b></div>
+    <div><small>Countdown</small><b class="count" id="count"><span id="cd">—</span> <span id="ch"></span></b></div>
+    <div><small>On the way</small><b class="apps">Website · iOS app · Android app</b></div>
+  </section>
+
+  <footer class="foot">
+    <span><i class="sq"></i>THE BELL. · Digital only</span>
+    <span>School Report · The only category</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ticker: build two identical groups so the loop is seamless
+  var items = ["Coming soon","THE BELL.","More than just school news","School Report","First issue 25 January 2027","Digital only","Website & apps on the way"];
+  var g = "";
+  items.forEach(function(t){ g += "<span>" + t.replace(/&/g,"&amp;") + "</span><i></i>"; });
+  var track = document.getElementById("track");
+  track.innerHTML = '<div class="grp">' + g + g + '</div><div class="grp">' + g + g + '</div>';
+
+  // countdown to 25 January 2027, 00:00 UK time (GMT in January)
+  var target = Date.UTC(2027, 0, 25, 0, 0, 0);
+  var el = document.getElementById("count");
+  function tick(){
+    var ms = target - Date.now();
+    if (ms <= 0) { document.getElementById("cd").textContent = "Out now"; document.getElementById("ch").textContent = ""; return; }
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000);
+    document.getElementById("cd").textContent = d + (d === 1 ? " day" : " days");
+    document.getElementById("ch").textContent = "· " + h + (h === 1 ? " hr" : " hrs") + " to go";
+  }
+  tick(); setInterval(tick, 60000);
+})();
+</script>
+</body>
+</html>
