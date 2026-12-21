@@ -656,7 +656,7 @@
   function sectionTabs() {
     const path = currentPath();
     const sections = [
-      ["/cover", "Front cover"],
+      ["/cover", "Front"],
       ["/polls", "Polls"],
       ["/watch", "Watch"],
       ["/listen", "Listen"],
