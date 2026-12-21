@@ -1449,24 +1449,31 @@
 
   function awardsSection(compact) {
     return `<section class="awards-section">
-      <p class="home-support-label">Editor's awards</p>
-      <h2>Harris Wyllie</h2>
-      <p class="awards-line">An aspiring entrepreneur with a vision to achieve goals.</p>
-      <blockquote class="awards-quote">
-        <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
-        <footer>Harris Wyllie</footer>
-      </blockquote>
-      <p class="awards-note">Harris Wyllie is the editor of THE BELL. No other pupil is named here.</p>
+      <div class="awards-intro">
+        ${awardPhoto("assets/harris-portrait.jpg", "Harris Wyllie, editor of THE BELL.", "Harris Wyllie, editor of THE BELL.")}
+        <div class="awards-intro-copy">
+          <p class="home-support-label">Editor's awards</p>
+          <h2>Harris Wyllie</h2>
+          <p class="awards-line">An aspiring entrepreneur with a vision to achieve goals.</p>
+          <blockquote class="awards-quote">
+            <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
+            <footer>Harris Wyllie</footer>
+          </blockquote>
+          <p class="awards-note">Harris Wyllie is the editor of THE BELL. No other pupil is named here.</p>
+        </div>
+      </div>
       <ol class="awards-list">
         <li>Communicator of the Year</li>
         <li>Malcolm Braveheart leadership award 2026</li>
         <li>Winner, Springboard FutureChef school heat 2026/2027</li>
         <li>Chef of the Month, November 2026</li>
       </ol>
-      <div class="awards-photos">
-        ${awardPhoto("assets/harris-portrait.jpg", "Harris Wyllie, editor of THE BELL.", "Harris Wyllie, editor of THE BELL.")}
-        ${awardPhoto("assets/futurechef-certificate.jpg", "Springboard FutureChef school heat certificate for Harris Wyllie.", "Winner, Springboard FutureChef school heat 2026/2027. Harris Wyllie.")}
-        ${awardPhoto("assets/braveheart-group.jpg", "Malcolm Braveheart Challenge group photograph.", "Malcolm Braveheart leadership award 2026. Harris Wyllie is the editor. No other pupil is named.")}
+      <div class="awards-heat">
+        <h3>Winner, Springboard FutureChef school heat 2026/2027</h3>
+        <div class="awards-photos">
+          ${awardPhoto("assets/futurechef-certificate.jpg", "Springboard FutureChef school heat certificate for Harris Wyllie.", "Springboard FutureChef school heat 2026/2027. Harris Wyllie.")}
+          ${awardPhoto("assets/braveheart-group.jpg", "Springboard FutureChef school heat 2026/2027 group photograph.", "Springboard FutureChef school heat 2026/2027. Harris Wyllie is the editor. No other pupil is named.")}
+        </div>
       </div>
       ${compact ? `<p><a class="btn-acid" href="/awards" data-link>Editor's awards</a></p>` : ""}
     </section>`;
