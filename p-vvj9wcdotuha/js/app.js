@@ -3737,10 +3737,11 @@
           <p>Pupils and parents or carers have the right to ask to see the personal information held about them. This is called a subject access request, under the UK General Data Protection Regulation and the Data Protection Act 2018. You can ask what information is held, who it has been shared with, and for a copy of it.</p>
           <p>In Scotland, a young person aged 12 or over is generally presumed able to make a request for their own information. A parent or carer can also make a request on behalf of a younger child.</p>
           <p>Parents and carers also have a right to see their child's educational records under the Pupils' Educational Records (Scotland) Regulations 2003. Under those regulations, the council must make the records available to inspect, free of charge, within 15 school days of a parent's request, or provide a copy within the same time. A fee may be charged for a copy, but it must not be more than the cost of supplying it.</p>
+          <p>Children's rights are also protected in Scotland by the <a href="https://www.legislation.gov.uk/asp/2024/1/contents" target="_blank" rel="noopener noreferrer">United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024</a>. Under that Act, public authorities, including councils, must act in a way that is compatible with children's rights, such as a child's right to have their views heard and their right to privacy.</p>
           <p>To make a request, contact Renfrewshire Council's data protection team at <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a>. You can also use the form below to prepare your request.</p>
           <form class="form-card" data-seemis>
             <h3>Request access to school records</h3>
-            <p class="meta">Aligned with the Pupils' Educational Records (Scotland) Regulations 2003, the UK General Data Protection Regulation and the Data Protection Act 2018.</p>
+            <p class="meta">Aligned with the Pupils' Educational Records (Scotland) Regulations 2003, the UK General Data Protection Regulation, the Data Protection Act 2018 and the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.</p>
             <label>Your name</label>
             <input name="name" maxlength="80" required value="${esc(draft.name || "")}">
             <fieldset class="role-set">
@@ -4411,6 +4412,7 @@
         role === "parent"
           ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, and under the UK General Data Protection Regulation and the Data Protection Act 2018."
           : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018.",
+        "I also ask that this request is handled in line with children's rights under the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.",
         "",
         "I would like:",
         ...wantLines,
