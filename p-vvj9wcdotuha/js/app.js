@@ -85,7 +85,13 @@
   function readStore() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const store = JSON.parse(raw);
+        const seedSettings = clone(window.BELL_SEED).settings;
+        store.settings = Object.assign({}, seedSettings, store.settings || {});
+        if (!store.settings.issueWeek) store.settings.issueWeek = "week of " + store.settings.issueDate;
+        return store;
+      }
     } catch (err) {}
     const fresh = clone(window.BELL_SEED);
     writeStore(fresh);
@@ -498,7 +504,7 @@
         ${wordmark("md")}
         <p class="footer-tagline">${esc(s.tagline)}</p>
         <p class="footer-blurb">THE BELL. is a digital school magazine for Paisley Grammar School, edited by ${esc(s.editor)}. It covers clubs, ideas, interviews and school life.</p>
-        <p class="footer-issue">${esc(s.issueLabel)} · First issue ${esc(s.issueDate)}</p>
+        <p class="footer-issue">${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly</p>
       </div>
       <a class="footer-support" href="/support" data-link>
         <span class="footer-support-copy">
@@ -515,7 +521,8 @@
           `<p class="footer-lead">How the magazine will run, the first issue, and the school it serves.</p>
            ${footerLinks([
              ["/about", "How THE BELL. will run"],
-             ["/cover", "Issue 01 cover"],
+             ["/cover", "This week's cover"],
+             ["/covers", "Covers archive"],
              ["/school", "Paisley Grammar School profile"],
              ["/awards", "Editor's awards"],
              ["/about", "Read the editorial rules"],
@@ -627,7 +634,7 @@
             <a href="/awards" data-link class="${active === "awards" ? "active" : ""}">AWARDS</a>
           </nav>
         </div>
-        <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)} · All stories on this test are examples.</p>
+        <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly · All stories on this test are examples.</p>
       </div>`;
   }
 
@@ -662,7 +669,8 @@
           ${menuLink("/listen", "Listen")}
           ${menuLink("/updates", "Updates")}
           ${menuLink("/reels", "Reels")}
-          ${menuLink("/cover", "Issue cover")}
+          ${menuLink("/cover", "This week's cover")}
+          ${menuLink("/covers", "Covers archive")}
           ${menuLink("/awards", "Editor's awards")}
           ${menuLink("/signup", "Sign up / Register")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
@@ -705,6 +713,7 @@
       ${mobileChrome()}
       <div class="desktop-home wrap">
         ${adSlot("banner")}
+        ${weekCoverSection()}
         <div class="home-grid">
           <a class="lead-card" href="/article/${lead.slug}" data-link>
             <div>
@@ -750,13 +759,14 @@
           </a>
           <a class="story-card" href="/cover" data-link>
             ${icon("questions")}
-            <div class="example-chip">ISSUE 01</div>
-            <h3>Digital front cover · 25 January 2027</h3>
-            <p class="meta">More than just school news. Edited by Harris Wyllie.</p>
+            <div class="example-chip">THIS WEEK'S COVER</div>
+            <h3>Issue 01 · week of 25 January 2027</h3>
+            <p class="meta">Digital weekly cover. Digital only. Edited by Harris Wyllie.</p>
           </a>
           ${pollBlock(poll, true)}
         </div>
         ${schoolHomeCard()}
+        ${pilotSection()}
         ${awardsSection(true)}
         ${publishBanner()}
         ${tipBox()}
@@ -781,6 +791,7 @@
             <input placeholder="Search The Bell" aria-label="Search">
           </div>
           ${adSlot("banner")}
+          ${weekCoverSection()}
           <a class="tablet-lead" href="/article/${lead.slug}" data-link>
             ${icon(lead.icon)}
             <div>
@@ -795,6 +806,7 @@
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
           <div style="margin-top:14px">${schoolHomeCard()}</div>
+          <div style="margin-top:14px">${pilotSection()}</div>
           <div style="margin-top:14px">${awardsSection(true)}</div>
           <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
@@ -805,8 +817,9 @@
       <div class="mobile-only">
         <div class="mobile-alert">
           <div class="breaking-chip">EXAMPLE ALERT</div>
-          <strong> Short updates are live in this test. Issue 01 is planned for 25 January 2027.</strong>
+          <strong> Short updates are live in this test. Issue 01 is the weekly cover for the week of 25 January 2027.</strong>
         </div>
+        <div class="wrap">${weekCoverSection()}</div>
         <a class="mobile-hero" href="/article/${lead.slug}" data-link>
           <div class="breaking-chip">SCHOOL REPORT</div>
           <h1>${esc(lead.title)}</h1>
@@ -818,6 +831,7 @@
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
         <div class="wrap">${schoolHomeCard()}</div>
+        <div class="wrap">${pilotSection()}</div>
         <div class="wrap">${awardsSection(true)}</div>
         <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
@@ -1073,7 +1087,7 @@
   function renderUpdates() {
     return renderListPage(
       "Short updates",
-      "Quicker notes between monthly issues. Every item below is sample content.",
+      "Quicker notes between weekly issues. Every item below is sample content.",
       tipBox() +
         state.data.updates
           .map(
@@ -1367,8 +1381,9 @@
     const [a, b, c] = state.data.articles;
     return `${privacy()}
       <div class="cover-page">
-        <div class="cover-top"><span>DIGITAL MONTHLY · 25 JANUARY 2027</span><span class="btn-acid">DIGITAL ONLY</span></div>
+        <div class="cover-top"><span>DIGITAL WEEKLY · WEEK OF 25 JANUARY 2027</span><span class="btn-acid">DIGITAL ONLY</span></div>
         <div style="margin:22px 0 8px">${wordmark("xl")}</div>
+        <p class="cover-issue">${esc(s.issueLabel)} · week of ${esc(s.issueDate)}</p>
         <div class="cover-rule"></div>
         <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
@@ -1390,18 +1405,71 @@
           <span>WEBSITE · iOS APP · ANDROID APP</span>
           <span>PRIVATE TEST · NOT A LAUNCH</span>
         </div>
+        <section class="cover-archive-block">
+          <p class="home-support-label">Covers archive</p>
+          <h2>This week's cover</h2>
+          <p>THE BELL. front cover is digital weekly. Later weeks stay as Next cover until that issue is ready.</p>
+          ${coversArchive()}
+        </section>
         <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
       </div>
       ${footer()}`;
+  }
+
+  function coversArchive() {
+    return `<div class="cover-archive">
+      <a class="cover-slot is-current" href="/cover" data-link>
+        <span class="cover-kicker">This week</span>
+        <strong>Issue 01</strong>
+        <span>Week of 25 January 2027</span>
+        <span>Digital only</span>
+      </a>
+      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
+      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
+      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
+    </div>`;
+  }
+
+  function weekCoverSection() {
+    const s = state.data.settings;
+    return `<section class="week-cover">
+      <p class="home-support-label">This week's cover</p>
+      <h2>${esc(s.issueLabel)} · week of ${esc(s.issueDate)}</h2>
+      <p>Digital weekly cover. Digital only.</p>
+      <div class="week-cover-actions">
+        <a class="btn-acid" href="/cover" data-link>Open this week's cover</a>
+        <a class="btn-ghost" href="/covers" data-link>Covers archive</a>
+      </div>
+      ${coversArchive()}
+    </section>`;
+  }
+
+  function pilotSection() {
+    return `<section class="pilot-section">
+      <p class="home-support-label">Pilot project</p>
+      <h2>Launchpad and pilot</h2>
+      <p>Paisley Grammar School is the launchpad and pilot for THE BELL., with a plan to roll out to schools across Scotland and beyond.</p>
+    </section>`;
+  }
+
+  function renderCovers() {
+    return `${privacy()}${desktopChrome()}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Covers archive</h1>
+        <p class="dek">This week's cover is Issue 01, week of 25 January 2027. Digital only.</p>
+        ${adSlot("banner")}
+        ${weekCoverSection()}
+      </div>${footer()}`;
   }
 
   function renderAbout() {
     return renderListPage(
       "How THE BELL. will run",
       "Harris’s decisions, shown in this private test.",
-      `<div class="rule-box"><h3>DECISIONS IN THIS TEST</h3>
+      `${pilotSection()}<div class="rule-box"><h3>DECISIONS IN THIS TEST</h3>
         <p>Tagline: More than just school news.</p>
-        <p>First issue date: 25 January 2027.</p>
+        <p>The front cover is digital weekly. Issue 01 is the week of 25 January 2027.</p>
         <p>First stories: clubs and after-school activities; fundraising ideas; constructive questions with a right of reply; short updates.</p>
         <p>Harris writes everything at the start and is the editor.</p>
         <p>Photos only with clear consent. This test uses graphic icons.</p>
@@ -1583,8 +1651,8 @@
     { id: "r-clubs", motion: "clubs", caption: "Club ideas pupils want to start. A sample reel, not a film of people." },
     { id: "r-fund", motion: "fund", caption: "Fundraising ideas, and a clear way to get involved." },
     { id: "r-ask", motion: "questions", caption: "Constructive questions, with a right of reply and a deadline." },
-    { id: "r-updates", motion: "updates", caption: "Short updates between monthly issues." },
-    { id: "r-issue", motion: "issue", caption: "Issue 01 is planned for 25 January 2027. This is a private test." },
+    { id: "r-updates", motion: "updates", caption: "Short updates between weekly issues." },
+    { id: "r-issue", motion: "issue", caption: "Issue 01 is the weekly cover for the week of 25 January 2027. This is a private test." },
   ];
 
   function reelMotion(kind) {
@@ -2412,7 +2480,7 @@
     return `${privacy()}
       <div class="sma-app">
         <header class="sma-header">
-          <div>
+          <div class="sma-brand">
             ${wordmark("sm")}
             <h1>THE BELL. SMA</h1>
           </div>
@@ -2537,6 +2605,7 @@
           <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following on this device" : "Follow this school"}</button>
           <p class="notice">${esc(state.followNotice)}</p>
         </section>
+        ${pilotSection()}
         <section class="school-card">
           <h2>Latest stories</h2>
           <div class="school-story-list">
@@ -2929,6 +2998,7 @@
     else if (path === "/watch") app.innerHTML = renderWatch();
     else if (path === "/listen") app.innerHTML = renderListen();
     else if (path === "/cover") app.innerHTML = renderCover();
+    else if (path === "/covers") app.innerHTML = renderCovers();
     else if (path === "/about") app.innerHTML = renderAbout();
     else if (path === "/privacy") app.innerHTML = renderLegal("privacy");
     else if (path === "/terms") app.innerHTML = renderLegal("terms");

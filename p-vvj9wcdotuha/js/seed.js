@@ -7,6 +7,8 @@ window.BELL_SEED = {
     "schoolLine": "Paisley Grammar School \u00b7 Paisley, Scotland",
     "issueLabel": "Issue 01",
     "issueDate": "25 January 2027",
+    "issueWeek": "week of 25 January 2027",
+    "coverCadence": "Digital weekly",
     "category": "SCHOOL REPORT",
     "proposedAddress": "thebell.school",
     "addressNote": "thebell.school",
