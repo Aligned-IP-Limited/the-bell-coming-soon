@@ -3692,7 +3692,7 @@
 
   const SEEMIS_WANT = [
     ["inspect", "To inspect the records"],
-    ["copy", "A copy of the records"],
+    ["copy", "A copy of all records held about me"],
     ["attendance", "Attendance information"],
     ["progress", "Progress and assessment information"],
     ["notes", "Notes recorded by teachers and the school"],
