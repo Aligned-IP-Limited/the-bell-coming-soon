@@ -220,6 +220,36 @@ window.BELL_SEED = {
           "votes": 0
         }
       ]
+    },
+    {
+      "id": "social-media-ban-poll",
+      "example": false,
+      "live": true,
+      "question": "Should social media be banned for under-16s?",
+      "intro": "Several countries are debating whether children under 16 should be banned from social media. Supporters say a ban could protect young people from harmful content, online bullying and too much screen time. Others say social media helps young people stay in touch with friends, learn and express themselves, and that better safety tools and education would work better than a ban. This poll asks pupils, parents, carers and staff for their views. The results will be shared as a snapshot of opinion from our school community. They are not a decision by the school.",
+      "note": "Everyone's view matters. Please keep any discussion respectful of pupils, staff and families.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, social media should be banned for under-16s",
+          "votes": 0
+        },
+        {
+          "id": "limits",
+          "label": "Some limits would help, but not a full ban",
+          "votes": 0
+        },
+        {
+          "id": "no",
+          "label": "No, under-16s should still be able to use social media",
+          "votes": 0
+        },
+        {
+          "id": "unsure",
+          "label": "Not sure yet",
+          "votes": 0
+        }
+      ]
     }
   ],
   "comments": [
