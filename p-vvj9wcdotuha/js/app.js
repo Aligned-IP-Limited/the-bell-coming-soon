@@ -27,6 +27,7 @@
     donatePayMethod: "",
     smaTab: "stories",
     smaEditId: "",
+    siEditKey: "",
     smaNotice: "",
     concernNotice: "",
     concernDraft: null,
@@ -44,6 +45,9 @@
     coverIndex: null,
     coverEndNotice: "",
     footerOpen: {},
+    smaSignInNotice: "",
+    smaSignInBusy: false,
+    killMessageDraft: null,
   };
 
   const ICONS = {
@@ -101,6 +105,164 @@
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
+  }
+
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("[data-si-edit-form]");
+    if (!form) return;
+    event.preventDefault();
+    if (!smaSignedIn()) return;
+    const key = form.dataset.siEditForm;
+    const [kind, ...rest] = key.split(":");
+    const id = rest.join(":");
+    const data = new FormData(form);
+    const headline = kind === "story" ? safeText(data.get("headline"), 160) : "";
+    const text = safeText(data.get("text"), 4000);
+    if (!text || (kind === "story" && !headline)) return;
+    const done = await siApplyWording(kind, id, headline, text);
+    if (done) {
+      const si = readSiState();
+      si[key] = { state: "edited", headline, text };
+      writeSiState(si);
+    }
+    state.siEditKey = "";
+    state.smaNotice = done ? "Edit saved. Nothing is published until an editor approves it." : "That item is no longer waiting.";
+    await refreshCloudQueues();
+    render();
+  });
+
+  // ---- Central storage (Supabase), v87 -------------------------------------
+  const cloud = window.BELL_CLOUD || null;
+  const cloudOn = Boolean(cloud && cloud.configured());
+  let cloudQueues = null; // rows loaded from Supabase for the signed-in editors
+  let cloudSettings = null; // site_settings row as seen by the signed-in editors
+  let siteState = null; // kill switch and published content for public pages
+  let siteStateForSma = null;
+  const CLOUD_OFFLINE_DEFAULT = "THE BELL. is temporarily offline. We'll be back soon.";
+
+  const OUTBOX_KEY = "the-bell-outbox-v1";
+
+  function readOutbox() {
+    const list = readJsonSafe(OUTBOX_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function queueOutbox(kind, item, clientId) {
+    const list = readOutbox().filter((entry) => entry.clientId !== clientId);
+    list.push({ kind, item, clientId, queuedAt: new Date().toISOString() });
+    try {
+      writeJson(OUTBOX_KEY, list.slice(-60));
+    } catch (err) {}
+  }
+
+  async function flushOutbox() {
+    if (!cloudOn) return;
+    const list = readOutbox();
+    if (!list.length) return;
+    const left = [];
+    for (const entry of list) {
+      const result = await cloud.submit(entry.kind, entry.item, entry.clientId);
+      if (!result.sent && result.reason !== "unknown-kind") left.push(entry);
+    }
+    try {
+      writeJson(OUTBOX_KEY, left);
+    } catch (err) {}
+  }
+
+  function cloudSend(kind, item, clientId) {
+    if (!cloudOn) return;
+    cloud
+      .submit(kind, item, clientId)
+      .then((result) => {
+        if (!result.sent && result.reason !== "unknown-kind") queueOutbox(kind, item, clientId || item.id);
+      })
+      .catch(() => queueOutbox(kind, item, clientId || item.id));
+  }
+
+  function applyPublished(store, published) {
+    if (!Array.isArray(published)) return;
+    published.forEach((row) => {
+      const data = row && row.data;
+      if (!data || typeof data !== "object") return;
+      if (row.kind === "story" || row.kind === "article") {
+        if (!data.id) return;
+        const index = store.articles.findIndex((article) => article.id === data.id);
+        if (index === -1) store.articles.unshift(data);
+        else if (!store.articles[index].coverStory) store.articles[index] = data;
+      } else if (row.kind === "comment") {
+        const id = data.id || row.client_id;
+        const comment = Object.assign({}, data, { id, status: "approved" });
+        const index = store.comments.findIndex((entry) => entry.id === id);
+        if (index === -1) store.comments.push(comment);
+        else store.comments[index] = Object.assign({}, store.comments[index], comment);
+      }
+    });
+  }
+
+  function rowItem(row) {
+    const item = Object.assign({}, row.data || {}, {
+      id: (row.data && row.data.id) || row.client_id,
+      status: row.status,
+      _cloud: true,
+      _clientId: row.client_id,
+    });
+    if (row.data && row.data.status === "removed") item.status = "removed";
+    return item;
+  }
+
+  // Cloud rows first (newest first), then entries saved only on this device, then the labelled examples.
+  function mergeQueue(kind, localList) {
+    const local = Array.isArray(localList) ? localList : [];
+    if (!cloudQueues) return local;
+    const examples = local.filter((item) => item.example);
+    const rows = (cloudQueues[kind] || []).map(rowItem);
+    const ids = new Set(rows.map((item) => item._clientId));
+    const removedHere = new Map(local.filter((item) => item.status === "removed").map((item) => [item.id, item]));
+    rows.forEach((item) => {
+      if (removedHere.has(item._clientId) || removedHere.has(item.id)) item.status = "removed";
+    });
+    const rowIds = new Set(rows.map((item) => item.id));
+    const localOnly = local.filter((item) => !item.example && !ids.has(item.id) && !rowIds.has(item.id));
+    return rows.concat(localOnly, examples);
+  }
+
+  function cloudRow(kind, id) {
+    if (!cloudQueues) return null;
+    return (cloudQueues[kind] || []).find((row) => row.client_id === id) || null;
+  }
+
+  async function refreshCloudQueues() {
+    if (!cloudOn) return;
+    const session = await cloud.currentSession();
+    if (!session) {
+      cloudQueues = null;
+      cloudSettings = null;
+      return;
+    }
+    const loaded = await cloud.loadQueues();
+    if (!loaded || loaded.signedOut) {
+      cloudQueues = null;
+      return;
+    }
+    if (loaded.queues) cloudQueues = loaded.queues;
+    cloudSettings = await cloud.editorSiteSettings();
+    siteStateForSma = await cloud.fetchSiteState();
+    if (loaded.failed) state.smaNotice = "Some queues could not be loaded from storage. Showing what is saved on this device.";
+  }
+
+  async function cloudSyncStatus(kind, id, status, localItem) {
+    if (!cloudOn || !cloud.readSession() || (localItem && localItem.example)) return;
+    await cloud.setStatus(kind, id, status);
+    const row = cloudRow(kind, id);
+    if (row) row.status = status;
+  }
+
+  function smaSignedIn() {
+    return Boolean(cloud && cloud.readSession());
+  }
+
+  function isSmaPage() {
+    return (document.body.dataset.page || "") === "sma";
   }
 
   function readStore() {
@@ -221,7 +383,7 @@
       if (!store.articles.some((a) => a.id === articleId)) throw new Error("Story not found.");
       const account = readSignup();
       const comment = {
-        id: "c" + store.nextIds.comment++,
+        id: cloudOn ? "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) : "c" + store.nextIds.comment++,
         articleId,
         example: false,
         name,
@@ -234,6 +396,7 @@
       };
       store.comments.unshift(comment);
       writeStore(store);
+      cloudSend("comment", comment, comment.id);
       return {
         ok: true,
         status: "pending",
@@ -283,17 +446,34 @@
       };
       store.articles.unshift(article);
       writeStore(store);
+      if (cloudOn && cloud.readSession()) cloud.publish(article.id, "article", article, article.id).catch(() => {});
       return { ok: true, article };
     }
     const commentMatch = path.match(/^\/api\/editor\/comments\/([^/]+)$/);
     if (method === "POST" && commentMatch) {
-      const comment = store.comments.find((c) => c.id === commentMatch[1]);
+      let comment = store.comments.find((c) => c.id === commentMatch[1]);
+      const remoteComment = comment ? null : cloudRow("comment", commentMatch[1]);
+      if (!comment && remoteComment) {
+        // A comment sent from another device: keep the editor's decision on this device too.
+        comment = Object.assign({}, rowItem(remoteComment));
+        store.comments.unshift(comment);
+      }
       if (!comment) throw new Error("Comment not found.");
       if (body.action === "approve") comment.status = "approved";
       else if (body.action === "reject") comment.status = "rejected";
       else throw new Error("Use approve or reject.");
       comment.reviewedAt = new Date().toISOString();
       writeStore(store);
+      if (cloudOn && cloud.readSession()) {
+        // Wait for central storage before the queues reload, so the new status shows straight away.
+        try {
+          await cloud.setStatus("comment", comment.id, comment.status);
+          if (comment.status === "approved") await cloud.publish(comment.id, "comment", Object.assign({}, comment, { status: "approved" }), comment.articleId);
+          else await cloud.unpublish(comment.id);
+        } catch (err) {}
+        const cachedComment = cloudRow("comment", comment.id);
+        if (cachedComment) cachedComment.status = comment.status;
+      }
       return { ok: true, comment };
     }
     if (method === "POST" && path === "/api/editor/reply") {
@@ -335,7 +515,12 @@
   }
 
   async function load() {
-    state.data = await api("/api/state");
+    if (cloudOn && !isSmaPage()) {
+      siteState = await cloud.fetchSiteState();
+    }
+    const store = readStore();
+    if (siteState) applyPublished(store, siteState.published);
+    state.data = publicState(store);
   }
 
   function go(path) {
@@ -1157,6 +1342,16 @@
               : ""
           }
           ${closing ? `<div class="article-body"><p>${esc(closing)}</p></div>` : ""}
+          ${
+            Array.isArray(article.tips) && article.tips.length
+              ? `<section class="harris-tips">
+            <h2>Harris's 3 top tips</h2>
+            <ol>
+              ${article.tips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
+            </ol>
+          </section>`
+              : ""
+          }
           ${adSlot("article")}
           <div class="rule-box">
             <h3>PRIVACY</h3>
@@ -2631,6 +2826,7 @@
   function statusLabel(status) {
     if (status === "approved") return "approved";
     if (status === "rejected") return "not approved";
+    if (status === "removed") return "removed";
     return "waiting for Harris";
   }
 
@@ -2913,24 +3109,404 @@
       ${item.video ? `<p class="meta">${esc(item.videoName || "Attached video")}</p><video controls src="${esc(item.video)}"></video>` : ""}`;
   }
 
+  function renderSmaSignIn() {
+    return `<div class="sma-app sma-signin-app">
+      <div class="privacy-bar">PRIVATE TEST · NOT A LAUNCH</div>
+      <section class="sma-signin" aria-labelledby="sma-signin-title">
+        <div class="sma-signin-brand">${wordmark("lg")}</div>
+        <p class="sma-signin-kicker"><b></b>Private editor app</p>
+        <h1 id="sma-signin-title">SMA sign-in</h1>
+        <p class="sma-signin-lead">Only the editors of THE BELL. can open SMA.</p>
+        <form class="sma-signin-form" data-sma-signin novalidate>
+          <label for="sma-email">Email</label>
+          <input id="sma-email" name="email" type="email" autocomplete="username" inputmode="email" required>
+          <label for="sma-password">Password</label>
+          <input id="sma-password" name="password" type="password" autocomplete="current-password" required>
+          <p><button class="btn-acid sma-signin-button" type="submit"${state.smaSignInBusy ? " disabled" : ""}>${state.smaSignInBusy ? "Signing in…" : "Sign in"}</button></p>
+          <p class="notice sma-signin-notice" role="status" data-sma-signin-notice>${esc(state.smaSignInNotice)}</p>
+        </form>
+        ${cloudOn ? "" : `<p class="meta sma-signin-note">Central storage is not connected yet.</p>`}
+      </section>
+    </div>`;
+  }
+
+  function smaStorageBar() {
+    if (!cloudOn) {
+      return `<div class="sma-session-bar"><span class="meta">Central storage is not connected yet. SMA is showing what is saved on this device.</span><button class="btn-ghost" type="button" data-sma-signout>Sign out</button></div>`;
+    }
+    const session = cloud.readSession();
+    return `<div class="sma-session-bar"><span class="meta">Signed in as <strong>${esc(session ? session.email : "")}</strong></span><button class="btn-ghost" type="button" data-sma-refresh>Refresh queues</button><button class="btn-ghost" type="button" data-sma-signout>Sign out</button></div>`;
+  }
+
+  function killSwitchPanel() {
+    const settings = cloudSettings || {};
+    const offline = settings.kill_switch === true;
+    const message = state.killMessageDraft !== null ? state.killMessageDraft : settings.offline_message || CLOUD_OFFLINE_DEFAULT;
+    return `<section class="kill-switch ${offline ? "is-offline" : ""}" data-kill-switch>
+      <h3>KILL SWITCH</h3>
+      <p class="kill-state">The front of THE BELL. is <strong>${offline ? "OFFLINE" : "ONLINE"}</strong>.</p>
+      <label for="kill-message">Explanation shown while THE BELL. is offline</label>
+      <textarea id="kill-message" name="offlineMessage" maxlength="400" data-kill-message>${esc(message)}</textarea>
+      <p class="meta">Leave the box empty to use: “${esc(CLOUD_OFFLINE_DEFAULT)}”</p>
+      <div class="queue-actions">
+        ${offline
+          ? `<button class="btn-acid" type="button" data-kill-off>Bring THE BELL. back online</button><button class="btn-ghost" type="button" data-kill-save>Save explanation</button>`
+          : `<button class="btn-acid kill-off-button" type="button" data-kill-on>Take the front of THE BELL. offline</button>`}
+      </div>
+      <p class="meta">When offline, every public page of the private test shows this explanation. SMA stays open for the signed-in editors.</p>
+      ${cloudOn ? "" : `<p class="meta">Central storage is not connected yet, so the kill switch cannot reach other devices yet.</p>`}
+    </section>`;
+  }
+
+  function simpleStatusLabel(status) {
+    if (status === "reviewing") return "Reviewing";
+    if (status === "closed") return "Closed";
+    if (status === "approved") return "Approved";
+    if (status === "rejected") return "Rejected";
+    if (status === "seen") return "Seen";
+    return "New";
+  }
+
+  function lostPanel() {
+    const list = mergeQueue("lost", readLostReports());
+    if (!list.length) return `<p class="muted">No lost, found or theft reports yet.</p>`;
+    return list.map((item) => `<article class="queue-item sma-item">
+      <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(simpleStatusLabel(item.status || "new")).toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
+      <h3>${esc(lostKindLabel(item.kind))}: ${esc(item.item)}</h3>
+      ${item.where ? `<p class="meta">Where: ${esc(item.where)}</p>` : ""}
+      ${item.when ? `<p class="meta">When: ${esc(item.when)}</p>` : ""}
+      ${item.description ? `<p>${esc(item.description)}</p>` : ""}
+      <p class="meta">${item.name ? esc(item.name) : "No name given"}${item.email ? " · " + esc(item.email) : ""} · ${esc(formatWhen(item.savedAt))}</p>
+      <p class="meta">${item.listItem ? "Asked for it to be listed in THE BELL." : "Not to be listed in THE BELL."}</p>
+      ${item._cloud && item.status !== "closed" ? `<div class="queue-actions">
+        ${item.status !== "reviewing" ? `<button class="btn-acid" type="button" data-lost-action="reviewing" data-id="${esc(item._clientId)}">Mark reviewing</button>` : ""}
+        <button class="btn-ghost" type="button" data-lost-action="closed" data-id="${esc(item._clientId)}">Close</button>
+      </div>` : ""}
+    </article>`).join("");
+  }
+
+  function advertsPanel() {
+    const list = mergeQueue("advert", readAdverts());
+    if (!list.length) return `<p class="muted">No advert bookings yet.</p>`;
+    return `<p>Advert bookings are demonstrations. No payment is taken.</p>` + list.map((item) => `<article class="queue-item sma-item">
+      <div class="status-${item.status === "approved" ? "approved" : item.status === "rejected" ? "rejected" : "pending"}">${item.status === "approved" || item.status === "rejected" ? esc(simpleStatusLabel(item.status)).toUpperCase() : "NEW"}${item.example ? " · EXAMPLE" : ""}</div>
+      <h3>${esc(item.name || "Advertiser")}</h3>
+      ${item.text ? `<p>${esc(item.text)}</p>` : ""}
+      ${item.image ? `<figure class="sma-media"><img src="${esc(item.image)}" alt="${esc(item.imageName || "Advert image")}"></figure>` : ""}
+      <p class="meta">${esc(item.email || "")}${item.invoiceEmail && item.invoiceEmail !== item.email ? " · Invoice: " + esc(item.invoiceEmail) : ""}</p>
+      <p class="meta">Starts ${esc(item.start || "")} · ${esc(item.days || "")} ${Number(item.days) === 1 ? "day" : "days"} · Total including VAT: £${esc(item.total || "")}</p>
+      <p class="meta">${esc(formatWhen(item.savedAt))}${item.demonstration ? " · Demonstration booking, not paid" : ""}</p>
+      ${item._cloud && (!item.status || item.status === "new") ? `<div class="queue-actions">
+        <button class="btn-acid" type="button" data-advert-action="approved" data-id="${esc(item._clientId)}">Approve</button>
+        <button class="btn-ghost" type="button" data-advert-action="rejected" data-id="${esc(item._clientId)}">Reject</button>
+      </div>` : ""}
+    </article>`).join("");
+  }
+
+  function donationsPanel() {
+    const list = mergeQueue("donation", readDonations());
+    if (!list.length) return `<p class="muted">No donations yet.</p>`;
+    const total = list.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    return `<p>Donations are demonstrations. No payment is taken. ${list.length} recorded, £${esc(total.toFixed(2))} in total.</p>` + list.map((item) => `<article class="queue-item sma-item">
+      <div class="status-pending">DONATION${item.example ? " · EXAMPLE" : ""}</div>
+      <h3>£${esc(item.amount || "")}</h3>
+      <p class="meta">${item.name ? esc(item.name) : "No name given"}${item.email ? " · " + esc(item.email) : ""} · ${esc(item.method || "")}</p>
+      <p class="meta">${esc(formatWhen(item.savedAt))}${item.demonstration ? " · Demonstration, not paid" : ""}</p>
+    </article>`).join("");
+  }
+
+  // ---- SI Editor (v89): built-in suggestions for the editor, never publishes ----
+  const SI_KEY = "the-bell-si-editor-v1";
+
+  function readSiState() {
+    const saved = readJsonSafe(SI_KEY, {});
+    return saved && typeof saved === "object" ? saved : {};
+  }
+
+  function writeSiState(value) {
+    try {
+      writeJson(SI_KEY, value);
+    } catch (err) {}
+  }
+
+  function siKey(kind, id) {
+    return kind + ":" + id;
+  }
+
+  function siTidyText(value) {
+    let text = String(value || "").replace(/\r/g, "");
+    text = text
+      .split("\n")
+      .map((line) => line.replace(/[ \t]+/g, " ").trim())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    text = text.replace(/\s+([,.!?;:])/g, "$1");
+    text = text.replace(/([,;:])(?=[^\s\d"])/g, "$1 ");
+    text = text.replace(/([.!?])(?=[A-Z][a-z])/g, "$1 ");
+    text = text.replace(/!{2,}/g, "!").replace(/\?{2,}/g, "?");
+    text = text.replace(/(^|[.!?]\s+|\n)([a-z])/g, (m, before, ch) => before + ch.toUpperCase());
+    text = text.replace(/\bi\b/g, "I").replace(/\bi'(m|ve|ll|d)\b/gi, (m, end) => "I'" + end.toLowerCase());
+    if (text && !/[.!?"')\]]$/.test(text)) text += ".";
+    return text;
+  }
+
+  function siTidyHeadline(value) {
+    let text = String(value || "").replace(/\s+/g, " ").trim();
+    text = text.replace(/\s+([,.!?;:])/g, "$1").replace(/!{2,}/g, "!").replace(/\?{2,}/g, "?");
+    const letters = text.replace(/[^A-Za-z]/g, "");
+    if (letters.length > 3 && letters === letters.toUpperCase()) text = text.toLowerCase();
+    if (text) text = text.charAt(0).toUpperCase() + text.slice(1);
+    text = text.replace(/\bi\b/g, "I");
+    text = text.replace(/[.]+$/, "");
+    return text;
+  }
+
+  const SI_UNKIND = ["stupid", "idiot", "ugly", "loser", "dumb", "fat", "shut up", "hate you", "nobody likes", "weirdo", "freak", "pathetic", "trash", "worst teacher", "worst pupil"];
+  const SI_CLAIM = ["bully", "bullied", "stole", "stolen", "cheat", "cheated", "lied", "lying", "unfair", "banned", "punished", "accused", "broke the rules", "complaint"];
+  const SI_NOT_NAMES = new Set(["The", "A", "An", "This", "That", "These", "Those", "We", "Our", "My", "I", "It", "He", "She", "They", "Example", "Sample", "Paisley", "Grammar", "School", "Bell", "Harris", "Wyllie", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "Issue", "National", "More", "New", "Clubs", "Club", "Chess", "Quiz", "Sports", "Christmas", "Burns", "Scotland", "Scottish", "Mock", "Test", "Story"]);
+
+  function siPossibleNames(text) {
+    const found = new Set();
+    const re = /\b([A-Z][a-z]{1,20})\s+([A-Z][a-z]{1,20})\b/g;
+    let m;
+    while ((m = re.exec(String(text || "")))) {
+      if (SI_NOT_NAMES.has(m[1]) || SI_NOT_NAMES.has(m[2])) continue;
+      found.add(m[1] + " " + m[2]);
+    }
+    return Array.from(found);
+  }
+
+  function siConsentGiven(names, store) {
+    const consents = (store && store.consents) || [];
+    return names.every((name) =>
+      consents.some((record) => record.decision === "given" && String(record.subject || "").toLowerCase().includes(name.toLowerCase()))
+    );
+  }
+
+  function siItems(submissions, comments, tips, interviews) {
+    const list = [];
+    submissions.filter((item) => item.status === "pending").forEach((item) =>
+      list.push({ kind: "story", label: "Story", id: item.id, example: Boolean(item.example), headline: item.headline || "", text: item.text || "", item })
+    );
+    comments.filter((item) => item.status === "pending").forEach((item) =>
+      list.push({ kind: "comment", label: "Comment", id: item.id, example: Boolean(item.example), headline: "", text: item.body || "", item })
+    );
+    tips.filter((item) => item.status === "pending").forEach((item) =>
+      list.push({ kind: "tip", label: "Tip", id: item.id, example: Boolean(item.example), headline: "", text: item.idea || "", item })
+    );
+    interviews.filter((item) => item.status === "pending").forEach((item) =>
+      list.push({ kind: "interview", label: "Interview request", id: item.id, example: Boolean(item.example), headline: "", text: item.topic || "", item })
+    );
+    return list;
+  }
+
+  function siSuggest(entry, store) {
+    const headline = entry.kind === "story" ? siTidyHeadline(entry.headline) : "";
+    const text = siTidyText(entry.text);
+    const flags = [];
+    const all = (entry.headline + " " + entry.text).toLowerCase();
+    const names = siPossibleNames(entry.headline + ". " + entry.text);
+    if (entry.kind === "interview") {
+      if (entry.item.nameOk !== "yes") flags.push("They have not agreed for their name to be used. Do not name them in anything published.");
+      else flags.push("Check consent is recorded before using their name or photo.");
+    } else if (names.length && !siConsentGiven(names, store)) {
+      flags.push("Possible pupil or staff name (" + names.join(", ") + "). Check consent is recorded before approval.");
+    }
+    if (entry.kind === "story" && (entry.item.photo || entry.item.video)) {
+      flags.push("A photo or video is attached. Check consent for anyone shown before approval.");
+    }
+    const unkind = SI_UNKIND.filter((word) => all.includes(word));
+    if (looksDisturbing(all)) flags.push("This may be unkind or disturbing. Check carefully before approval.");
+    else if (unkind.length) flags.push("This may be unkind (" + unkind.join(", ") + "). Check carefully before approval.");
+    if (entry.kind === "story" || entry.kind === "comment") {
+      const claims = SI_CLAIM.filter((word) => all.includes(word));
+      if (claims.length) {
+        const replies = (store && store.rightOfReply) || [];
+        const recorded = entry.kind === "story" ? Boolean(entry.item.rightOfReply) : false;
+        if (!recorded && !replies.some((record) => record.articleId && record.articleId === "pub-" + entry.id)) {
+          flags.push("It mentions " + claims.join(", ") + ". Check a right of reply has been offered before approval.");
+        }
+      }
+    }
+    if (/[\w.+-]+@[\w-]+\.[\w.]+|\b0\d{9,10}\b|\b\d{5}\s?\d{6}\b/.test(entry.headline + " " + entry.text)) {
+      flags.push("It includes what looks like an email address or phone number. Remove personal contact details before approval.");
+    }
+    const changed = headline !== String(entry.headline || "") || text !== String(entry.text || "");
+    return { headline, text, flags, changed };
+  }
+
+  function siPendingCount(submissions, comments, tips, interviews) {
+    const si = readSiState();
+    return siItems(submissions, comments, tips, interviews).filter((entry) => {
+      const saved = si[siKey(entry.kind, entry.id)];
+      return !(saved && saved.state === "ignored");
+    }).length;
+  }
+
+  function siEditorPanel(submissions, comments, tips, interviews) {
+    const store = readStore();
+    const si = readSiState();
+    const entries = siItems(submissions, comments, tips, interviews);
+    const cards = entries
+      .map((entry) => {
+        const key = siKey(entry.kind, entry.id);
+        const saved = si[key] || {};
+        const suggestion = siSuggest(entry, store);
+        const editing = state.siEditKey === key;
+        const statusNote =
+          saved.state === "accepted"
+            ? `<p class="meta si-done">Suggestion accepted. It is still waiting for an editor to approve it.</p>`
+            : saved.state === "edited"
+              ? `<p class="meta si-done">Edited by the editor. It is still waiting for an editor to approve it.</p>`
+              : saved.state === "ignored"
+                ? `<p class="meta">Suggestion ignored.</p>`
+                : "";
+        const original =
+          entry.kind === "story"
+            ? `<p class="si-label">Headline now</p><p><strong>${esc(entry.headline)}</strong></p><p class="si-label">Text now</p><p>${esc(entry.text)}</p>`
+            : `<p class="si-label">${entry.kind === "interview" ? "Topic now" : "Text now"}</p><p>${esc(entry.text)}</p>`;
+        const suggested = suggestion.changed
+          ? `${entry.kind === "story" ? `<p class="si-label">Suggested headline</p><p><strong>${esc(suggestion.headline)}</strong></p>` : ""}
+             <p class="si-label">Suggested ${entry.kind === "interview" ? "topic" : "text"}</p><p>${esc(suggestion.text)}</p>`
+          : `<p class="meta">The wording already looks tidy. No change suggested.</p>`;
+        const editForm = editing
+          ? `<form data-si-edit-form="${esc(key)}">
+              ${entry.kind === "story" ? `<label>Headline</label><input name="headline" maxlength="160" required value="${esc(saved.headline || suggestion.headline || entry.headline)}">` : ""}
+              <label>${entry.kind === "interview" ? "Topic" : "Text"}</label>
+              <textarea name="text" maxlength="4000" required>${esc(saved.text || suggestion.text || entry.text)}</textarea>
+              <div class="queue-actions">
+                <button class="btn-acid" type="submit">Save edit</button>
+                <button class="btn-ghost" type="button" data-si-cancel>Cancel</button>
+              </div>
+            </form>`
+          : "";
+        return `<article class="queue-item si-item" data-si-item="${esc(key)}">
+          <div class="status-pending">${esc(entry.label).toUpperCase()} · AWAITING APPROVAL${entry.example ? " · EXAMPLE" : ""}</div>
+          ${original}
+          <div class="si-suggestion">
+            <p class="si-label si-heading">SI suggestion</p>
+            ${suggested}
+          </div>
+          ${
+            suggestion.flags.length
+              ? `<div class="si-flags"><p class="si-label">Check before approval</p><ul>${suggestion.flags.map((flag) => `<li>${esc(flag)}</li>`).join("")}</ul></div>`
+              : `<p class="meta">No checks flagged.</p>`
+          }
+          ${statusNote}
+          ${editForm}
+          ${
+            editing
+              ? ""
+              : `<div class="queue-actions">
+                  ${suggestion.changed && saved.state !== "accepted" ? `<button class="btn-acid" type="button" data-si-accept="${esc(key)}">Accept suggestion</button>` : ""}
+                  <button class="btn-ghost" type="button" data-si-edit="${esc(key)}">Edit</button>
+                  ${saved.state !== "ignored" ? `<button class="btn-ghost" type="button" data-si-ignore="${esc(key)}">Ignore</button>` : ""}
+                </div>`
+          }
+        </article>`;
+      })
+      .join("");
+    return `<section class="si-editor">
+      <h2>SI Editor</h2>
+      <p>Suggestions for the editor. The SI Editor suggests tidier wording and flags anything to check. It never approves or publishes anything. Only an editor's approval publishes a story or comment.</p>
+      ${cards || `<p class="muted">Nothing is waiting in the queues.</p>`}
+    </section>`;
+  }
+
+  function siFind(kind, id) {
+    if (kind === "story") {
+      const list = readSubmissions();
+      const item = list.find((entry) => entry.id === id);
+      if (item) return { item, save: () => writeJson(SUBMISSIONS_KEY, list) };
+      const row = cloudRow("story", id);
+      return row ? { item: rowItem(row), save: null, remote: row } : null;
+    }
+    if (kind === "comment") {
+      const store = readStore();
+      const item = store.comments.find((entry) => entry.id === id);
+      if (item) return { item, save: () => writeStore(store) };
+      const row = cloudRow("comment", id);
+      if (!row) return null;
+      const copy = rowItem(row);
+      store.comments.unshift(copy);
+      return { item: copy, save: () => writeStore(store), remote: row };
+    }
+    if (kind === "tip") {
+      const list = readTips();
+      const item = list.find((entry) => entry.id === id);
+      if (item) return { item, save: () => writeJson(TIP_KEY, list) };
+      const row = cloudRow("tip", id);
+      if (!row) return null;
+      const copy = rowItem(row);
+      list.unshift(copy);
+      return { item: copy, save: () => writeJson(TIP_KEY, list), remote: row };
+    }
+    if (kind === "interview") {
+      const list = readInterviews();
+      const item = list.find((entry) => entry.id === id);
+      if (item) return { item, save: () => writeJson(INTERVIEWS_KEY, list) };
+      const row = cloudRow("interview", id);
+      if (!row) return null;
+      const copy = rowItem(row);
+      list.unshift(copy);
+      return { item: copy, save: () => writeJson(INTERVIEWS_KEY, list), remote: row };
+    }
+    return null;
+  }
+
+  // Saves new wording on a waiting item. Never changes its status, so nothing is approved or published.
+  async function siApplyWording(kind, id, headline, text) {
+    const found = siFind(kind, id);
+    if (!found || found.item.status !== "pending") return false;
+    const item = found.item;
+    if (kind === "story") {
+      if (headline) item.headline = safeText(headline, 160);
+      if (text) item.text = safeText(text, 4000);
+    } else if (kind === "comment") {
+      if (text) item.body = safeText(text, 4000);
+    } else if (kind === "tip") {
+      if (text) item.idea = safeText(text, 4000);
+    } else if (kind === "interview") {
+      if (text) item.topic = safeText(text, 400);
+    }
+    if (found.save) found.save();
+    else if (cloudOn && cloud.readSession() && !item.example) {
+      await cloud.updateData(kind, item._clientId || id, cleanForCloud(item));
+    }
+    if (found.save && cloudOn && cloud.readSession() && !item.example && (found.remote || item._cloud)) {
+      await cloud.updateData(kind, item._clientId || id, cleanForCloud(item));
+      if (found.remote) found.remote.data = cleanForCloud(item);
+    }
+    if (!found.save && found.remote) found.remote.data = cleanForCloud(item);
+    return true;
+  }
+
   function renderSma() {
+    if (!smaSignedIn()) return renderSmaSignIn();
     ensureQueueSeed();
     const store = readStore();
-    const submissions = readSubmissions();
+    if (siteStateForSma) applyPublished(store, siteStateForSma.published);
+    const submissions = mergeQueue("story", readSubmissions());
     const pendingStories = submissions.filter((item) => item.status === "pending");
-    const pendingComments = store.comments.filter((comment) => comment.status === "pending");
-    const tips = readTips();
+    const allComments = mergeQueue("comment", store.comments);
+    const pendingComments = allComments.filter((comment) => comment.status === "pending");
+    const tips = mergeQueue("tip", readTips());
     const pendingTips = tips.filter((tip) => tip.status === "pending");
-    const signups = readSignups();
-    const interviews = readInterviews();
+    const signups = mergeQueue("signup", readSignups());
+    const interviews = mergeQueue("interview", readInterviews());
     const pendingInterviews = interviews.filter((item) => item.status === "pending");
-    const concerns = readConcerns().concat(readPoliceReports()).sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
+    const concerns = mergeQueue("concern", readConcerns().concat(readPoliceReports())).sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
     const newConcerns = concerns.filter((item) => item.status === "new");
+    const lostReports = mergeQueue("lost", readLostReports());
+    const newLost = lostReports.filter((item) => !item.status || item.status === "new");
+    const adverts = mergeQueue("advert", readAdverts());
+    const newAdverts = adverts.filter((item) => !item.status || item.status === "new");
+    const donations = mergeQueue("donation", readDonations());
     const tab = state.smaTab;
-    const coverStory = (state.data.articles || []).find((article) => article.id === "harris-juniorpreneur");
-    const topTips = (coverStory && coverStory.tips) || [];
-    const reviewedComments = store.comments.filter((comment) => comment.status !== "pending");
+    const reviewedComments = allComments.filter((comment) => comment.status !== "pending");
     const tabs = [
+      ["si", "SI Editor", siPendingCount(submissions, allComments, tips, interviews)],
       ["stories", "Stories", pendingStories.length],
       ["comments", "Comments", pendingComments.length],
       ["article", "Add article", ""],
@@ -2940,9 +3516,15 @@
       ["signups", "Sign-ups", signups.length],
       ["interviews", "Interviews", pendingInterviews.length],
       ["concerns", "Concerns", newConcerns.length],
+      ["lost", "Lost and theft", newLost.length],
+      ["adverts", "Adverts", newAdverts.length],
+      ["donations", "Donations", donations.length],
+      ["kill", "Kill switch", ""],
     ];
     let panel = "";
-    if (tab === "stories") {
+    if (tab === "si") {
+      panel = siEditorPanel(submissions, allComments, tips, interviews);
+    } else if (tab === "stories") {
       panel = submissions.length
         ? submissions
             .map((item) => {
@@ -2973,14 +3555,27 @@
                               <button class="btn-ghost" type="button" data-sma-edit="${esc(item.id)}">Edit</button>
                             </div>`
                           : item.status === "approved"
-                            ? `<p><a href="/article/pub-${esc(item.id)}" data-link>Open the approved story</a></p>`
-                            : `<p class="meta">Rejected stories stay hidden.</p>`
+                            ? `<p><a href="/article/pub-${esc(item.id)}" data-link>Open the approved story</a></p>
+                              <div class="queue-actions">
+                                <button class="btn-ghost sma-remove" type="button" data-sma-remove-story="${esc(item.id)}">Remove</button>
+                              </div>`
+                            : item.status === "removed"
+                              ? `<p class="meta">Removed from the front of THE BELL. It stays hidden.</p>`
+                              : `<p class="meta">Rejected stories stay hidden.</p>`
                       }`
                 }
               </article>`;
             })
             .join("")
         : `<p class="muted">No story submissions yet.</p>`;
+    } else if (tab === "lost") {
+      panel = lostPanel();
+    } else if (tab === "adverts") {
+      panel = advertsPanel();
+    } else if (tab === "donations") {
+      panel = donationsPanel();
+    } else if (tab === "kill") {
+      panel = killSwitchPanel();
     } else if (tab === "comments") {
       panel = `<p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
         <h3>Awaiting approval (${pendingComments.length})</h3>
@@ -3003,7 +3598,14 @@
         <h3>Already checked</h3>
         ${
           reviewedComments
-            .map((comment) => `<div class="queue-item"><div class="status-${comment.status}">${esc(comment.status).toUpperCase()}</div><p>${esc(comment.body)}</p></div>`)
+            .map((comment) => `<div class="queue-item"><div class="status-${comment.status}">${comment.status === "removed" ? "REMOVED" : esc(comment.status).toUpperCase()}</div><p>${esc(comment.body)}</p>
+                ${
+                  comment.status === "approved"
+                    ? `<div class="queue-actions"><button class="btn-ghost sma-remove" type="button" data-sma-remove-comment="${esc(comment.id)}">Remove</button></div>`
+                    : comment.status === "removed"
+                      ? `<p class="meta">Removed from the front of THE BELL. It stays hidden.</p>`
+                      : ""
+                }</div>`)
             .join("") || `<p class="muted">None yet.</p>`
         }`;
     } else if (tab === "article") {
@@ -3173,13 +3775,8 @@
           <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
           <footer>Harris Wyllie</footer>
         </blockquote>
-        <section class="harris-tips sma-tips">
-          <h2>Harris's 3 top tips</h2>
-          <ol>
-            ${topTips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
-          </ol>
-        </section>
-        <p class="dek">This is the private editor app. Stories, comments, tips, sign-ups, interview requests and concerns are reviewed here.</p>
+        ${smaStorageBar()}
+        <p class="dek">This is the private editor app. Stories, comments, tips, sign-ups, interview requests, concerns, lost and theft reports, advert bookings and donations are reviewed here.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
           <p>iPhone: open this SMA page in Safari, tap Share, then tap Add to Home Screen.</p>
@@ -3200,17 +3797,84 @@
       </div>`;
   }
 
-  function approveSubmission(id, edits) {
+  // ---- Remove published items (v89) --------------------------------------
+  function cleanForCloud(item) {
+    const copy = Object.assign({}, item);
+    delete copy._cloud;
+    delete copy._clientId;
+    return copy;
+  }
+
+  async function removePublishedStory(id) {
+    if (!smaSignedIn()) return false;
     const list = readSubmissions();
     const item = list.find((entry) => entry.id === id);
+    const remoteRow = item ? null : cloudRow("story", id);
+    const target = item || (remoteRow ? rowItem(remoteRow) : null);
+    if (!target || target.status !== "approved") return false;
+    const now = new Date().toISOString();
+    const articleId = "pub-" + id;
+    if (item) {
+      item.status = "removed";
+      item.removedAt = now;
+      writeJson(SUBMISSIONS_KEY, list);
+    } else {
+      // Story sent from another device: remember the removal on this device too.
+      list.unshift(Object.assign(cleanForCloud(target), { status: "removed", removedAt: now }));
+      writeJson(SUBMISSIONS_KEY, list);
+    }
+    const store = readStore();
+    store.articles = store.articles.filter((article) => article.id !== articleId);
+    writeStore(store);
+    if (cloudOn && cloud.readSession() && !target.example) {
+      await cloud.unpublish(articleId);
+      await cloud.updateData("story", id, Object.assign(cleanForCloud(target), { status: "removed", removedAt: now }), "rejected");
+      if (remoteRow) {
+        remoteRow.status = "rejected";
+        remoteRow.data = Object.assign({}, remoteRow.data || {}, { status: "removed", removedAt: now });
+      }
+    }
+    return true;
+  }
+
+  async function removePublishedComment(id) {
+    if (!smaSignedIn()) return false;
+    const store = readStore();
+    let comment = store.comments.find((c) => c.id === id);
+    const remoteRow = comment ? null : cloudRow("comment", id);
+    if (!comment && remoteRow) {
+      comment = rowItem(remoteRow);
+      store.comments.unshift(comment);
+    }
+    if (!comment || comment.status !== "approved") return false;
+    comment.status = "removed";
+    comment.removedAt = new Date().toISOString();
+    writeStore(store);
+    if (cloudOn && cloud.readSession() && !comment.example) {
+      await cloud.unpublish(comment.id);
+      await cloud.updateData("comment", comment.id, Object.assign(cleanForCloud(comment), { status: "removed" }), "rejected");
+      if (remoteRow) {
+        remoteRow.status = "rejected";
+        remoteRow.data = Object.assign({}, remoteRow.data || {}, { status: "removed" });
+      }
+    }
+    return true;
+  }
+
+  async function approveSubmission(id, edits) {
+    const list = readSubmissions();
+    let item = list.find((entry) => entry.id === id);
+    const remoteRow = item ? null : cloudRow("story", id);
+    if (!item && remoteRow) item = rowItem(remoteRow);
     if (!item) return;
     if (edits) {
       item.headline = safeText(edits.headline, 160) || item.headline;
       item.text = safeText(edits.text, 4000) || item.text;
     }
     item.status = "approved";
+    delete item.removedAt;
     item.reviewedAt = new Date().toISOString();
-    writeJson(SUBMISSIONS_KEY, list);
+    if (!remoteRow) writeJson(SUBMISSIONS_KEY, list);
     const store = readStore();
     const articleId = "pub-" + item.id;
     if (!store.articles.some((article) => article.id === articleId)) {
@@ -3249,19 +3913,33 @@
       });
       writeStore(store);
     }
+    if (cloudOn && cloud.readSession() && !item.example) {
+      const article = store.articles.find((entry) => entry.id === articleId);
+      await cloud.updateData("story", id, Object.assign({}, item, { _cloud: undefined, _clientId: undefined }), "approved");
+      if (article) await cloud.publish(articleId, "story", article, articleId);
+      if (remoteRow) remoteRow.status = "approved";
+    }
   }
 
-  function rejectSubmission(id) {
+  async function rejectSubmission(id) {
     const list = readSubmissions();
     const item = list.find((entry) => entry.id === id);
-    if (!item) return;
-    item.status = "rejected";
-    item.reviewedAt = new Date().toISOString();
-    writeJson(SUBMISSIONS_KEY, list);
+    const remoteRow = item ? null : cloudRow("story", id);
+    if (!item && !remoteRow) return;
+    if (item) {
+      item.status = "rejected";
+      item.reviewedAt = new Date().toISOString();
+      writeJson(SUBMISSIONS_KEY, list);
+    }
     const store = readStore();
-    const articleId = "pub-" + item.id;
+    const articleId = "pub-" + id;
     store.articles = store.articles.filter((article) => article.id !== articleId);
     writeStore(store);
+    if (cloudOn && cloud.readSession() && !(item && item.example)) {
+      await cloud.setStatus("story", id, "rejected");
+      await cloud.unpublish(articleId);
+      if (remoteRow) remoteRow.status = "rejected";
+    }
   }
 
   function supportService(name, detail, callHref, callLabel, siteHref, siteLabel) {
@@ -4266,8 +4944,44 @@
       </div>${footer()}`;
   }
 
+  function offlineLetters(word, offset) {
+    return word.split("").map((ch, index) => '<span class="ch" style="--i:' + (index + offset) + '">' + ch + "</span>").join("");
+  }
+
+  // Shown on every public page while the kill switch is on. Styled like the coming soon page.
+  function renderOffline() {
+    const message = (siteState && siteState.offlineMessage) || CLOUD_OFFLINE_DEFAULT;
+    const lines = message.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+    const ticker = "<span>THE BELL.</span><i></i><span>Temporarily offline</span><i></i><span>School Report</span><i></i><span>Digital only</span><i></i>".repeat(6);
+    return '<div class="offline-page">'
+      + '<div class="offline-ticker" aria-hidden="true"><div class="offline-track">' + ticker + '</div></div>'
+      + '<header class="offline-top">' + wordmark("sm") + '<span class="offline-badge">DIGITAL ONLY</span></header>'
+      + '<main class="offline-main">'
+      + '<p class="offline-kicker"><b></b>Online school magazine</p>'
+      + '<div class="offline-logo">' + wordmark("lg") + '</div>'
+      + '<div class="offline-title" role="heading" aria-level="1" aria-label="Offline">'
+      + '<div class="word w1" aria-hidden="true">' + offlineLetters("OFF", 0) + '</div>'
+      + '<div class="word w2" aria-hidden="true">' + offlineLetters("LINE", 3) + '</div>'
+      + '</div>'
+      + '<div class="offline-message" role="status">' + lines.map((line) => '<p>' + esc(line) + '</p>').join("") + '</div>'
+      + '<p class="offline-tag"><span class="offline-cat">SCHOOL REPORT</span></p>'
+      + '</main>'
+      + '<footer class="offline-foot"><span><i class="sq"></i>THE BELL. · Digital only</span><span>PRIVATE TEST · NOT A LAUNCH</span></footer>'
+      + '</div>';
+  }
+
+  function publicOffline() {
+    return Boolean(cloudOn && siteState && siteState.killSwitch && !isSmaPage());
+  }
+
   function render() {
     if (!state.data) return;
+    if (publicOffline()) {
+      app.innerHTML = renderOffline();
+      document.body.classList.add("is-offline");
+      return;
+    }
+    document.body.classList.remove("is-offline");
     captureSupportDrafts();
     state.path = currentPath();
     const path = state.path;
@@ -4362,6 +5076,64 @@
   });
 
   app.addEventListener("click", async (event) => {
+    if (event.target.closest("[data-sma-signout]")) {
+      if (cloud) await cloud.signOut();
+      cloudQueues = null;
+      cloudSettings = null;
+      state.smaNotice = "";
+      state.smaSignInNotice = "You are signed out.";
+      state.smaEditId = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-sma-refresh]")) {
+      await refreshCloudQueues();
+      if (!state.smaNotice) state.smaNotice = "Queues refreshed.";
+      render();
+      return;
+    }
+    const killOn = event.target.closest("[data-kill-on]");
+    const killOff = event.target.closest("[data-kill-off]");
+    const killSave = event.target.closest("[data-kill-save]");
+    if (killOn || killOff || killSave) {
+      const box = app.querySelector("[data-kill-message]");
+      const message = box ? safeText(box.value, 400) : "";
+      if (!cloudOn) {
+        state.smaNotice = "Central storage is not connected yet, so the kill switch cannot reach other devices yet.";
+        render();
+        return;
+      }
+      if (killOn && !window.confirm("Take the front of THE BELL. offline on every device?")) return;
+      const turnOff = Boolean(killOn);
+      const ok = await cloud.setKillSwitch(killSave ? Boolean(cloudSettings && cloudSettings.kill_switch) : turnOff, message || CLOUD_OFFLINE_DEFAULT);
+      cloudSettings = await cloud.editorSiteSettings();
+      state.killMessageDraft = null;
+      state.smaNotice = !ok
+        ? "The kill switch could not be changed. Check the connection and try again."
+        : killSave
+          ? "Explanation saved."
+          : turnOff
+            ? "The front of THE BELL. is now offline on every device."
+            : "The front of THE BELL. is back online.";
+      render();
+      return;
+    }
+    const lostAction = event.target.closest("[data-lost-action]");
+    if (lostAction) {
+      await cloudSyncStatus("lost", lostAction.dataset.id, lostAction.dataset.lostAction === "closed" ? "closed" : "reviewing", null);
+      await refreshCloudQueues();
+      state.smaNotice = lostAction.dataset.lostAction === "closed" ? "Report closed." : "Report marked reviewing.";
+      render();
+      return;
+    }
+    const advertAction = event.target.closest("[data-advert-action]");
+    if (advertAction) {
+      await cloudSyncStatus("advert", advertAction.dataset.id, advertAction.dataset.advertAction === "approved" ? "approved" : "rejected", null);
+      await refreshCloudQueues();
+      state.smaNotice = advertAction.dataset.advertAction === "approved" ? "Advert booking approved." : "Advert booking rejected.";
+      render();
+      return;
+    }
     const sectionMore = event.target.closest("[data-section-more]");
     if (sectionMore) {
       event.preventDefault();
@@ -4592,7 +5364,9 @@
         paid: false,
         savedAt: new Date().toISOString(),
       });
+      list[0].id = list[0].id || (cloud ? cloud.newClientId("donation") : "donation-" + Date.now());
       writeJson(DONATIONS_KEY, list.slice(0, 20));
+      cloudSend("donation", list[0], list[0].id);
       state.donateStep = "done";
       state.donateNotice = "";
       render();
@@ -4637,7 +5411,9 @@
         paid: false,
         savedAt: new Date().toISOString(),
       });
+      list[0].id = list[0].id || (cloud ? cloud.newClientId("advert") : "advert-" + Date.now());
       writeJson(ADVERTS_KEY, list.slice(0, 20));
+      cloudSend("advert", list[0], list[0].id);
       state.advertiseStep = "done";
       state.advertiseNotice = "";
       render();
@@ -4691,6 +5467,7 @@
         method: "POST",
         body: JSON.stringify({ action: commentAction.dataset.commentAction }),
       });
+      await refreshCloudQueues();
       await load();
       state.smaNotice = commentAction.dataset.commentAction === "approve" ? "Comment approved." : "Comment rejected. It stays hidden.";
       render();
@@ -4700,6 +5477,7 @@
     if (smaTab) {
       state.smaTab = smaTab.dataset.smaTab;
       state.smaEditId = "";
+      state.siEditKey = "";
       state.smaNotice = "";
       render();
       return;
@@ -4726,12 +5504,14 @@
     const interviewAction = event.target.closest("[data-interview-action]");
     if (interviewAction) {
       const list = readInterviews();
-      const item = list.find((entry) => entry.id === interviewAction.dataset.id);
+      let item = list.find((entry) => entry.id === interviewAction.dataset.id);
       if (item) {
         item.status = interviewAction.dataset.interviewAction === "approve" ? "approved" : "rejected";
         item.reviewedAt = new Date().toISOString();
         writeJson(INTERVIEWS_KEY, list);
       }
+      const remoteInterview = item ? null : cloudRow("interview", interviewAction.dataset.id);
+      await cloudSyncStatus("interview", interviewAction.dataset.id, interviewAction.dataset.interviewAction === "approve" ? "approved" : "rejected", item || (remoteInterview && remoteInterview.data));
       state.smaNotice = interviewAction.dataset.interviewAction === "approve"
         ? "Interview request approved. Nothing is published without consent."
         : "Interview request rejected. It stays hidden from follow-up.";
@@ -4752,15 +5532,89 @@
     }
     const smaApprove = event.target.closest("[data-sma-approve]");
     if (smaApprove) {
-      approveSubmission(smaApprove.dataset.smaApprove);
+      await approveSubmission(smaApprove.dataset.smaApprove);
+      await refreshCloudQueues();
       await load();
       state.smaNotice = "Story approved. It now appears on the site.";
       render();
       return;
     }
+    const siAccept = event.target.closest("[data-si-accept]");
+    if (siAccept) {
+      if (!smaSignedIn()) return;
+      const key = siAccept.dataset.siAccept;
+      const [kind, ...rest] = key.split(":");
+      const id = rest.join(":");
+      const found = siFind(kind, id);
+      if (found) {
+        const item = found.item;
+        const entry = {
+          kind,
+          id,
+          headline: kind === "story" ? item.headline || "" : "",
+          text: kind === "story" ? item.text || "" : kind === "comment" ? item.body || "" : kind === "tip" ? item.idea || "" : item.topic || "",
+          item,
+        };
+        const suggestion = siSuggest(entry, readStore());
+        const done = await siApplyWording(kind, id, suggestion.headline, suggestion.text);
+        if (done) {
+          const si = readSiState();
+          si[key] = { state: "accepted", headline: suggestion.headline, text: suggestion.text };
+          writeSiState(si);
+        }
+        state.smaNotice = done ? "SI suggestion accepted. Nothing is published until an editor approves it." : "That item is no longer waiting.";
+      }
+      await refreshCloudQueues();
+      render();
+      return;
+    }
+    const siEdit = event.target.closest("[data-si-edit]");
+    if (siEdit) {
+      state.siEditKey = siEdit.dataset.siEdit;
+      render();
+      return;
+    }
+    if (event.target.closest("[data-si-cancel]")) {
+      state.siEditKey = "";
+      render();
+      return;
+    }
+    const siIgnore = event.target.closest("[data-si-ignore]");
+    if (siIgnore) {
+      if (!smaSignedIn()) return;
+      const si = readSiState();
+      si[siIgnore.dataset.siIgnore] = { state: "ignored" };
+      writeSiState(si);
+      state.smaNotice = "SI suggestion ignored. The item is unchanged and still waits for an editor.";
+      render();
+      return;
+    }
+    const smaRemoveStory = event.target.closest("[data-sma-remove-story]");
+    if (smaRemoveStory) {
+      if (!smaSignedIn()) return;
+      if (!window.confirm("Remove this story from the front of THE BELL.?")) return;
+      const done = await removePublishedStory(smaRemoveStory.dataset.smaRemoveStory);
+      await refreshCloudQueues();
+      await load();
+      state.smaNotice = done ? "Story removed from the front of THE BELL." : "That story could not be removed.";
+      render();
+      return;
+    }
+    const smaRemoveComment = event.target.closest("[data-sma-remove-comment]");
+    if (smaRemoveComment) {
+      if (!smaSignedIn()) return;
+      if (!window.confirm("Remove this comment from the front of THE BELL.?")) return;
+      const done = await removePublishedComment(smaRemoveComment.dataset.smaRemoveComment);
+      await refreshCloudQueues();
+      await load();
+      state.smaNotice = done ? "Comment removed from the front of THE BELL." : "That comment could not be removed.";
+      render();
+      return;
+    }
     const smaReject = event.target.closest("[data-sma-reject]");
     if (smaReject) {
-      rejectSubmission(smaReject.dataset.smaReject);
+      await rejectSubmission(smaReject.dataset.smaReject);
+      await refreshCloudQueues();
       await load();
       state.smaNotice = "Story rejected. It stays hidden.";
       render();
@@ -4782,6 +5636,8 @@
         item.reviewedAt = new Date().toISOString();
         writeJson(police ? POLICE_REPORTS_KEY : CONCERNS_KEY, concerns);
       }
+      const remoteConcern = item ? null : cloudRow("concern", concernAction.dataset.id);
+      await cloudSyncStatus("concern", concernAction.dataset.id, concernAction.dataset.concernAction === "closed" ? "closed" : "reviewing", item || (remoteConcern && remoteConcern.data));
       state.smaNotice = concernAction.dataset.concernAction === "closed" ? "Concern closed. It stays private and is never published." : "Concern marked reviewing.";
       render();
       return;
@@ -4795,6 +5651,8 @@
         tip.reviewedAt = new Date().toISOString();
         writeJson(TIP_KEY, tips);
       }
+      const remoteTip = tip ? null : cloudRow("tip", tipAction.dataset.id);
+      await cloudSyncStatus("tip", tipAction.dataset.id, tipAction.dataset.tipAction === "approve" ? "approved" : "rejected", tip || (remoteTip && remoteTip.data));
       state.smaNotice = tipAction.dataset.tipAction === "approve" ? "Tip approved." : "Tip not approved.";
       render();
       return;
@@ -4848,6 +5706,39 @@
   });
 
   app.addEventListener("submit", async (event) => {
+    const smaSignIn = event.target.closest("[data-sma-signin]");
+    if (smaSignIn) {
+      event.preventDefault();
+      const form = new FormData(smaSignIn);
+      const email = safeText(form.get("email"), 120);
+      const password = String(form.get("password") || "");
+      if (!email || !password) {
+        state.smaSignInNotice = "Enter your email and password.";
+        render();
+        return;
+      }
+      if (!cloudOn) {
+        state.smaSignInNotice = "SMA storage is not connected yet. The Supabase project URL and key still need to be added.";
+        render();
+        return;
+      }
+      state.smaSignInBusy = true;
+      state.smaSignInNotice = "";
+      render();
+      const result = await cloud.signIn(email, password);
+      state.smaSignInBusy = false;
+      if (!result.ok) {
+        state.smaSignInNotice = result.message;
+        render();
+        return;
+      }
+      state.smaSignInNotice = "";
+      state.smaTab = "stories";
+      state.smaNotice = "";
+      await refreshCloudQueues();
+      render();
+      return;
+    }
     const signupForm = event.target.closest("[data-signup]");
     if (signupForm) {
       event.preventDefault();
@@ -4892,7 +5783,9 @@
       localStorage.setItem(SIGNUP_KEY, JSON.stringify(record));
       const signups = readSignups();
       signups.unshift({ ...record, example: false });
+      signups[0].id = "signup-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
       writeJson(SIGNUPS_KEY, signups.slice(0, 40));
+      cloudSend("signup", signups[0], signups[0].id);
       state.signupDraft = null;
       state.signupNotice = "";
       go("/account");
@@ -4933,6 +5826,7 @@
         savedAt,
       });
       writeJson(LOST_THEFT_KEY, reports.slice(0, 40));
+      cloudSend("lost", reports[0], reports[0].id);
       const summary = [
         "Thank you. Your report has been recorded.",
         "Recorded " + formatWhen(savedAt) + ".",
@@ -4983,6 +5877,7 @@
         status: "new",
       });
       writeJson(CONCERNS_KEY, concerns.slice(0, 40));
+      cloudSend("concern", concerns[0], concerns[0].id);
       state.concernDraft = null;
       state.concernNotice = "Recorded " + formatWhen(savedAt) + ". This concern is private, will never be published in THE BELL., and will be reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options.";
       render();
@@ -5102,6 +5997,7 @@
         status: "new",
       });
       writeJson(POLICE_REPORTS_KEY, reports.slice(0, 40));
+      cloudSend("concern", reports[0], reports[0].id);
       state.policeReportDraft = null;
       state.policeReportOpen = false;
       state.policeReportNotice = "Thank you. Your report has been received. We will acknowledge your email as soon as possible and email you back with options.";
@@ -5127,6 +6023,7 @@
         fromAccount: Boolean(account),
       });
       writeJson(TIP_KEY, tips.slice(0, 40));
+      cloudSend("tip", tips[0], tips[0].id);
       state.tipNotice = "Thank you. Harris reads every idea.";
       render();
       return;
@@ -5166,6 +6063,7 @@
           createdAt: new Date().toISOString(),
         });
         writeJson(SUBMISSIONS_KEY, list.slice(0, 20));
+        cloudSend("story", list[0], list[0].id);
         state.publishNotice = "Thank you. Harris reviews every submission before anything appears.";
       } catch (err) {
         state.publishNotice = err.message || "The story could not be saved.";
@@ -5273,6 +6171,7 @@
         savedAt: new Date().toISOString(),
       });
       writeJson(INTERVIEWS_KEY, list.slice(0, 40));
+      cloudSend("interview", list[0], list[0].id);
       state.interviewDraft = null;
       state.interviewNotice = "Thank you. Nothing is published without consent.";
       render();
@@ -5283,7 +6182,9 @@
       event.preventDefault();
       const form = new FormData(interviewEditForm);
       const list = readInterviews();
-      const item = list.find((entry) => entry.id === interviewEditForm.dataset.smaInterviewEdit);
+      let item = list.find((entry) => entry.id === interviewEditForm.dataset.smaInterviewEdit);
+      const remoteInterviewEdit = item ? null : cloudRow("interview", interviewEditForm.dataset.smaInterviewEdit);
+      if (!item && remoteInterviewEdit) item = rowItem(remoteInterviewEdit);
       if (item) {
         item.topic = safeText(form.get("topic"), 400) || item.topic;
         const preference = safeText(form.get("preference"), 20);
@@ -5292,7 +6193,14 @@
         if (["yes", "no"].includes(nameOk)) item.nameOk = nameOk;
         item.status = "approved";
         item.reviewedAt = new Date().toISOString();
-        writeJson(INTERVIEWS_KEY, list);
+        if (!remoteInterviewEdit) writeJson(INTERVIEWS_KEY, list);
+        if (cloudOn && cloud.readSession() && !item.example) {
+          const clean = Object.assign({}, item);
+          delete clean._cloud;
+          delete clean._clientId;
+          await cloud.updateData("interview", item.id, clean, "approved");
+          if (remoteInterviewEdit) remoteInterviewEdit.status = "approved";
+        }
       }
       state.smaEditId = "";
       state.smaNotice = "Interview request edited and approved. Nothing is published without consent.";
@@ -5303,11 +6211,12 @@
     if (smaEditForm) {
       event.preventDefault();
       const form = new FormData(smaEditForm);
-      approveSubmission(smaEditForm.dataset.smaEditForm, {
+      await approveSubmission(smaEditForm.dataset.smaEditForm, {
         headline: form.get("headline"),
         text: form.get("text"),
       });
       state.smaEditId = "";
+      await refreshCloudQueues();
       await load();
       state.smaNotice = "Story edited and approved. It now appears on the site.";
       render();
@@ -5394,6 +6303,10 @@
   });
 
   app.addEventListener("input", (event) => {
+    if (event.target.matches("[data-kill-message]")) {
+      state.killMessageDraft = event.target.value;
+      return;
+    }
     if (event.target.matches("[data-publish-story]")) {
       growPublishStory(event.target);
       return;
@@ -5455,6 +6368,21 @@
     if (otherBox) otherBox.hidden = roleInput.value !== "other";
   });
 
+  if (cloudOn && !isSmaPage()) {
+    const recheckSite = async () => {
+      const before = JSON.stringify(siteState);
+      const next = await cloud.fetchSiteState();
+      if (!next || JSON.stringify(next) === before) return;
+      siteState = next;
+      await load();
+      render();
+    };
+    setInterval(recheckSite, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) recheckSite();
+    });
+  }
+
   document.addEventListener("keydown", (event) => {
     if (!state.data || (document.body.dataset.page || "") !== "cover") return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -5464,10 +6392,16 @@
   });
 
   load()
-    .then(() => {
+    .then(async () => {
       ensureQueueSeed();
       applyPrefs();
+      if (cloudOn && isSmaPage() && cloud.readSession()) {
+        try {
+          await refreshCloudQueues();
+        } catch (err) {}
+      }
       render();
+      flushOutbox().catch(() => {});
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((registration) => registration.update()).catch(() => {});
       }
