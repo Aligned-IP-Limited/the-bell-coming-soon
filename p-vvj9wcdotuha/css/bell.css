@@ -2385,6 +2385,30 @@ input:focus, textarea:focus, select:focus {
 .footer-brand { border-bottom: 2px solid var(--acid); }
 .footer-fold-btn { border-bottom: 0; }
 .footer-links a:hover, .footer-fold-panel a:hover { color: var(--acid); }
+.footer-contact li {
+  padding: 8px 0;
+  border-bottom: 1px solid #2a2a30;
+}
+.footer-contact li:last-child { border-bottom: 0; }
+.footer-contact span {
+  display: block;
+  color: #d8d8de;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--acid);
+  border-bottom: 0;
+}
+.rule-box .legal-contact { margin: 14px 0 0; }
+.rule-box .legal-contact a {
+  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .donate-block { border-top: 3px solid var(--acid); }
 .footer-support { border-left-width: 4px; }
 

@@ -590,6 +590,16 @@
            ${footerLinks([["/terms", "Terms of use"]])}`
         )}
         ${footerFold(
+          "contact",
+          "Contact",
+          `<p class="footer-lead">Email THE BELL. about the magazine, a story idea, or advertising.</p>
+           <ul class="footer-links footer-contact">
+             <li><span>General enquiries</span><a href="mailto:hello@thebell.school">hello@thebell.school</a></li>
+             <li><span>Story tips and ideas</span><a href="mailto:tips@thebell.school">tips@thebell.school</a></li>
+             <li><span>Advertising</span><a href="mailto:advertising@thebell.school">advertising@thebell.school</a></li>
+           </ul>`
+        )}
+        ${footerFold(
           "editorial",
           "Editorial rules",
           `<p class="footer-lead">These rules apply to every story, photograph and comment.</p>
@@ -3578,6 +3588,7 @@
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
+          <p class="legal-contact">For privacy questions, email <a href="mailto:privacy@thebell.school">privacy@thebell.school</a>.</p>
           ${postalDetails()}`,
       },
       terms: {
@@ -3586,7 +3597,8 @@
           <p>Stories and comments appear only after Harris approves them.</p>
           <p>A right of reply is always offered, with a clear deadline.</p>
           <p>Harassment and disturbing comments are not published.</p>
-          <p>Nothing submitted in this test is sent anywhere. It stays on this device.</p>`,
+          <p>Nothing submitted in this test is sent anywhere. It stays on this device.</p>
+          <p class="legal-contact">For questions about these terms, email <a href="mailto:legal@thebell.school">legal@thebell.school</a>.</p>`,
       },
       cookies: {
         title: "Cookies",
