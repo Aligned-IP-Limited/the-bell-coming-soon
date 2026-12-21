@@ -636,9 +636,36 @@ input[type="file"] { padding: 8px; }
   font-size: 12px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.social-icons { display: flex; align-items: center; gap: 10px; }
+.social-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--obsidian);
+  color: var(--white);
+}
+.social-icon svg { width: 20px; height: 20px; display: block; }
+.social-soon {
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.page .social-row { margin-top: 18px; }
 
 .cover-page {
   min-height: 100vh;

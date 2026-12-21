@@ -304,11 +304,30 @@
     return `<div class="privacy-bar">${esc(state.data.settings.privacyBanner)}</div>`;
   }
 
+  function socialIcon(name, path) {
+    return `<span class="social-icon" role="img" aria-label="${name}, coming soon">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>
+    </span>`;
+  }
+
+  function socialRow() {
+    return `<div class="social-row">
+      <div class="social-icons">
+        ${socialIcon("TikTok", `<path d="M14 4v9.2a3.4 3.4 0 1 1-2.4-3.25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 7.2c1.1 1.5 2.6 2.4 4.4 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`)}
+        ${socialIcon("Facebook", `<path d="M14 8h2.2V5.2H14c-2.2 0-3.6 1.5-3.6 3.8V11H8.2v2.8h2.2V20h3V13.8h2.3L16.2 11H13.4V9.2c0-.7.3-1.2.6-1.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`)}
+        ${socialIcon("Instagram", `<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="0.9" fill="currentColor"/>`)}
+        ${socialIcon("YouTube", `<rect x="3.2" y="6.4" width="17.6" height="11.2" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 9.4v5.2L15.2 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`)}
+      </div>
+      <span class="social-soon">Coming soon</span>
+    </div>`;
+  }
+
   function footer() {
     const s = state.data.settings;
     return `<footer class="footer">
       <span>${wordmark("sm")}</span>
       <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
+      ${socialRow()}
       <span>thebell.school</span>
     </footer>`;
   }
@@ -1096,7 +1115,8 @@
           <span>PRIVATE TEST · NOT A LAUNCH</span>
         </div>
         <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
-      </div>`;
+      </div>
+      ${footer()}`;
   }
 
   function renderAbout() {
@@ -1223,6 +1243,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Download the apps</h1>
         ${downloadAppsSection(true)}
+        ${socialRow()}
         <p style="margin-top:16px"><a href="/signup" data-link>Sign up / Register</a></p>
       </div>${footer()}`;
   }
@@ -1299,7 +1320,8 @@
           <div class="device-label">iOS APP · IPHONE · PRIVATE TEST</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
-      </div>`;
+      </div>
+      ${footer()}`;
   }
 
   function renderAndroid() {
@@ -1344,7 +1366,8 @@
           <div class="device-label">ANDROID APP · SAMSUNG · PRIVATE TEST</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
-      </div>`;
+      </div>
+      ${footer()}`;
   }
 
   async function renderEditor() {
@@ -1444,7 +1467,8 @@
         </div>
         ${panel}
         <p><a href="/" data-link>Back to the test site</a> · <button class="btn-ghost" data-reset>Reset sample data</button></p>
-      </div>`;
+      </div>
+      ${footer()}`;
     rewriteLinks();
   }
 
