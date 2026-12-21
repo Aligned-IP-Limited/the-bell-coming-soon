@@ -14,8 +14,8 @@ window.BELL_SEED = {
     "addressNote": "thebell.school",
     "privacyBanner": "PRIVATE TEST \u00b7 NOT A LAUNCH",
     "social": {
-      "instagram": "Planned Instagram \u2014 ideas and recommendations by message. Not live in this test.",
-      "tiktok": "Planned TikTok \u2014 ideas and recommendations by message. Not live in this test."
+      "instagram": "Planned Instagram \u2014 ideas and recommendations by message. Not live yet.",
+      "tiktok": "Planned TikTok \u2014 ideas and recommendations by message. Not live yet."
     }
   },
   "articles": [
@@ -40,7 +40,7 @@ window.BELL_SEED = {
         "There is plenty to juggle. With his National 5s just round the corner, Harris is balancing his studies with editing and building THE BELL. He says the two can help each other, with the magazine giving him real practice in English and Business Management.",
         "THE BELL. is Harris Wyllie's digital school magazine and his business venture under the Your News® Juniorpreneur programme. It is digital only and weekly, with the tagline More than just school news. Issue 01 is the weekly cover for the week of 25 January 2027. It is a magazine made by pupils, for pupils, covering clubs, ideas, interviews and school life.",
         "Each weekly issue is put together by Harris, who writes and edits. He approves every comment before it appears. A right of reply is always offered, with a clear deadline. Names or photos are used only with consent. Otherwise the magazine uses graphic icons.",
-        "Readers can take part by sending a story, an idea, or a request to be interviewed. Nothing submitted in this test is treated as published until Harris has approved it. The aim is a school magazine that pupils can read, question, and help to shape.",
+        "Readers can take part by sending a story, an idea, or a request to be interviewed. Nothing submitted is treated as published until Harris has approved it. The aim is a school magazine that pupils can read, question, and help to shape.",
         "Paisley Grammar School is the launchpad and pilot, with a plan to roll out to schools across Scotland and beyond. As an aspiring entrepreneur, Harris wants THE BELL. to grow from that first weekly issue. National 5s are just round the corner, and the magazine gives him practice in English, Maths and Business Management.",
         "These are exciting times ahead, and this is only the beginning."
       ],
@@ -73,9 +73,9 @@ window.BELL_SEED = {
       "readMins": 4,
       "rightOfReply": false,
       "body": [
-        "This is sample content for a private test. It does not report a real event, and it does not name any pupil, teacher or member of staff.",
+        "This is sample content. It does not report a real event, and it does not name any pupil, teacher or member of staff.",
         "In Issue 01, THE BELL. will ask which clubs and after-school activities pupils would like to start. Ideas can be sent in without a name. A name or photo will be used only after clear consent.",
-        "Example ideas a reader might suggest: a chess club, a coding club, a drama group, or more outdoor activities. These are illustrations for the test, not a report of what is already running.",
+        "Example ideas a reader might suggest: a chess club, a coding club, a drama group, or more outdoor activities. These are illustrations, not a report of what is already running.",
         "Harris Wyllie is writing Issue 01 and is the founder and editor. Teachers will be told about THE BELL. early, before anything is launched."
       ]
     },
@@ -93,7 +93,7 @@ window.BELL_SEED = {
       "readMins": 3,
       "rightOfReply": false,
       "body": [
-        "This is sample content for a private test. It does not describe a real fundraiser, and it does not invent figures about the school.",
+        "This is sample content. It does not describe a real fundraiser, and it does not invent figures about the school.",
         "Issue 01 will gather fundraising ideas and explain how people can get involved. Suggestions might include a sponsored walk, a bake stall, or a quiz night. These are examples of the kind of idea the magazine could collect.",
         "Anyone who wants to be named, or to appear in a photo, will be asked for consent first. Until then, THE BELL. will use graphic icons."
       ]
@@ -113,13 +113,13 @@ window.BELL_SEED = {
       "rightOfReply": true,
       "replyDeadline": "18 January 2027",
       "body": [
-        "This is sample content for a private test. It does not make a claim about any real teacher or about the school.",
+        "This is sample content. It does not make a claim about any real teacher or about the school.",
         "THE BELL. will put constructive questions, and will always offer a right of reply with a clear deadline. Replies will be reported fairly. If no reply arrives by the deadline, the story will say so.",
-        "Example questions for this test:",
+        "Example questions:",
         "1. How can pupils suggest a new club or after-school activity?",
         "2. How can pupils get involved if a fundraising idea goes ahead?",
         "3. Where should a pupil send a question if they want a clear answer?",
-        "In this test, a right of reply is recorded as offered to teachers and the school, with an example deadline of 18 January 2027. No request has been sent to a real person."
+        "A right of reply is recorded as offered to teachers and the school, with an example deadline of 18 January 2027. No request has been sent to a real person."
       ]
     }
   ],
@@ -129,7 +129,7 @@ window.BELL_SEED = {
       "example": true,
       "date": "20 December 2026",
       "title": "EXAMPLE: First issue date set for 25 January 2027",
-      "body": "Sample update. Issue 01 is planned for 25 January 2027. This site is a private test for review, not a launch."
+      "body": "Sample update. Issue 01 is planned for 25 January 2027. These pages are for review before launch."
     },
     {
       "id": "u2",
@@ -143,14 +143,14 @@ window.BELL_SEED = {
       "example": true,
       "date": "20 December 2026",
       "title": "EXAMPLE: Teachers will be told early",
-      "body": "Sample update. Harris\u2019s decision is to tell teachers early, before launch. This test does not contact anyone."
+      "body": "Sample update. Harris\u2019s decision is to tell teachers early, before launch. Teachers have not been contacted yet."
     },
     {
       "id": "u4",
       "example": true,
       "date": "20 December 2026",
       "title": "EXAMPLE: Instagram and TikTok planned for ideas",
-      "body": "Sample update. Planned social accounts are Instagram and TikTok, where people can message ideas and recommendations. No accounts are created in this test."
+      "body": "Sample update. Planned social accounts are Instagram and TikTok, where people can message ideas and recommendations. No accounts are created yet."
     },
     {
       "id": "u5",
@@ -166,7 +166,7 @@ window.BELL_SEED = {
       "example": true,
       "live": true,
       "question": "EXAMPLE: Which new club would you most like to see started?",
-      "note": "Sample poll for the private test. Votes stay on this machine.",
+      "note": "Sample poll. These are sample figures.",
       "options": [
         {
           "id": "chess",
@@ -195,7 +195,7 @@ window.BELL_SEED = {
       "example": true,
       "live": true,
       "question": "EXAMPLE: Which fundraising idea should we try first?",
-      "note": "Sample poll for the private test. Not a real school vote.",
+      "note": "Sample poll. Not a real school vote.",
       "options": [
         {
           "id": "walk",
@@ -256,7 +256,7 @@ window.BELL_SEED = {
       "articleId": "clubs",
       "example": true,
       "name": "Sample reader",
-      "body": "EXAMPLE COMMENT: A chess club after school would be a clear idea to collect. This sample comment has been approved for the test.",
+      "body": "EXAMPLE COMMENT: A chess club after school would be a clear idea to collect. This sample comment has been approved.",
       "status": "approved",
       "flagged": false,
       "createdAt": "2026-12-20T11:00:00.000Z"
@@ -266,7 +266,7 @@ window.BELL_SEED = {
       "articleId": "fundraising",
       "example": true,
       "name": "Sample reader",
-      "body": "EXAMPLE COMMENT: A quiz night could be a simple way to get involved. This sample comment has been approved for the test.",
+      "body": "EXAMPLE COMMENT: A quiz night could be a simple way to get involved. This sample comment has been approved.",
       "status": "approved",
       "flagged": false,
       "createdAt": "2026-12-20T11:05:00.000Z"
@@ -276,7 +276,7 @@ window.BELL_SEED = {
       "articleId": "questions",
       "example": true,
       "name": "Sample reader",
-      "body": "EXAMPLE COMMENT: Please keep the questions constructive and give a clear reply deadline. This sample comment has been approved for the test.",
+      "body": "EXAMPLE COMMENT: Please keep the questions constructive and give a clear reply deadline. This sample comment has been approved.",
       "status": "approved",
       "flagged": false,
       "createdAt": "2026-12-20T11:10:00.000Z"
@@ -290,7 +290,7 @@ window.BELL_SEED = {
       "offeredTo": "Teachers and the school (example \u2014 no named person)",
       "deadline": "18 January 2027",
       "status": "offered",
-      "notes": "Sample record for the private test. No request has been sent to a real person.",
+      "notes": "Sample record. No request has been sent to a real person.",
       "replyText": "",
       "createdAt": "2026-12-20T09:00:00.000Z"
     }
@@ -302,7 +302,7 @@ window.BELL_SEED = {
       "subject": "Issue 01 artwork",
       "kind": "photo",
       "decision": "not-used",
-      "notes": "This test uses graphic icons only. No photos of people are used. Consent is required before any name or photo.",
+      "notes": "Graphic icons only are used. No photos of people are used. Consent is required before any name or photo.",
       "recordedAt": "2026-12-20T09:00:00.000Z"
     }
   ],

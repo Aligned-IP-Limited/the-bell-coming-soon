@@ -1,7 +1,7 @@
 {
   "name": "THE BELL. SMA",
   "short_name": "BELL SMA",
-  "description": "Private editor queue for THE BELL. test. Not a launch.",
+  "description": "Private editor queue for THE BELL.",
   "start_url": "./sma.html",
   "scope": "./",
   "display": "standalone",

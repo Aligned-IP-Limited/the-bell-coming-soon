@@ -1,7 +1,7 @@
 {
   "name": "THE BELL.",
   "short_name": "THE BELL.",
-  "description": "Private test of THE BELL. school magazine. Not a launch.",
+  "description": "THE BELL. school magazine.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0A0A0C",

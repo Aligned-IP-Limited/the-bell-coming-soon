@@ -95,11 +95,34 @@
         const seed = clone(window.BELL_SEED);
         store.settings = Object.assign({}, seed.settings, store.settings || {});
         if (!store.settings.issueWeek) store.settings.issueWeek = "week of " + store.settings.issueDate;
+        store.settings.privacyBanner = seed.settings.privacyBanner;
+        store.settings.social = seed.settings.social;
         store.articles = Array.isArray(store.articles) ? store.articles : [];
         seed.articles.forEach((article) => {
           const index = store.articles.findIndex((item) => item.id === article.id);
           if (index === -1) store.articles.push(article);
-          else if (article.coverStory) store.articles[index] = article;
+          else if (article.coverStory || article.example) store.articles[index] = article;
+        });
+        store.polls = Array.isArray(store.polls) ? store.polls : [];
+        seed.polls.forEach((poll) => {
+          const index = store.polls.findIndex((item) => item.id === poll.id);
+          if (index === -1) store.polls.push(poll);
+          else {
+            const current = store.polls[index];
+            poll.options.forEach((option) => {
+              const existing = (current.options || []).find((item) => item.id === option.id);
+              if (existing) option.votes = existing.votes;
+            });
+            store.polls[index] = poll;
+          }
+        });
+        ["updates", "comments", "rightOfReply", "consents"].forEach((key) => {
+          store[key] = Array.isArray(store[key]) ? store[key] : [];
+          (seed[key] || []).forEach((item) => {
+            const index = store[key].findIndex((entry) => entry.id === item.id);
+            if (index === -1) store[key].push(item);
+            else if (item.example) store[key][index] = item;
+          });
         });
         writeStore(store);
         return store;
@@ -210,11 +233,11 @@
     }
     if (method === "POST" && path === "/api/subscribe") {
       const email = safeText(body.email, 120);
-      if (!email || !email.includes("@")) throw new Error("Enter a test email address.");
+      if (!email || !email.includes("@")) throw new Error("Enter an email address.");
       store.subscribers = store.subscribers || [];
-      store.subscribers.push({ email, at: new Date().toISOString(), note: "Local test only. Nothing was sent." });
+      store.subscribers.push({ email, at: new Date().toISOString(), note: "Subscription saved." });
       writeStore(store);
-      return { ok: true, message: "Saved on this machine for the test. Nothing was emailed." };
+      return { ok: true, message: "Thank you. You are on the list." };
     }
     if (method === "POST" && path === "/api/editor/articles") {
       const title = safeText(body.title, 160);
@@ -230,7 +253,7 @@
         kicker: body.example === false ? "SCHOOL REPORT" : "EXAMPLE STORY",
         type: safeText(body.type, 40) || "Feature",
         title,
-        dek: dek || "Added in the editor test.",
+        dek: dek || "Added in the editor.",
         icon: safeText(body.icon, 40) || "clubs",
         date: store.settings.issueDate,
         readMins: 3,
@@ -327,12 +350,12 @@
           .join("")}
         ${
           voted
-            ? `<p class="notice">Sample vote recorded on this machine.</p>`
+            ? `<p class="notice">Sample vote recorded.</p>`
             : `<div class="poll-actions">${poll.options
                 .map((o) => `<button class="btn-acid" data-vote="${poll.id}" data-option="${o.id}">${esc(o.label)}</button>`)
                 .join("")}</div>`
         }
-        ${compact ? "" : `<p class="meta">One category: SCHOOL REPORT. Results are sample figures for the test.</p>`}
+        ${compact ? "" : `<p class="meta">One category: SCHOOL REPORT. Results are sample figures.</p>`}
       </article>`;
   }
 
@@ -467,7 +490,7 @@
       <p>Price excluding VAT: £${esc(price.net)}</p>
       <p>VAT at 20%: £${esc(price.vat)}</p>
       <p>Total including VAT: £${esc(price.total)}</p>
-      <p class="meta">This is a sample only. No email was sent, and Xero was not connected.</p>
+      <p class="meta">This is a sample invoice only.</p>
     </div>`;
   }
 
@@ -558,7 +581,7 @@
         ${footerFold(
           "help",
           "Help",
-          `<p class="footer-lead">Advice, the apps, and your own page on this device.</p>
+          `<p class="footer-lead">Advice, the apps, and your own page.</p>
            ${footerLinks([
              ["/support", "Advice and support"],
              ["/concerns", "Raise a concern"],
@@ -569,7 +592,7 @@
         ${footerFold(
           "legal",
           "Legal",
-          `<p class="footer-lead">Draft pages for this private test, kept here for review.</p>
+          `<p class="footer-lead">Draft pages, kept here for review.</p>
            ${footerLinks([
              ["/privacy", "Privacy"],
              ["/safeguarding", "Safeguarding and consent"],
@@ -580,12 +603,12 @@
         ${footerFold(
           "terms",
           "Terms & Conditions",
-          `<p class="footer-lead">This private test is for review and is not a launch.</p>
+          `<p class="footer-lead">For review. Not a launch.</p>
            <ul class="footer-rules">
              <li>Stories and comments appear only after Harris approves them.</li>
              <li>A right of reply is always offered, with a clear deadline.</li>
              <li>Harassment and disturbing comments are not published.</li>
-             <li>Nothing submitted in this test is sent anywhere.</li>
+             <li>Names or photos are used only with consent.</li>
            </ul>
            ${footerLinks([["/terms", "Terms of use"]])}`
         )}
@@ -664,7 +687,7 @@
             ${sectionScrollCue()}
           </div>
         </div>
-        <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly · All stories on this test are examples.</p>
+        <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly · All stories here are examples.</p>
       </div>`;
   }
 
@@ -873,7 +896,7 @@
       <div class="mobile-only">
         <div class="mobile-alert">
           <div class="breaking-chip">EXAMPLE ALERT</div>
-          <strong> Short updates are live in this test. Issue 01 is the weekly cover for the week of 25 January 2027.</strong>
+          <strong> Short updates are live. Issue 01 is the weekly cover for the week of 25 January 2027.</strong>
         </div>
         <div class="wrap">${weekCoverSection()}</div>
         <a class="mobile-hero" href="/article/${lead.slug}" data-link>
@@ -885,7 +908,7 @@
         <div class="wrap">${adSlot("banner")}</div>
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
-        <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
+        <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels. Swipe up for the next one.</p></a></div>
         <div class="wrap">${schoolHomeCard()}</div>
         <div class="wrap">${pilotSection()}</div>
         <div class="wrap">${awardsSection(true)}</div>
@@ -930,7 +953,7 @@
       photo: "media/example-art-materials.jpg",
       photoAlt: "EXAMPLE photo of art materials. No people are shown.",
       photoCaption: "Objects only. No pupils are shown. Photos of pupils are only used with consent.",
-      subhead: "Questions for this test",
+      subhead: "Questions for teachers and the school",
       pull: "A right of reply is always offered, with a clear deadline.",
       audioId: "a-questions",
       audioTitle: "Questions and a right of reply",
@@ -1078,8 +1101,8 @@
           <div class="save-story">
             ${
               readSignup()
-                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved on this device" : "Save this story"}</button>`
-                : `<p class="meta">Sign up to save this story on this device. <a href="/signup" data-link>Sign up / Register</a></p>`
+                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved" : "Save this story"}</button>`
+                : `<p class="meta">Sign up to save this story. <a href="/signup" data-link>Sign up / Register</a></p>`
             }
           </div>
           <p class="article-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
@@ -1095,7 +1118,7 @@
                 : `<p class="muted">No approved comments yet.</p>`
             }
             <form data-comment="${article.id}">
-              <label>Name for this test</label>
+              <label>Name</label>
               <input name="name" maxlength="60" placeholder="Sample reader" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
               <label>Comment</label>
               <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
@@ -1170,7 +1193,7 @@
           </section>
           <div class="rule-box">
             <h3>PRIVACY</h3>
-            <p>No names or photos of pupils are used in this test. Photos of pupils are only used with consent. The EXAMPLE photos here show places and objects only. Consent is required before anyone’s name or photo is used.</p>
+            <p>Photos of pupils are only used with consent. The EXAMPLE photos here show places and objects only. Consent is required before anyone’s name or photo is used.</p>
           </div>
           ${
             article.rightOfReply || replies.length
@@ -1188,8 +1211,8 @@
           <div class="save-story">
             ${
               readSignup()
-                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved on this device" : "Save this story"}</button>`
-                : `<p class="meta">Sign up to save this story on this device. <a href="/signup" data-link>Sign up / Register</a></p>`
+                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved" : "Save this story"}</button>`
+                : `<p class="meta">Sign up to save this story. <a href="/signup" data-link>Sign up / Register</a></p>`
             }
           </div>
           <p class="article-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
@@ -1206,7 +1229,7 @@
                 : `<p class="muted">No approved comments yet.</p>`
             }
             <form data-comment="${article.id}">
-              <label>Name for this test</label>
+              <label>Name</label>
               <input name="name" maxlength="60" placeholder="Sample reader" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
               <label>Comment</label>
               <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
@@ -1237,7 +1260,7 @@
     const ordered = cover ? [cover].concat(rest) : articles;
     return renderListPage(
       "News",
-      "School report stories and the cover story in this private test.",
+      "School report stories and the cover story.",
       `<div class="news-list">${ordered.map(storyCard).join("")}</div>`
     );
   }
@@ -1245,7 +1268,7 @@
   function renderPolls() {
     return renderListPage(
       "Polls",
-      "Sample live polls for the private test. These are not real school votes.",
+      "Sample live polls. These are not real school votes.",
       state.data.polls.map((p) => pollBlock(p)).join("")
     );
   }
@@ -1272,22 +1295,21 @@
     return `<section class="publish-box">
       <div class="example-chip">CONTRIBUTORS</div>
       <h3>Publish Your News®</h3>
-      <p class="dek">Send a story for Harris to review. Nothing appears on the site until he approves it. This private test keeps the story on this device only.</p>
+      <p class="dek">Send a story for Harris to review. Nothing appears on the site until he approves it.</p>
       <p><a class="btn-acid" href="/publish" data-link>Publish Your News®</a></p>
     </section>`;
   }
 
   function tipBox() {
     return `<section class="tip-box" id="tip-box">
-      <div class="example-chip">TEST · STAYS ON THIS DEVICE</div>
       <h3>Send a tip or idea</h3>
-      <p class="dek">Harris reads every idea. This box is a test. Nothing is sent anywhere. The note stays on this device only.</p>
+      <p class="dek">Harris reads every idea.</p>
       <form data-tip>
         <label>Name, if you want to add one</label>
         <input name="name" maxlength="60" placeholder="Optional" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
         <label>Tip or idea</label>
         <textarea name="idea" maxlength="800" required placeholder="A club, a fundraising idea, or a constructive question"></textarea>
-        <p><button class="btn-acid" type="submit">Save on this device</button></p>
+        <p><button class="btn-acid" type="submit">Send</button></p>
         <p class="notice" data-tip-notice>${esc(state.tipNotice)}</p>
       </form>
     </section>`;
@@ -1315,7 +1337,7 @@
       frames: [
         { kicker: "01 · IDEA", line: "A fundraising idea is written as a sample." },
         { kicker: "02 · HOW", line: "The card shows a clear way to get involved." },
-        { kicker: "03 · STORY", line: "The idea stays labelled EXAMPLE in this test." },
+        { kicker: "03 · STORY", line: "The idea stays labelled EXAMPLE." },
       ],
     },
     {
@@ -1385,7 +1407,7 @@
       </article>`).join("");
     return renderListPage(
       "Watch",
-      "Three graphic episodes for the test. Each play control runs a short animated sequence on this page. No photos or videos of people are used.",
+      "Three graphic episodes. Each play control runs a short animated sequence on this page. No photos or videos of people are used.",
       `<div class="watch-grid">${cards}</div>`
     );
   }
@@ -1777,7 +1799,7 @@
           ${coversArchive()}
           <p class="cover-archive-link"><a class="btn-ghost" href="/covers" data-link>Open the covers archive</a></p>
         </section>
-        <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
+        <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to THE BELL.</a></p>
       </div>
       ${footer()}`;
   }
@@ -1880,14 +1902,14 @@
   function renderAbout() {
     return renderListPage(
       "How THE BELL. will run",
-      "Harris’s decisions, shown in this private test.",
-      `${pilotSection()}<div class="rule-box"><h3>DECISIONS IN THIS TEST</h3>
+      "Harris’s decisions.",
+      `${pilotSection()}<div class="rule-box"><h3>DECISIONS</h3>
         <p>Tagline: More than just school news.</p>
         <p>The front cover is digital weekly. Issue 01 is the week of 25 January 2027.</p>
         <p>First stories: clubs and after-school activities; fundraising ideas; constructive questions with a right of reply; short updates.</p>
         <p>Harris writes everything at the start and is the founder and editor.</p>
-        <p>Photos only with clear consent. This test uses graphic icons.</p>
-        <p>Teachers will be told early. This test does not contact anyone.</p>
+        <p>Photos only with clear consent. Graphic icons are used until then.</p>
+        <p>Teachers will be told early.</p>
         <p>Social: Instagram and TikTok, for ideas and recommendations. Accounts are not live here.</p>
         <p>Comments: Harris approves every comment. No harassment or disturbing comments.</p>
         <p>Right of reply: always offered, with a clear deadline.</p>
@@ -1911,7 +1933,7 @@
       <img class="school-home-photo" src="assets/school-profile.jpg" alt="Paisley Grammar School, external view of the main entrance.">
       <p class="home-support-label">School profile</p>
       <h2>Paisley Grammar School</h2>
-      <p>Paisley. Stories, clubs and interview requests for this private test.</p>
+      <p>Paisley. Stories, clubs and interview requests.</p>
     </a>`;
   }
 
@@ -2057,7 +2079,7 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Sign up / Register</h1>
-        <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only. No password is collected.</p>
+        <p class="dek">No password is collected.</p>
         ${adSlot("banner")}
         <form class="form-card" data-signup novalidate>
           <label>First name</label>
@@ -2086,12 +2108,12 @@
             <label>Please specify</label>
             <input name="roleOther" maxlength="80" placeholder="Please specify" value="${esc(draft.roleOther || "")}">
           </div>
-          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p><button class="btn-acid" type="submit">Sign up</button></p>
           <p class="notice" data-signup-notice>${esc(state.signupNotice)}</p>
         </form>
         ${
           saved
-            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(roleLabel(saved.role))}</p><p class="meta">This test registration was not sent anywhere. No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
+            ? `<div class="rule-box"><h3>SIGNED UP</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(roleLabel(saved.role))}</p><p class="meta">No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
             : ""
         }
         <p><a href="/apps" data-link>Download the apps</a></p>
@@ -2103,7 +2125,7 @@
     { id: "r-fund", motion: "fund", caption: "Fundraising ideas, and a clear way to get involved." },
     { id: "r-ask", motion: "questions", caption: "Constructive questions, with a right of reply and a deadline." },
     { id: "r-updates", motion: "updates", caption: "Short updates between weekly issues." },
-    { id: "r-issue", motion: "issue", caption: "Issue 01 is the weekly cover for the week of 25 January 2027. This is a private test." },
+    { id: "r-issue", motion: "issue", caption: "Issue 01 is the weekly cover for the week of 25 January 2027." },
   ];
 
   function reelMotion(kind) {
@@ -2165,16 +2187,16 @@
       <div class="page">
         ${wordmark("lg")}
         <p class="dek">${esc(state.data.settings.tagline)}</p>
-        <h1 class="page-title">Private test for John Wyllie</h1>
+        <h1 class="page-title">Review for John Wyllie</h1>
         ${adSlot("banner")}
-        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address for this test is thebell.school.</p>
+        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address is thebell.school.</p>
         <div class="review-grid">
           <a class="review-card" href="/" data-link><div class="label-chip">WEBSITE</div><h3>Desktop, tablet and mobile web</h3><p class="meta">Resize the window, or open on a phone.</p></a>
-          <a class="review-card" href="/ios" data-link><div class="label-chip">iOS TEST</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
-          <a class="review-card" href="/android" data-link><div class="label-chip">ANDROID TEST</div><h3>Samsung-style app screen</h3><p class="meta">Installable web prototype. Not a Play listing.</p></a>
+          <a class="review-card" href="/ios" data-link><div class="label-chip">iOS</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
+          <a class="review-card" href="/android" data-link><div class="label-chip">ANDROID</div><h3>Samsung-style app screen</h3><p class="meta">Installable web prototype. Not a Play listing.</p></a>
           <a class="review-card" href="/cover" data-link><div class="label-chip">ISSUE 01</div><h3>Digital front cover</h3><p class="meta">25 January 2027 · Harris’s tagline</p></a>
           <a class="review-card" href="/about" data-link><div class="label-chip">RULES</div><h3>Harris’s decisions</h3><p class="meta">Comments, privacy, consent, right of reply.</p></a>
-          <a class="review-card" href="/signup" data-link><div class="label-chip">SIGN UP</div><h3>Register for this test</h3><p class="meta">Name, email, and role. Saved on this device only.</p></a>
+          <a class="review-card" href="/signup" data-link><div class="label-chip">SIGN UP</div><h3>Register</h3><p class="meta">Name, email, and role. No password is collected.</p></a>
           <a class="review-card" href="/apps" data-link><div class="label-chip">APPS</div><h3>Download the apps</h3><p class="meta">Download iOS and Download Android.</p></a>
         </div>
       </div>${footer()}`;
@@ -2230,7 +2252,7 @@
             </nav>
           </div>
           ${adSlot("banner")}
-          <div class="device-label">iOS APP · IPHONE · PRIVATE TEST</div>
+          <div class="device-label">iOS APP · IPHONE</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
       </div>
@@ -2277,7 +2299,7 @@
             </nav>
           </div>
           ${adSlot("banner")}
-          <div class="device-label">ANDROID APP · SAMSUNG · PRIVATE TEST</div>
+          <div class="device-label">ANDROID APP · SAMSUNG</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
       </div>
@@ -2359,7 +2381,7 @@
         raiser: "pupil",
         about: "safety",
         onBehalf: false,
-        what: "EXAMPLE: Sample concern about a pupil's safety or wellbeing for this private test. No real person is named.",
+        what: "EXAMPLE: Sample concern about a pupil's safety or wellbeing. No real person is named.",
         when: "Sample date",
         contact: "",
         savedAt: "2026-12-20T12:40:00.000Z",
@@ -2402,10 +2424,28 @@
     ],
   };
 
+  function refreshExampleQueue(key, seedList) {
+    const list = readJson(key, null);
+    if (!Array.isArray(list) || !list.length) {
+      writeJson(key, seedList);
+      return;
+    }
+    let changed = false;
+    seedList.forEach((seedItem) => {
+      const index = list.findIndex((item) => item.id === seedItem.id && item.example);
+      if (index === -1) return;
+      list[index] = Object.assign({}, seedItem, { status: list[index].status || seedItem.status });
+      changed = true;
+    });
+    if (changed) writeJson(key, list);
+  }
+
   function ensureQueueSeed() {
     if (!localStorage.getItem(SUBMISSIONS_KEY)) writeJson(SUBMISSIONS_KEY, QUEUE_SEED.submissions);
+    else refreshExampleQueue(SUBMISSIONS_KEY, QUEUE_SEED.submissions);
     const tips = readJson(TIP_KEY, null);
     if (!Array.isArray(tips) || !tips.length) writeJson(TIP_KEY, QUEUE_SEED.tips);
+    else refreshExampleQueue(TIP_KEY, QUEUE_SEED.tips);
     const signups = readJson(SIGNUPS_KEY, null);
     if (!Array.isArray(signups) || !signups.length) {
       const existing = readSignup();
@@ -2415,8 +2455,10 @@
     }
     const interviews = readJson(INTERVIEWS_KEY, null);
     if (!Array.isArray(interviews) || !interviews.length) writeJson(INTERVIEWS_KEY, QUEUE_SEED.interviews);
+    else refreshExampleQueue(INTERVIEWS_KEY, QUEUE_SEED.interviews);
     const concerns = readJson(CONCERNS_KEY, null);
     if (!Array.isArray(concerns) || !concerns.length) writeJson(CONCERNS_KEY, QUEUE_SEED.concerns);
+    else refreshExampleQueue(CONCERNS_KEY, QUEUE_SEED.concerns);
   }
 
   function readConcerns() {
@@ -2534,7 +2576,7 @@
         <div class="page">
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">My THE BELL.</h1>
-          <p class="dek">Sign up to open your portal on this device. This private test does not collect a password.</p>
+          <p class="dek">Sign up to open your portal. No password is collected.</p>
           ${adSlot("banner")}
           <p><a class="btn-acid" href="/signup" data-link>Sign up / Register</a></p>
           <p class="portal-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
@@ -2549,7 +2591,7 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">My THE BELL.</h1>
-        <p class="dek">This is a private test. Your portal stays on this device only. Nothing is sent anywhere, and no password is collected.</p>
+        <p class="dek">No password is collected.</p>
         ${adSlot("banner")}
         <div class="rule-box">
           <h3>YOUR ACCOUNT</h3>
@@ -2642,12 +2684,12 @@
         return;
       }
       if (file.size > maxBytes) {
-        reject(new Error("That file is too large for this device-only test. Choose a smaller file."));
+        reject(new Error("That file is too large. Choose a smaller file."));
         return;
       }
       const reader = new FileReader();
       reader.onload = () => resolve({ name: file.name, data: String(reader.result || "") });
-      reader.onerror = () => reject(new Error("The file could not be read on this device."));
+      reader.onerror = () => reject(new Error("The file could not be read."));
       reader.readAsDataURL(file);
     });
   }
@@ -2675,10 +2717,10 @@
           ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
           resolve({ name: file.name, data: canvas.toDataURL("image/jpeg", 0.72) });
         };
-        image.onerror = () => reject(new Error("The photo could not be read on this device."));
+        image.onerror = () => reject(new Error("The photo could not be read."));
         image.src = String(reader.result || "");
       };
-      reader.onerror = () => reject(new Error("The photo could not be read on this device."));
+      reader.onerror = () => reject(new Error("The photo could not be read."));
       reader.readAsDataURL(file);
     });
   }
@@ -2747,9 +2789,8 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Publish Your News®</h1>
-        <p class="dek">Send a story for Harris to review. He reviews every submission before anything appears. Nothing is published unless it is approved.</p>
+        <p class="dek">Send a story for Harris to review. Nothing appears on the site until he approves it.</p>
         ${adSlot("banner")}
-        <p class="dek">This is a private test. Your story stays on this device only, the same way the tip box and sign-up do. Nothing is sent anywhere.</p>
         <form class="form-card" data-publish>
           <label>Headline</label>
           <input name="headline" maxlength="160" required placeholder="A short headline">
@@ -2884,9 +2925,9 @@
           <label><input type="checkbox" name="example" checked style="width:auto"> Mark as example / sample content</label>
           <label><input type="checkbox" name="rightOfReply" style="width:auto"> Right of reply offered</label>
           <label>Reply deadline</label><input name="replyDeadline" placeholder="18 January 2027">
-          <p><button class="btn-acid" type="submit">Add article to the test</button></p>
+          <p><button class="btn-acid" type="submit">Add article</button></p>
         </form>
-        <h3>Stories in this test</h3>
+        <h3>Stories</h3>
         ${store.articles.map((article) => `<div class="queue-item"><strong>${esc(article.title)}</strong><p class="meta">${article.example ? "EXAMPLE" : "EDITOR"} · ${esc(article.type)}</p></div>`).join("")}`;
     } else if (tab === "reply") {
       panel = `
@@ -2898,7 +2939,7 @@
           <select name="articleId">${store.articles.map((article) => `<option value="${article.id}">${esc(article.title)}</option>`).join("")}</select>
           <label>Status</label>
           <select name="status"><option>offered</option><option>replied</option><option>no reply by deadline</option></select>
-          <label>Notes</label><textarea name="notes" placeholder="Do not send a real request from this test."></textarea>
+          <label>Notes</label><textarea name="notes" placeholder="Do not send a real request."></textarea>
           <label>Reply text, if received</label><textarea name="replyText"></textarea>
           <p><button class="btn-acid" type="submit">Save right-of-reply record</button></p>
         </form>
@@ -2911,7 +2952,7 @@
       panel = `
         <form class="form-card" data-consent-form>
           <h3>RECORD CONSENT</h3>
-          <p>Consent is required before using anyone’s name or photo. This test uses graphic icons.</p>
+          <p>Consent is required before using anyone’s name or photo. Graphic icons are used here.</p>
           <label>Who or what</label><input name="subject" required placeholder="Example: name for a club idea">
           <label>Kind</label>
           <select name="kind"><option value="name">Name</option><option value="photo">Photo</option></select>
@@ -3033,7 +3074,7 @@
             ${wordmark("sm")}
             <h1>THE BELL. SMA</h1>
           </div>
-          <p class="meta">Private editor app for this test</p>
+          <p class="meta">Private editor app</p>
         </header>
         <blockquote class="awards-quote sma-quote">
           <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
@@ -3046,7 +3087,7 @@
             ${topTips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
           </ol>
         </section>
-        <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups, interview requests and concerns stay on this device. Nothing is sent anywhere.</p>
+        <p class="dek">This is the private editor app. Stories, comments, tips, sign-ups, interview requests and concerns are reviewed here.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
           <p>iPhone: open this SMA page in Safari, tap Share, then tap Add to Home Screen.</p>
@@ -3063,7 +3104,7 @@
         </div>
         <p class="notice">${esc(state.smaNotice)}</p>
         ${panel}
-        <p><a href="/" data-link>Back to the test site</a></p>
+        <p><a href="/" data-link>Back to THE BELL.</a></p>
       </div>`;
   }
 
@@ -3156,8 +3197,8 @@
           <h1 class="support-title">Paisley Grammar School</h1>
           <p class="school-place">Paisley</p>
           ${adSlot("banner")}
-          <p class="support-lead">Stories, reels and club ideas for this private test. Example content is labelled. No photos of pupils are used.</p>
-          <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following on this device" : "Follow this school"}</button>
+          <p class="support-lead">Stories, reels and club ideas. Example content is labelled. No photos of pupils are used.</p>
+          <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following" : "Follow this school"}</button>
           <p class="notice">${esc(state.followNotice)}</p>
         </section>
         <section class="school-card school-contact">
@@ -3195,7 +3236,7 @@
             ${REELS.slice(0, 3).map((reel) => `<a class="school-story" href="/reels" data-link>
               <div class="example-chip">EXAMPLE</div>
               <h3>${esc(reel.caption)}</h3>
-              <p>Sample reel for this test. Not a film of people.</p>
+              <p>Sample reel. Not a film of people.</p>
             </a>`).join("")}
           </div>
         </section>
@@ -3230,9 +3271,8 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Would you like to be interviewed?</h1>
-        <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only.</p>
-        ${adSlot("banner")}
         <p class="dek">Nothing is published without consent. A parent or guardian’s permission is needed before a pupil is named or photographed.</p>
+        ${adSlot("banner")}
         <form class="form-card" data-interview>
           <label>First name</label>
           <input name="firstName" maxlength="40" required placeholder="First name" value="${esc(draft.firstName || "")}">
@@ -3268,7 +3308,7 @@
             <label class="role-option"><input type="radio" name="nameOk" value="yes" ${nameOk === "yes" ? "checked" : ""} required> Yes</label>
             <label class="role-option"><input type="radio" name="nameOk" value="no" ${nameOk === "no" ? "checked" : ""}> No</label>
           </fieldset>
-          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p><button class="btn-acid" type="submit">Send</button></p>
           <p class="notice" data-interview-notice>${esc(state.interviewNotice)}</p>
         </form>
         <p><a href="/school" data-link>Paisley Grammar School</a></p>
@@ -3282,17 +3322,16 @@
     if (state.donateStep === "done") {
       return `${privacy()}${desktopChrome("donate")}${mobileChrome()}
         <div class="page">
-          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WAS TAKEN</div>
+          <div class="demo-banner">CHECKOUT · NO PAYMENT WAS TAKEN</div>
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">Make a donation</h1>
           <div class="rule-box">
-            <h3>DONATION SAVED ON THIS DEVICE</h3>
-            <p>This is a demonstration. No payment was taken, and no card details were collected.</p>
+            <h3>DONATION RECEIVED</h3>
+            <p>No payment was taken, and no card details were collected.</p>
             <p>Supporting a school magazine can go a long way.</p>
             <p>Amount: £${esc(amount || draft.amount || "")}</p>
             ${draft.name ? `<p>${esc(draft.name)}</p>` : ""}
             ${draft.email ? `<p>${esc(draft.email)}</p>` : ""}
-            <p>The donation stays on this device for review.</p>
           </div>
           <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
         </div>${footer()}`;
@@ -3300,10 +3339,10 @@
     if (state.donateStep === "pay") {
       return `${privacy()}${desktopChrome("donate")}${mobileChrome()}
         <div class="page">
-          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
+          <div class="demo-banner">CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">Make a donation</h1>
-          <p class="dek">Supporting a school magazine can go a long way. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
+          <p class="dek">Supporting a school magazine can go a long way. This checkout does not connect to a payment provider, and it does not charge anything.</p>
           <div class="rule-box">
             <h3>YOUR DONATION</h3>
             <p>Amount: £${esc(amount)}</p>
@@ -3318,9 +3357,9 @@
           ${
             state.donatePayMethod === "card"
               ? `<div class="form-card card-demo">
-                  <p class="notice">Demonstration only. These card fields are disabled and do not collect a card number.</p>
+                  <p class="notice">These card fields are disabled and do not collect a card number.</p>
                   <label>Card number</label>
-                  <input disabled placeholder="Demonstration only" value="">
+                  <input disabled placeholder="Not collected" value="">
                   <label>Expiry</label>
                   <input disabled placeholder="MM / YY" value="">
                   <label>Security code</label>
@@ -3338,7 +3377,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Make a donation</h1>
         <p class="dek">Supporting a school magazine can go a long way.</p>
-        <p class="dek">This is a private test. Details stay on this device only. The checkout is a demonstration and does not take a payment.</p>
+        <p class="dek">The checkout does not take a payment.</p>
         ${adSlot("banner")}
         <form class="form-card" data-donate>
           <p class="settings-label">Choose an amount</p>
@@ -3352,7 +3391,7 @@
           <input name="name" maxlength="80" placeholder="Your name" value="${esc(draft.name || "")}">
           <label>Email, optional</label>
           <input name="email" type="email" maxlength="120" placeholder="sample@example.com" value="${esc(draft.email || "")}">
-          <p><button class="btn-acid" type="submit">Continue to demonstration checkout</button></p>
+          <p><button class="btn-acid" type="submit">Continue to checkout</button></p>
           <p class="notice">${esc(state.donateNotice)}</p>
         </form>
       </div>${footer()}`;
@@ -3365,18 +3404,17 @@
     if (state.advertiseStep === "done") {
       return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
         <div class="page">
-          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WAS TAKEN</div>
+          <div class="demo-banner">CHECKOUT · NO PAYMENT WAS TAKEN</div>
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">Advertise here</h1>
           <div class="rule-box">
-            <h3>BOOKING SAVED ON THIS DEVICE</h3>
-            <p>This is a demonstration. No payment was taken, and no card details were collected.</p>
-            <p>The booking stays on this device for review. Adverts are checked before they appear.</p>
+            <h3>BOOKING RECEIVED</h3>
+            <p>No payment was taken, and no card details were collected.</p>
+            <p>Adverts are checked before they appear.</p>
             <p>${esc(draft.name || "")} · ${esc(String(days))} day${days === 1 ? "" : "s"}</p>
             ${advertPriceBreakdown(days, false)}
             ${advertVatNote()}
             <p>A VAT invoice will be emailed to you automatically and recorded in Xero.</p>
-            <p>This demonstration does not send an email and does not connect to Xero.</p>
           </div>
           ${sampleInvoice(draft, days)}
           <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
@@ -3385,10 +3423,10 @@
     if (state.advertiseStep === "pay") {
       return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
         <div class="page">
-          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
+          <div class="demo-banner">CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">Advertise here</h1>
-          <p class="dek">All adverts are £2.00 + VAT per day. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
+          <p class="dek">All adverts are £2.00 + VAT per day. This checkout does not connect to a payment provider, and it does not charge anything.</p>
           <div class="rule-box">
             <h3>YOUR BOOKING</h3>
             <p>${esc(draft.name || "")}</p>
@@ -3408,9 +3446,9 @@
           ${
             state.payMethod === "card"
               ? `<div class="form-card card-demo">
-                  <p class="notice">Demonstration only. These card fields are disabled and do not collect a card number.</p>
+                  <p class="notice">These card fields are disabled and do not collect a card number.</p>
                   <label>Card number</label>
-                  <input disabled placeholder="Demonstration only" value="">
+                  <input disabled placeholder="Not collected" value="">
                   <label>Expiry</label>
                   <input disabled placeholder="MM / YY" value="">
                   <label>Security code</label>
@@ -3428,7 +3466,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Advertise here</h1>
         <p class="dek">All adverts are £2.00 + VAT per day. Adverts are checked before they appear.</p>
-        <p class="dek">This is a private test. Details stay on this device only. The checkout is a demonstration and does not take a payment.</p>
+        <p class="dek">The checkout does not take a payment.</p>
         ${advertVatNote()}
         ${adSlot("banner")}
         <form class="form-card" data-advertise>
@@ -3438,12 +3476,11 @@
           <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
           <label>Email for invoice, optional</label>
           <input name="invoiceEmail" type="email" maxlength="120" placeholder="Invoice email" value="${esc(draft.invoiceEmail || "")}">
-          <p class="meta">If this is blank, the contact email is used as the invoice email. A VAT invoice will be emailed automatically and recorded in Xero. This private test does not send an email.</p>
+          <p class="meta">If this is blank, the contact email is used as the invoice email. A VAT invoice will be emailed automatically and recorded in Xero.</p>
           <label>Advert text</label>
           <textarea name="text" maxlength="400" placeholder="What the advert should say">${esc(draft.text || "")}</textarea>
           <label>Advert image, optional</label>
           <input name="image" type="file" accept="image/*" data-advert-image>
-          <p class="meta">The image stays on this device only.</p>
           <label>Start date</label>
           <input name="start" type="date" required value="${esc(draft.start || "")}">
           <label>Number of days</label>
@@ -3451,7 +3488,7 @@
           ${advertPriceBreakdown(days, true)}
           <p class="meta">£2.00 x number of days, plus VAT at 20%. All adverts are £2.00 + VAT per day.</p>
           ${advertVatNote()}
-          <p><button class="btn-acid" type="submit">Continue to demonstration checkout</button></p>
+          <p><button class="btn-acid" type="submit">Continue to checkout</button></p>
           <p class="notice">${esc(state.advertiseNotice)}</p>
         </form>
       </div>${footer()}`;
@@ -3511,7 +3548,7 @@
           <label>Contact, if you want a reply</label>
           <input name="contact" maxlength="120" placeholder="Optional. You can leave this blank." value="${esc(draft.contact || "")}">
           <p class="meta">You can raise this concern anonymously. A name is not required.</p>
-          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p><button class="btn-acid" type="submit">Send</button></p>
           <p class="notice">${esc(state.concernNotice)}</p>
         </form>
       </div>${footer()}`;
@@ -3582,10 +3619,8 @@
     const pages = {
       privacy: {
         title: "Privacy",
-        body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
-          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, concerns, a school follow, advert bookings and donation details stay on this device only. No password is collected. The advert and donation checkouts are demonstrations and do not take a payment.</p>
-          <p>Concerns raised in this test are private. They are never published in THE BELL.</p>
-          <p>This test uses storage on this device. It does not send those details anywhere.</p>
+        body: `<p>No password is collected. The advert and donation checkouts do not take a payment.</p>
+          <p>Concerns are private. They are never published in THE BELL.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
           <p class="legal-contact">For privacy questions, email <a href="mailto:privacy@thebell.school">privacy@thebell.school</a>.</p>
@@ -3593,23 +3628,23 @@
       },
       terms: {
         title: "Terms of use",
-        body: `<p>This private test is for review. It is not a launch.</p>
+        body: `<p>These pages are for review. They are not a launch.</p>
           <p>Stories and comments appear only after Harris approves them.</p>
           <p>A right of reply is always offered, with a clear deadline.</p>
           <p>Harassment and disturbing comments are not published.</p>
-          <p>Nothing submitted in this test is sent anywhere. It stays on this device.</p>
+          <p>Names or photos are used only with consent.</p>
           <p class="legal-contact">For questions about these terms, email <a href="mailto:legal@thebell.school">legal@thebell.school</a>.</p>`,
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, concerns, a school follow, advert bookings and donation details.</p>
-          <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
-          <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
+        body: `<p>This site stores items in the browser so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, concerns, a school follow, advert bookings and donation details.</p>
+          <p>This site does not use advertising cookies.</p>
+          <p>You can clear the stored data by clearing this site’s data in the browser.</p>`,
       },
       safeguarding: {
         title: "Safeguarding and consent",
         body: `<p>No names or photos of pupils are used without consent.</p>
-          <p>Photos of pupils are only used with consent. This test uses example photos of places and objects only.</p>
+          <p>Photos of pupils are only used with consent. Example photos show places and objects only.</p>
           <p>Harris reviews every story submission and every comment before anything appears.</p>
           <p>A right of reply is always offered, with a clear deadline.</p>
           <p>Harassment and disturbing comments are not published.</p>`,
@@ -3621,7 +3656,7 @@
         <div class="draft-banner">DRAFT WORDING FOR REVIEW · NOT FINAL LEGAL TEXT</div>
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">${esc(page.title)}</h1>
-        <p class="dek">Draft wording for this private test. Please review it. It is not final legal text.</p>
+        <p class="dek">Draft wording for review. Please review it. It is not final legal text.</p>
         <div class="rule-box">${page.body}</div>
       </div>${footer()}`;
   }
@@ -3894,7 +3929,7 @@
       return;
     }
     if (event.target.closest("[data-subscribe]")) {
-      const email = prompt("Test subscribe only. Enter an email to save on this machine. Nothing will be sent.");
+      const email = prompt("Enter an email to subscribe.");
       if (!email) return;
       const result = await api("/api/subscribe", { method: "POST", body: JSON.stringify({ email }) });
       alert(result.message);
@@ -3936,10 +3971,10 @@
       const following = readFollowSchool();
       if (following) {
         localStorage.removeItem(FOLLOW_KEY);
-        state.followNotice = "Follow removed from this device.";
+        state.followNotice = "Follow removed.";
       } else {
         localStorage.setItem(FOLLOW_KEY, "paisley-grammar");
-        state.followNotice = "Saved on this device only. Nothing was sent anywhere.";
+        state.followNotice = "You are following this school.";
       }
       render();
       return;
@@ -3982,7 +4017,7 @@
     if (smaApprove) {
       approveSubmission(smaApprove.dataset.smaApprove);
       await load();
-      state.smaNotice = "Story approved. It now appears on the private test site.";
+      state.smaNotice = "Story approved. It now appears on the site.";
       render();
       return;
     }
@@ -4174,7 +4209,7 @@
         fromAccount: Boolean(account),
       });
       writeJson(TIP_KEY, tips.slice(0, 40));
-      state.tipNotice = "Saved on this device only. This is a test. Harris reads every idea. Nothing was sent.";
+      state.tipNotice = "Thank you. Harris reads every idea.";
       render();
       return;
     }
@@ -4213,9 +4248,9 @@
           createdAt: new Date().toISOString(),
         });
         writeJson(SUBMISSIONS_KEY, list.slice(0, 20));
-        state.publishNotice = "Saved on this device only. Harris reviews every submission before anything appears. Nothing was sent anywhere, and nothing is published until he approves it.";
+        state.publishNotice = "Thank you. Harris reviews every submission before anything appears.";
       } catch (err) {
-        state.publishNotice = err.message || "The story could not be saved on this device.";
+        state.publishNotice = err.message || "The story could not be saved.";
       }
       render();
       return;
@@ -4274,7 +4309,7 @@
         state.payMethod = "";
         state.advertiseNotice = "";
       } catch (err) {
-        state.advertiseNotice = err.message || "The image could not be kept on this device.";
+        state.advertiseNotice = err.message || "The image could not be kept.";
       }
       render();
       return;
@@ -4321,7 +4356,7 @@
       });
       writeJson(INTERVIEWS_KEY, list.slice(0, 40));
       state.interviewDraft = null;
-      state.interviewNotice = "Saved on this device only. Nothing was sent anywhere, and nothing is published without consent.";
+      state.interviewNotice = "Thank you. Nothing is published without consent.";
       render();
       return;
     }
@@ -4356,7 +4391,7 @@
       });
       state.smaEditId = "";
       await load();
-      state.smaNotice = "Story edited and approved. It now appears on the private test site.";
+      state.smaNotice = "Story edited and approved. It now appears on the site.";
       render();
       return;
     }
@@ -4394,7 +4429,7 @@
         }),
       });
       await load();
-      state.notice = "Article added to the private test.";
+      state.notice = "Article added.";
       state.smaNotice = state.notice;
       render();
       return;
@@ -4492,6 +4527,6 @@
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     })
     .catch((err) => {
-      app.innerHTML = `<p class="boot">Could not load the private test. ${esc(err.message)}</p>`;
+      app.innerHTML = `<p class="boot">Could not load THE BELL. ${esc(err.message)}</p>`;
     });
 })();
