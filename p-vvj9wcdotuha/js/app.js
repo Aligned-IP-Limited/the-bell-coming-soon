@@ -388,7 +388,7 @@
         ${wordmark("sm")}
         <div class="ad-copy">
           <p class="ad-line">Advertise here</p>
-          <p class="ad-price">£2.00 per advert per day</p>
+          <p class="ad-price">£2.00 + VAT per advert per day</p>
         </div>
         <a class="btn-acid ad-cta" href="/advertise" data-link>Advertise here</a>
       </div>
@@ -400,8 +400,32 @@
     return Number.isFinite(days) && days >= 1 ? days : 1;
   }
 
-  function advertTotal(days) {
-    return (advertDays(days) * 2).toFixed(2);
+  function advertMoney(days) {
+    const count = advertDays(days);
+    const netPence = count * 200;
+    const vatPence = Math.round(netPence * 0.2);
+    return {
+      days: count,
+      net: (netPence / 100).toFixed(2),
+      vat: (vatPence / 100).toFixed(2),
+      total: ((netPence + vatPence) / 100).toFixed(2),
+    };
+  }
+
+  function advertVatNote() {
+    return `<p class="meta">VAT is charged by Your News (Trading) Limited, VAT number 529 0792 69.</p>`;
+  }
+
+  function advertPriceBreakdown(days, live) {
+    const price = advertMoney(days);
+    const netAttr = live ? " data-advert-net" : "";
+    const vatAttr = live ? " data-advert-vat" : "";
+    const totalAttr = live ? " data-advert-total" : "";
+    return `<div class="advert-price">
+      <p>Price excluding VAT: <span${netAttr}>£${esc(price.net)}</span></p>
+      <p>VAT at 20%: <span${vatAttr}>£${esc(price.vat)}</span></p>
+      <p class="advert-total">Total including VAT: <strong${totalAttr}>£${esc(price.total)}</strong></p>
+    </div>`;
   }
 
   function readAdverts() {
@@ -2465,7 +2489,7 @@
   function renderAdvertise() {
     const draft = state.advertiseDraft || {};
     const days = advertDays(draft.days || 1);
-    const total = advertTotal(days);
+    const price = advertMoney(days);
     if (state.advertiseStep === "done") {
       return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
         <div class="page">
@@ -2476,7 +2500,9 @@
             <h3>BOOKING SAVED ON THIS DEVICE</h3>
             <p>This is a demonstration. No payment was taken, and no card details were collected.</p>
             <p>The booking stays on this device for review. Adverts are checked before they appear.</p>
-            <p>${esc(draft.name || "")} · ${esc(String(days))} day${days === 1 ? "" : "s"} · £${esc(total)}</p>
+            <p>${esc(draft.name || "")} · ${esc(String(days))} day${days === 1 ? "" : "s"}</p>
+            ${advertPriceBreakdown(days, false)}
+            ${advertVatNote()}
           </div>
           <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
         </div>${footer()}`;
@@ -2487,14 +2513,16 @@
           <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">Advertise here</h1>
-          <p class="dek">All adverts are £2.00 per day. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
+          <p class="dek">All adverts are £2.00 + VAT per day. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
           <div class="rule-box">
             <h3>YOUR BOOKING</h3>
             <p>${esc(draft.name || "")}</p>
             <p>${esc(draft.email || "")}</p>
             <p>${esc(draft.text || "Image advert")}</p>
             <p>Start date: ${esc(draft.start || "")}</p>
-            <p>${esc(String(days))} day${days === 1 ? "" : "s"} · Total £${esc(total)}</p>
+            <p>${esc(String(days))} day${days === 1 ? "" : "s"}</p>
+            ${advertPriceBreakdown(days, false)}
+            ${advertVatNote()}
           </div>
           <div class="pay-choices">
             <button class="pay-btn pay-apple ${state.payMethod === "apple" ? "active" : ""}" type="button" data-pay-method="apple">Apple Pay</button>
@@ -2514,7 +2542,7 @@
                 </div>`
               : ""
           }
-          <p><button class="btn-acid" type="button" data-pay-demo>Pay £${esc(total)}</button></p>
+          <p><button class="btn-acid" type="button" data-pay-demo>Pay £${esc(price.total)}</button></p>
           <p class="notice">${esc(state.advertiseNotice)}</p>
           <p><button class="btn-ghost" type="button" data-advert-back>Back to the advert details</button></p>
         </div>${footer()}`;
@@ -2523,8 +2551,9 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Advertise here</h1>
-        <p class="dek">All adverts are £2.00 per day. Adverts are checked before they appear.</p>
+        <p class="dek">All adverts are £2.00 + VAT per day. Adverts are checked before they appear.</p>
         <p class="dek">This is a private test. Details stay on this device only. The checkout is a demonstration and does not take a payment.</p>
+        ${advertVatNote()}
         ${adSlot("banner")}
         <form class="form-card" data-advertise>
           <label>Advertiser name</label>
@@ -2540,8 +2569,9 @@
           <input name="start" type="date" required value="${esc(draft.start || "")}">
           <label>Number of days</label>
           <input name="days" type="number" min="1" step="1" required value="${esc(String(days))}" data-advert-days>
-          <p class="advert-total">Total: <strong data-advert-total>£${esc(total)}</strong></p>
-          <p class="meta">£2.00 x number of days. All adverts are £2.00 per day.</p>
+          ${advertPriceBreakdown(days, true)}
+          <p class="meta">£2.00 x number of days, plus VAT at 20%. All adverts are £2.00 + VAT per day.</p>
+          ${advertVatNote()}
           <p><button class="btn-acid" type="submit">Continue to demonstration checkout</button></p>
           <p class="notice">${esc(state.advertiseNotice)}</p>
         </form>
@@ -2750,7 +2780,9 @@
         imageName: draft.imageName || "",
         start: draft.start || "",
         days,
-        total: advertTotal(days),
+        net: advertMoney(days).net,
+        vat: advertMoney(days).vat,
+        total: advertMoney(days).total,
         method: state.payMethod,
         demonstration: true,
         paid: false,
@@ -3256,9 +3288,13 @@
 
   app.addEventListener("input", (event) => {
     if (!event.target.matches("[data-advert-days]")) return;
-    const days = advertDays(event.target.value);
+    const price = advertMoney(event.target.value);
+    const net = document.querySelector("[data-advert-net]");
+    const vat = document.querySelector("[data-advert-vat]");
     const total = document.querySelector("[data-advert-total]");
-    if (total) total.textContent = "£" + advertTotal(days);
+    if (net) net.textContent = "£" + price.net;
+    if (vat) vat.textContent = "£" + price.vat;
+    if (total) total.textContent = "£" + price.total;
   });
 
   app.addEventListener("change", (event) => {

@@ -1692,7 +1692,9 @@ input[readonly] { color: #d7d7de; }
 .pay-google { background: #fff; color: #111; }
 .pay-card { background: #1a1a1e; color: #fff; }
 .pay-btn.active { outline: 2px solid var(--acid); outline-offset: 2px; }
-.advert-total { margin: 12px 0 4px; color: var(--white); }
+.advert-price { margin: 10px 0 4px; }
+.advert-price p { margin: 0 0 4px; }
+.advert-total { margin: 8px 0 4px; color: var(--white); }
 .card-demo input:disabled { opacity: 0.7; }
 .ad-banner { margin-top: 12px; }
 .ad-footer { margin: 14px 0 12px; }
