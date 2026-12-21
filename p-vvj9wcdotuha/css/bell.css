@@ -933,7 +933,7 @@ html.reduce-motion *::after {
   margin-right: 8px;
   vertical-align: middle;
 }
-.cover-stories { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+.cover-stories { display: grid; grid-template-columns: 1fr; gap: 20px; }
 .cover-item { margin: 0 0 18px; }
 .cover-num {
   display: inline-block;
@@ -2528,14 +2528,46 @@ input:focus, textarea:focus, select:focus {
   font-size: clamp(16px, 2.4vw, 22px);
   line-height: 1.25;
 }
-.cover-portrait { margin: 16px 0 0; }
+.cover-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+.cover-portrait { margin: 0; }
 .cover-portrait img,
-.harris-portrait img {
+.harris-portrait img,
+.harris-heat-photo img {
   width: 100%;
-  max-height: 520px;
-  object-fit: cover;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  object-position: center top;
   display: block;
   background: #101014;
+}
+.harris-story .harris-portrait {
+  max-width: 460px;
+  margin: 0 auto;
+}
+.cover-portrait figcaption,
+.harris-heat-photo figcaption {
+  margin-top: 8px;
+  color: #d8d8de;
+  font-size: 13px;
+}
+.harris-awards-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+  margin: 0 0 16px;
+}
+.harris-heat-photo { margin: 0; }
+@media (max-width: 767px) {
+  .cover-feature-grid,
+  .harris-awards-split { grid-template-columns: 1fr; }
+  .cover-portrait { order: -1; }
 }
 .cover-secondary-label {
   margin: 0 0 12px;

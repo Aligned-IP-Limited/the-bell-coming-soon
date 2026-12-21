@@ -982,7 +982,7 @@
       ${desktopChrome()}
       ${mobileChrome()}
       <article class="magazine harris-story">
-        <figure class="magazine-hero harris-portrait" data-harris-portrait hidden>
+        <figure class="magazine-hero harris-portrait" data-harris-portrait>
           <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
           <figcaption>Harris Wyllie, editor of THE BELL.</figcaption>
         </figure>
@@ -993,7 +993,20 @@
           <p class="standfirst">${esc(article.dek)}</p>
           <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)}</p>
           <div class="article-body">
-            ${opening.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+            ${opening
+              .map((paragraph) => {
+                const awards = paragraph.includes("His awards include");
+                return `${awards ? `<div class="harris-awards-split">` : ""}<p>${esc(paragraph)}</p>${
+                  awards
+                    ? `<figure class="harris-heat-photo">
+                        <img src="assets/braveheart-group.jpg" alt="Springboard FutureChef school heat 2026/2027 group photograph.">
+                        <figcaption>Springboard FutureChef school heat 2026/2027</figcaption>
+                      </figure>
+                    </div>`
+                    : ""
+                }`;
+              })
+              .join("")}
           </div>
           ${
             classroom
@@ -1015,7 +1028,7 @@
           ${adSlot("article")}
           <div class="rule-box">
             <h3>PRIVACY</h3>
-            <p>Harris Wyllie is named as the editor. No other pupil is named. A portrait is shown only when the supplied photograph is available.</p>
+            <p>Harris Wyllie is named as the editor. No other pupil is named. The group photograph is from the Springboard FutureChef school heat 2026/2027.</p>
           </div>
           <div class="save-story">
             ${
@@ -1510,12 +1523,17 @@
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
         <section class="cover-feature">
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
-          <h1 class="cover-feature-head"><a href="/article/harris-juniorpreneur" data-link>Harris Wyllie launches his new business venture</a></h1>
-          <p class="cover-feature-line">Under the Your News® Juniorpreneur programme</p>
-          <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
-          <figure class="cover-portrait" data-cover-portrait hidden>
-            <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
-          </figure>
+          <div class="cover-feature-grid">
+            <div class="cover-feature-copy">
+              <h1 class="cover-feature-head"><a href="/article/harris-juniorpreneur" data-link>Harris Wyllie launches his new business venture</a></h1>
+              <p class="cover-feature-line">Under the Your News® Juniorpreneur programme</p>
+              <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
+            </div>
+            <figure class="cover-portrait" data-cover-portrait>
+              <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
+              <figcaption>Harris Wyllie</figcaption>
+            </figure>
+          </div>
         </section>
         <div class="cover-stories">
           <div>
@@ -1524,7 +1542,6 @@
             ${b ? `<div class="cover-item"><div class="cover-num">02</div><div class="cover-head cover-head-secondary">${esc(b.title).toUpperCase()}</div></div>` : ""}
             ${c ? `<div class="cover-item"><div class="cover-num">03</div><div class="cover-head cover-head-secondary">${esc(c.title).toUpperCase()}</div></div>` : ""}
           </div>
-          <div data-cover-graphic>${icon("clubs")}<p class="meta">Graphic cover art for the test. No photos of people.</p></div>
         </div>
         <div class="also-grid">
           <div><div class="label-chip">SCHOOL REPORT</div><h3>SHORT UPDATES BETWEEN ISSUES</h3></div>
@@ -1782,8 +1799,6 @@
       const figure = img.closest("[data-harris-portrait], [data-cover-portrait]");
       const reveal = () => {
         if (figure) figure.hidden = false;
-        const graphic = app.querySelector("[data-cover-graphic]");
-        if (graphic && figure && figure.hasAttribute("data-cover-portrait")) graphic.hidden = true;
       };
       const hide = () => {
         if (figure) figure.hidden = true;
