@@ -4425,6 +4425,7 @@
   function pupilDetailLines(draft) {
     return [
       "Pupil's date of birth: " + formatBirthDate(draft.dateOfBirth),
+      "Name of school your child attended: " + (draft.schoolAttended || "Not given"),
       pupilAddressLines(draft),
     ];
   }
@@ -4533,6 +4534,7 @@
       role: draft.role || "",
       pupilName: draft.pupilName || "",
       dateOfBirth: draft.dateOfBirth || "",
+      schoolAttended: draft.schoolAttended || "",
       houseNumber: address.houseNumber,
       addressLine: address.addressLine,
       addressLine2: address.addressLine2,
@@ -4578,6 +4580,7 @@
       role: draft.role || "",
       pupilName: draft.pupilName || "",
       dateOfBirth: draft.dateOfBirth || "",
+      schoolAttended: draft.schoolAttended || "",
       houseNumber: address.houseNumber,
       addressLine: address.addressLine,
       addressLine2: address.addressLine2,
@@ -4601,6 +4604,7 @@
       role: safeText(data.get("role"), 20),
       pupilName: safeText(data.get("pupilName"), 80),
       dateOfBirth: safeText(data.get("dateOfBirth"), 10),
+      schoolAttended: safeText(data.get("schoolAttended"), 100),
       houseNumber: safeText(data.get("houseNumber"), 40),
       addressLine: safeText(data.get("addressLine"), 80),
       addressLine2: safeText(data.get("addressLine2"), 80),
@@ -4621,6 +4625,7 @@
       role: safeText(data.get("role"), 20),
       pupilName: safeText(data.get("pupilName"), 80),
       dateOfBirth: safeText(data.get("dateOfBirth"), 10),
+      schoolAttended: safeText(data.get("schoolAttended"), 100),
       houseNumber: safeText(data.get("houseNumber"), 40),
       addressLine: safeText(data.get("addressLine"), 80),
       addressLine2: safeText(data.get("addressLine2"), 80),
@@ -4840,6 +4845,8 @@
             <input name="pupilName" maxlength="80" value="${esc(draft.pupilName || "")}">
             <label>Pupil's date of birth</label>
             <input name="dateOfBirth" type="date" value="${esc(draft.dateOfBirth || "")}">
+            <label>Name of school your child attended</label>
+            <input name="schoolAttended" maxlength="100" value="${esc(draft.schoolAttended || "")}">
             ${pupilAddressFields(draft)}
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(draft.yearGroup || "")}">
@@ -4880,6 +4887,8 @@
             <input name="pupilName" maxlength="80" value="${esc(correction.pupilName)}">
             <label>Pupil's date of birth</label>
             <input name="dateOfBirth" type="date" value="${esc(correction.dateOfBirth)}">
+            <label>Name of school your child attended</label>
+            <input name="schoolAttended" maxlength="100" value="${esc(correction.schoolAttended || "")}">
             ${pupilAddressFields(correction)}
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(correction.yearGroup)}">
@@ -5916,6 +5925,7 @@
       const role = safeText(form.get("role"), 20);
       const pupilName = safeText(form.get("pupilName"), 80);
       const dateOfBirth = safeText(form.get("dateOfBirth"), 10);
+      const schoolAttended = safeText(form.get("schoolAttended"), 100);
       const houseNumber = safeText(form.get("houseNumber"), 40);
       const addressLine = safeText(form.get("addressLine"), 80);
       const addressLine2 = safeText(form.get("addressLine2"), 80);
@@ -5928,12 +5938,13 @@
       let how = form.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
       if (how.includes("noEmail") && how.includes("byEmail")) how = how.filter((value) => value !== "noEmail");
       const otherText = safeText(form.get("otherText"), 500);
-      state.seemisDraft = { name, role, pupilName, dateOfBirth, houseNumber, addressLine, addressLine2, town, postcode, yearGroup, email, want, how, otherText };
+      state.seemisDraft = { name, role, pupilName, dateOfBirth, schoolAttended, houseNumber, addressLine, addressLine2, town, postcode, yearGroup, email, want, how, otherText };
       const missing = [];
       if (!name) missing.push("your name");
       if (!["pupil", "parent"].includes(role)) missing.push("whether you are a pupil or a parent or carer");
       if (role === "parent" && !pupilName) missing.push("the pupil's name");
       if (!formatBirthDate(dateOfBirth)) missing.push("the pupil's date of birth");
+      if (!schoolAttended) missing.push("the name of the school your child attended");
       if (!houseNumber) missing.push("the house number or name");
       if (!addressLine) missing.push("the first line of address");
       if (!town) missing.push("the town");
@@ -5969,6 +5980,7 @@
       if (!["pupil", "parent"].includes(draft.role)) missing.push("whether you are a pupil or a parent or carer");
       if (draft.role === "parent" && !draft.pupilName) missing.push("the pupil's name");
       if (!formatBirthDate(draft.dateOfBirth)) missing.push("the pupil's date of birth");
+      if (!draft.schoolAttended) missing.push("the name of the school your child attended");
       if (!draft.houseNumber) missing.push("the house number or name");
       if (!draft.addressLine) missing.push("the first line of address");
       if (!draft.town) missing.push("the town");
