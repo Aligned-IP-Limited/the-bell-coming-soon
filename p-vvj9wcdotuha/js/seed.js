@@ -106,28 +106,33 @@ window.BELL_SEED = {
         ]
       },
     {
-      "id": "questions",
-      "slug": "constructive-questions",
-      "example": true,
-      "featured": false,
-      "kicker": "EXAMPLE QUESTIONS",
-      "type": "Questions",
-      "title": "Constructive questions for teachers and the school",
-      "dek": "A sample questions piece. Right of reply is offered, with a clear deadline. No real person is named.",
-      "icon": "questions",
-      "date": "25 January 2027",
-      "readMins": 4,
-      "rightOfReply": true,
-      "replyDeadline": "18 January 2027",
-      "body": [
-        "This is sample content. It does not make a claim about any real teacher or about the school.",
-        "THE BELL. will put constructive questions, and will always offer a right of reply with a clear deadline. Replies will be reported fairly. If no reply arrives by the deadline, the story will say so.",
-        "Example questions:",
-        "1. How can pupils suggest a new club or after-school activity?",
-        "2. How can pupils get involved if a fundraising idea goes ahead?",
-        "3. Where should a pupil send a question if they want a clear answer?",
-        "A right of reply is recorded as offered to teachers and the school, with an example deadline of 18 January 2027. No request has been sent to a real person."
-      ]
+        "id": "questions",
+        "slug": "constructive-questions",
+        "example": false,
+        "seedRev": 98,
+        "featured": false,
+        "kicker": "PUPIL VOICE",
+        "type": "Questions",
+        "title": "Constructive questions for teachers and the school",
+        "dek": "Good questions help everyone. Ask well, and get answers.",
+        "icon": "questions",
+        "date": "25 January 2027",
+        "readMins": 3,
+        "rightOfReply": true,
+        "replyDeadline": "18 January 2027",
+        "body": [
+          "Good questions help everyone. When pupils ask clearly and politely, teachers and the school can give clear answers, and good ideas have a better chance of happening.",
+          "THE BELL. believes a constructive question is one that is fair, respectful and open to an answer. It doesn't point fingers. It asks how something works, why it is done that way, or how it could be made better.",
+          "Here are some constructive questions pupils might like to ask:",
+          "1. How can pupils suggest a new club or after-school activity?",
+          "2. How can pupils get involved if a fundraising idea goes ahead, such as a school podcast studio?",
+          "3. Where should a pupil go to ask a question and get a clear answer?",
+          "4. How are pupils' ideas collected, and how are they shared with the school?",
+          "5. What could help pupils feel confident about speaking up with their ideas?",
+          "How THE BELL. asks questions",
+          "THE BELL. will put constructive questions to teachers and the school, and will always offer a right of reply with a clear deadline. Replies will be reported fairly. If no reply arrives by the deadline, the story will say so. Nobody will be named or shown in a photo without their consent.",
+          "Have a constructive question you'd like THE BELL. to ask? Send it in. Questions can be sent without a name."
+        ]
     }
   ],
   "updates": [

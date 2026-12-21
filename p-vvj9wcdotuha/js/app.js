@@ -1031,7 +1031,10 @@
   }
 
   function storyArt(article) {
-    if (article && (article.id === "clubs" || article.id === "fundraising")) {
+    if (article && article.id === "harris-juniorpreneur") {
+      return `<div class="art art-photo art-portrait"><img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL."></div>`;
+    }
+    if (article && (article.id === "clubs" || article.id === "fundraising" || article.id === "questions")) {
       const media = mediaFor(article);
       if (media && media.hero) {
         return `<div class="art art-photo"><img src="${esc(media.hero)}" alt="${esc(media.heroAlt || article.title)}"></div>`;
@@ -1195,7 +1198,7 @@
       videoCaption: "Video · A graphic sequence about badminton club. No film of people.",
     },
     fundraising: {
-      hero: "media/podcast-studio-hero.jpg",
+      hero: "media/podcast-studio-card.jpg",
       heroAlt: "Illustration of a glowing microphone, headphones, an open book and sound waves, with the headline On air! Learn out loud.",
       heroCaption: "On air! Learn out loud. Harris leads the way on a school podcast studio, with a £5,000 target.",
       photo: "",
@@ -1208,13 +1211,13 @@
       videoCaption: "Video · A graphic sequence about a school podcast studio. No film of people.",
     },
     questions: {
-      hero: "media/example-school-building.jpg",
-      heroAlt: "EXAMPLE photo of a school building. No people are shown.",
-      heroCaption: "School building. No pupils are shown. Photos of pupils are only used with consent.",
-      photo: "media/example-art-materials.jpg",
-      photoAlt: "EXAMPLE photo of art materials. No people are shown.",
-      photoCaption: "Objects only. No pupils are shown. Photos of pupils are only used with consent.",
-      subhead: "Questions for teachers and the school",
+      hero: "media/constructive-questions-hero.jpg",
+      heroAlt: "Illustration of a yellow question-mark speech bubble, notebooks and a pencil, with the headline Ask well. Get answers.",
+      heroCaption: "Ask well. Get answers. Constructive questions for teachers and the school.",
+      photo: "",
+      photoAlt: "",
+      photoCaption: "",
+      subhead: "Questions worth asking",
       pull: "A right of reply is always offered, with a clear deadline.",
       audioId: "a-questions",
       audioTitle: "Questions and a right of reply",
@@ -1423,7 +1426,7 @@
       <article class="magazine">
         <figure class="magazine-hero">
           <img src="${esc(media.hero)}" alt="${esc(media.heroAlt)}">
-          <figcaption>${(article.id === "clubs" || article.id === "fundraising") ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
+          <figcaption>${(article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur") ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
           <p class="issue-folio">Issue 01 · week of 25 January 2027 · ${esc(article.type)}</p>

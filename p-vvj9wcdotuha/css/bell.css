@@ -294,6 +294,8 @@ img, svg { max-width: 100%; display: block; }
 .art svg { width: 78%; height: auto; }
 .art.art-photo { padding: 0; overflow: hidden; display: block; min-height: 0; }
 .art.art-photo img { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+.art.art-portrait { background: #101014; }
+.art.art-portrait img { aspect-ratio: auto; height: 260px; object-fit: contain; object-position: center; }
 
 .side-stack { display: grid; gap: 16px; }
 .paper-card {
