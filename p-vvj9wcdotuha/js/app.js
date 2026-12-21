@@ -3987,6 +3987,225 @@
     return "To: " + preview.to + "\nCc: " + preview.cc + "\nSubject: " + preview.subject + "\n\n" + preview.body;
   }
 
+  const ADDRESS_NOTE = "Start typing a street or postcode to see suggestions, then add the house number or name.";
+  const ADDRESS_MANUAL_NOTE = "Enter the full address, including house number or name, street, town and postcode.";
+  const addressManual = { seemis: false, correction: false };
+  const addressTimers = { seemis: null, correction: null };
+  const addressAborts = { seemis: null, correction: null };
+  let addressActive = -1;
+
+  function addressFormKey(field) {
+    return field && field.closest("[data-correction]") ? "correction" : "seemis";
+  }
+
+  function normalisePostcode(value) {
+    return String(value || "").trim().toUpperCase().replace(/\s+/g, " ");
+  }
+
+  function looksLikePostcode(value) {
+    return /^[A-Z]{1,2}\d[A-Z\d]?(?: \d[A-Z]{0,2})?$/.test(normalisePostcode(value));
+  }
+
+  function postcodeMatches(query, candidate) {
+    const typed = normalisePostcode(query);
+    const postcode = normalisePostcode(candidate);
+    const typedParts = typed.split(" ");
+    const candParts = postcode.split(" ");
+    if (!candParts[0]) return false;
+    if (typedParts.length === 2) return candParts[0] === typedParts[0] && String(candParts[1] || "").startsWith(typedParts[1]);
+    return candParts[0] === typedParts[0];
+  }
+
+  function trailingPostcode(value) {
+    const match = String(value || "").trim().match(/^(.*\S)\s+([A-Za-z]{1,2}\d[A-Za-z\d]?(?:\s*\d[A-Za-z]{0,2})?)$/);
+    if (!match || !looksLikePostcode(match[2])) return null;
+    return { prefix: match[1], query: match[2] };
+  }
+
+  function addressLookupPlan(value) {
+    const text = String(value || "").trim();
+    if (looksLikePostcode(text)) return { mode: "postcode", query: text, prefix: "" };
+    const trailing = trailingPostcode(text);
+    if (trailing) return { mode: "postcode", query: trailing.query, prefix: trailing.prefix };
+    return { mode: "street", query: text, prefix: "" };
+  }
+
+  function photonLabel(props) {
+    if (!props || props.countrycode !== "GB") return "";
+    const street = props.street || props.name || "";
+    const town = props.city || props.town || props.village || props.district || "";
+    const postcode = props.postcode || "";
+    const parts = [];
+    if (street) parts.push(street);
+    if (town && town !== street) parts.push(town);
+    if (postcode) parts.push(postcode);
+    return parts.join(", ");
+  }
+
+  function uniqueLabels(labels) {
+    const seen = new Set();
+    return labels.filter((label) => {
+      const key = label.toLowerCase();
+      if (!label || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  function addressFieldHtml(value, formKey) {
+    const manual = Boolean(addressManual[formKey]);
+    return `<label>Pupil's address</label>
+      <div class="address-suggest" data-address-suggest="${formKey}">
+        <textarea name="address" maxlength="300" autocomplete="street-address" data-address-input>${esc(value || "")}</textarea>
+        <ul class="address-suggest-list" data-address-list hidden role="listbox"></ul>
+      </div>
+      <p class="meta" data-address-note>${manual ? ADDRESS_MANUAL_NOTE : ADDRESS_NOTE}</p>
+      <p class="address-again" data-address-again ${manual ? "" : "hidden"}><button type="button" data-address-again-btn>Show suggestions again</button></p>`;
+  }
+
+  function closeAddressLists(except) {
+    document.querySelectorAll("[data-address-list]").forEach((list) => {
+      if (list !== except) list.hidden = true;
+    });
+    if (!except) addressActive = -1;
+  }
+
+  function renderAddressList(field, items, empty) {
+    const wrap = field.closest("[data-address-suggest]");
+    const list = wrap && wrap.querySelector("[data-address-list]");
+    if (!list) return;
+    const manualLabel = empty ? "No suggestions available – enter the address manually" : "My address isn't listed – enter it manually";
+    const rows = items.map((item, index) => `<li role="option"><button type="button" data-address-pick="${index}">${esc(item.label)}</button></li>`).join("");
+    list.innerHTML = rows + `<li role="option"><button type="button" data-address-manual>${esc(manualLabel)}</button></li>`;
+    list.hidden = false;
+    list._items = items;
+    addressActive = -1;
+    closeAddressLists(list);
+  }
+
+  function highlightAddressItem(list, index) {
+    const buttons = [...list.querySelectorAll("button")];
+    buttons.forEach((button, i) => button.classList.toggle("active", i === index));
+    addressActive = index;
+    if (buttons[index]) buttons[index].scrollIntoView({ block: "nearest" });
+  }
+
+  async function fetchJson(url, signal) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error("lookup failed");
+    return response.json();
+  }
+
+  async function lookupPostcodes(query, signal) {
+    const url = "https://api.postcodes.io/postcodes/" + encodeURIComponent(query) + "/autocomplete?limit=8";
+    const data = await fetchJson(url, signal);
+    const results = Array.isArray(data.result) ? data.result : [];
+    return results.filter((postcode) => postcodeMatches(query, postcode));
+  }
+
+  async function lookupPhoton(query, signal) {
+    const url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(query) + "&limit=8&lang=en";
+    const data = await fetchJson(url, signal);
+    const features = Array.isArray(data.features) ? data.features : [];
+    return uniqueLabels(features.map((feature) => photonLabel(feature.properties)));
+  }
+
+  async function lookupAddressSuggestions(text, signal) {
+    const plan = addressLookupPlan(text);
+    if (plan.mode === "postcode") {
+      let postcodes = [];
+      try {
+        postcodes = await lookupPostcodes(plan.query, signal);
+      } catch (err) {
+        if (err && err.name === "AbortError") throw err;
+      }
+      if (!postcodes.length) {
+        const photon = await lookupPhoton(plan.query, signal);
+        postcodes = photon.filter((label) => {
+          const found = label.toUpperCase().match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/);
+          return found && postcodeMatches(plan.query, found[0]);
+        }).map((label) => {
+          const found = label.toUpperCase().match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/);
+          return found ? normalisePostcode(found[0]) : label;
+        });
+        postcodes = uniqueLabels(postcodes);
+      }
+      return postcodes.slice(0, 8).map((postcode) => ({ label: postcode, kind: "postcode", prefix: plan.prefix }));
+    }
+    const streets = await lookupPhoton(plan.query, signal);
+    return streets.slice(0, 8).map((label) => ({ label, kind: "street", prefix: "" }));
+  }
+
+  function scheduleAddressLookup(field) {
+    const key = addressFormKey(field);
+    window.clearTimeout(addressTimers[key]);
+    if (addressAborts[key]) addressAborts[key].abort();
+    const text = field.value.trim();
+    if (!text) {
+      addressManual[key] = false;
+      closeAddressLists();
+      const wrap = field.closest("[data-address-suggest]");
+      const note = wrap && wrap.parentElement.querySelector("[data-address-note]");
+      const again = wrap && wrap.parentElement.querySelector("[data-address-again]");
+      if (note) note.textContent = ADDRESS_NOTE;
+      if (again) again.hidden = true;
+      return;
+    }
+    if (addressManual[key] || text.length < 3) {
+      closeAddressLists();
+      return;
+    }
+    addressTimers[key] = window.setTimeout(async () => {
+      const controller = new AbortController();
+      addressAborts[key] = controller;
+      try {
+        const items = await lookupAddressSuggestions(text, controller.signal);
+        if (controller.signal.aborted || field.value.trim() !== text) return;
+        renderAddressList(field, items, items.length === 0);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        renderAddressList(field, [], true);
+      }
+    }, 300);
+  }
+
+  async function chooseAddressSuggestion(field, item) {
+    if (!field || !item) return;
+    if (item.kind === "postcode") {
+      let full = item.label;
+      let district = "";
+      try {
+        const data = await fetchJson("https://api.postcodes.io/postcodes/" + encodeURIComponent(item.label));
+        if (data && data.result) {
+          full = data.result.postcode || full;
+          district = data.result.admin_district || "";
+        }
+      } catch (err) {
+        district = "";
+      }
+      if (item.prefix) field.value = item.prefix.replace(/[,\s]+$/, "") + ", " + full;
+      else field.value = district ? full + ", " + district : full;
+    } else {
+      field.value = item.label;
+    }
+    closeAddressLists();
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
+
+  function chooseManualAddress(field) {
+    const key = addressFormKey(field);
+    addressManual[key] = true;
+    closeAddressLists();
+    const wrap = field.closest("[data-address-suggest]");
+    const note = wrap && wrap.parentElement.querySelector("[data-address-note]");
+    const again = wrap && wrap.parentElement.querySelector("[data-address-again]");
+    if (note) note.textContent = ADDRESS_MANUAL_NOTE;
+    if (again) again.hidden = false;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
+
   function correctionPreviewPanel() {
     const preview = state.correctionPreview;
     if (!preview) return "";
@@ -4108,8 +4327,7 @@
             <input name="pupilName" maxlength="80" value="${esc(draft.pupilName || "")}">
             <label>Pupil's date of birth</label>
             <input name="dateOfBirth" type="date" value="${esc(draft.dateOfBirth || "")}">
-            <label>Pupil's address</label>
-            <textarea name="address" maxlength="300">${esc(draft.address || "")}</textarea>
+            ${addressFieldHtml(draft.address, "seemis")}
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(draft.yearGroup || "")}">
             <label>Your email</label>
@@ -4149,8 +4367,7 @@
             <input name="pupilName" maxlength="80" value="${esc(correction.pupilName)}">
             <label>Pupil's date of birth</label>
             <input name="dateOfBirth" type="date" value="${esc(correction.dateOfBirth)}">
-            <label>Pupil's address</label>
-            <textarea name="address" maxlength="300">${esc(correction.address)}</textarea>
+            ${addressFieldHtml(correction.address, "correction")}
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(correction.yearGroup)}">
             <label>Your email</label>
@@ -4321,7 +4538,43 @@
     document.querySelectorAll(".section-scroll").forEach((wrap) => updateSectionScroll(sectionNav(wrap)));
   });
 
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-address-suggest]")) return;
+    closeAddressLists();
+  });
+
   app.addEventListener("click", async (event) => {
+    const addressPick = event.target.closest("[data-address-pick]");
+    if (addressPick) {
+      event.preventDefault();
+      const list = addressPick.closest("[data-address-list]");
+      const field = addressPick.closest("[data-address-suggest]").querySelector("[data-address-input]");
+      const item = list && list._items ? list._items[Number(addressPick.getAttribute("data-address-pick"))] : null;
+      await chooseAddressSuggestion(field, item);
+      return;
+    }
+    const addressManualBtn = event.target.closest("[data-address-manual]");
+    if (addressManualBtn) {
+      event.preventDefault();
+      const field = addressManualBtn.closest("[data-address-suggest]").querySelector("[data-address-input]");
+      chooseManualAddress(field);
+      return;
+    }
+    const addressAgain = event.target.closest("[data-address-again-btn]");
+    if (addressAgain) {
+      event.preventDefault();
+      const block = addressAgain.closest("form");
+      const field = block && block.querySelector("[data-address-input]");
+      if (!field) return;
+      addressManual[addressFormKey(field)] = false;
+      const note = block.querySelector("[data-address-note]");
+      const again = block.querySelector("[data-address-again]");
+      if (note) note.textContent = ADDRESS_NOTE;
+      if (again) again.hidden = true;
+      field.focus();
+      scheduleAddressLookup(field);
+      return;
+    }
     const sectionMore = event.target.closest("[data-section-more]");
     if (sectionMore) {
       event.preventDefault();
@@ -5339,6 +5592,10 @@
   });
 
   app.addEventListener("input", (event) => {
+    if (event.target.matches("[data-address-input]")) {
+      scheduleAddressLookup(event.target);
+      return;
+    }
     if (event.target.matches("[data-publish-story]")) {
       growPublishStory(event.target);
       return;
@@ -5401,6 +5658,29 @@
   });
 
   document.addEventListener("keydown", (event) => {
+    const field = event.target.closest && event.target.closest("[data-address-input]");
+    if (field) {
+      const list = field.closest("[data-address-suggest]").querySelector("[data-address-list]");
+      if (list && !list.hidden) {
+        const buttons = [...list.querySelectorAll("button")];
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const next = event.key === "ArrowDown" ? Math.min(buttons.length - 1, addressActive + 1) : Math.max(0, addressActive < 0 ? 0 : addressActive - 1);
+          highlightAddressItem(list, next);
+          return;
+        }
+        if (event.key === "Enter" && addressActive >= 0) {
+          event.preventDefault();
+          buttons[addressActive].click();
+          return;
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeAddressLists();
+          return;
+        }
+      }
+    }
     if (!state.data || (document.body.dataset.page || "") !== "cover") return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     if (event.target && event.target.closest && event.target.closest("input, textarea, select")) return;
