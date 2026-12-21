@@ -2649,6 +2649,65 @@
     });
   }
 
+  function growPublishStory(box) {
+    const field = box || document.querySelector("[data-publish-story]");
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = Math.max(field.scrollHeight, 160) + "px";
+  }
+
+  function clearPublishPreviewUrls() {
+    document.querySelectorAll("[data-preview-url]").forEach((el) => {
+      const url = el.getAttribute("src") || "";
+      if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+    });
+  }
+
+  function showPublishPreview() {
+    const form = document.querySelector("[data-publish]");
+    const preview = document.querySelector("[data-publish-preview-panel]");
+    if (!form || !preview) return;
+    const headline = form.headline.value.trim();
+    const text = form.text.value;
+    const name = form.name.value.trim();
+    const photo = form.photo.files && form.photo.files[0];
+    const audio = form.audio.files && form.audio.files[0];
+    const video = form.video.files && form.video.files[0];
+    clearPublishPreviewUrls();
+    const photoUrl = photo ? URL.createObjectURL(photo) : "";
+    const audioUrl = audio ? URL.createObjectURL(audio) : "";
+    const videoUrl = video ? URL.createObjectURL(video) : "";
+    preview.innerHTML = `<article class="magazine publish-preview-article">
+      <div class="magazine-column">
+        <p class="issue-folio">Preview · not submitted</p>
+        <div class="label-chip">SCHOOL REPORT · CONTRIBUTOR STORY</div>
+        <h1 class="page-title">${headline ? esc(headline) : "Headline"}</h1>
+        <p class="byline"><strong>${name ? esc(name) : "Contributor"}</strong> · Founded and edited by Harris Wyllie</p>
+        ${photoUrl ? `<figure class="photo-block"><img src="${photoUrl}" alt="Chosen photo preview" data-preview-url><figcaption>Chosen photo. Photos of pupils are only used with consent.</figcaption></figure>` : ""}
+        <div class="article-body publish-preview-body"><p>${text ? esc(text).replace(/\n/g, "<br>") : "Story text"}</p></div>
+        ${audioUrl ? `<section class="listen-card"><h3>Story audio</h3><audio controls src="${audioUrl}" data-preview-url></audio></section>` : ""}
+        ${videoUrl ? `<figure class="article-video"><video controls src="${videoUrl}" data-preview-url></video><figcaption>Chosen video. Photos of pupils are only used with consent.</figcaption></figure>` : ""}
+        <p class="publish-preview-back"><button class="btn-ghost" type="button" data-publish-back>Back to the form</button></p>
+      </div>
+    </article>`;
+    preview.hidden = false;
+    form.hidden = true;
+    preview.scrollIntoView({ block: "start" });
+  }
+
+  function hidePublishPreview() {
+    const form = document.querySelector("[data-publish]");
+    const preview = document.querySelector("[data-publish-preview-panel]");
+    clearPublishPreviewUrls();
+    if (preview) {
+      preview.hidden = true;
+      preview.innerHTML = "";
+    }
+    if (form) form.hidden = false;
+    growPublishStory();
+    if (form) form.scrollIntoView({ block: "start" });
+  }
+
   function renderPublish() {
     return `${privacy()}${desktopChrome("publish")}${mobileChrome()}
       <div class="page">
@@ -2661,7 +2720,7 @@
           <label>Headline</label>
           <input name="headline" maxlength="160" required placeholder="A short headline">
           <label>Story text</label>
-          <textarea name="text" maxlength="4000" required placeholder="Write the story"></textarea>
+          <textarea class="publish-story" name="text" maxlength="4000" required placeholder="Write the story" data-publish-story></textarea>
           <label>Photo, optional</label>
           <input name="photo" type="file" accept="image/*" data-publish-photo>
           <p class="notice photo-consent" data-photo-consent hidden>Photos of pupils are only used with consent.</p>
@@ -2671,9 +2730,11 @@
           <input name="video" type="file" accept="video/*">
           <label>Name, optional</label>
           <input name="name" maxlength="60" placeholder="Optional" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
+          <p class="publish-preview-action"><button class="btn-ghost" type="button" data-publish-preview>Preview</button></p>
           <p><button class="btn-acid" type="submit">Send for approval</button></p>
           <p class="notice" data-publish-notice>${esc(state.publishNotice)}</p>
         </form>
+        <div class="publish-preview" data-publish-preview-panel hidden></div>
       </div>${footer()}`;
   }
 
@@ -3572,6 +3633,7 @@
     showAwardPlaceholders();
     showHarrisPortrait();
     bindCoverViewer();
+    if (path === "/publish") growPublishStory();
   }
 
   app.addEventListener("click", async (event) => {
@@ -3579,6 +3641,16 @@
     if (link) {
       event.preventDefault();
       go(link.getAttribute("href"));
+      return;
+    }
+    if (event.target.closest("[data-publish-preview]")) {
+      event.preventDefault();
+      showPublishPreview();
+      return;
+    }
+    if (event.target.closest("[data-publish-back]")) {
+      event.preventDefault();
+      hidePublishPreview();
       return;
     }
     const coverStep = event.target.closest("[data-cover-step]");
@@ -4289,6 +4361,10 @@
   });
 
   app.addEventListener("input", (event) => {
+    if (event.target.matches("[data-publish-story]")) {
+      growPublishStory(event.target);
+      return;
+    }
     if (!event.target.matches("[data-advert-days]")) return;
     const price = advertMoney(event.target.value);
     const net = document.querySelector("[data-advert-net]");
