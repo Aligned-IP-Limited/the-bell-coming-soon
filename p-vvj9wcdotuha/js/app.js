@@ -871,7 +871,7 @@
         </div>
         <div class="cover-foot" style="margin-top:28px">
           <span>WEBSITE · iOS APP · ANDROID APP</span>
-          <span>PRIVATE TEST — FOR JOHN WYLLIE</span>
+          <span>PRIVATE TEST · NOT A LAUNCH</span>
         </div>
         <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
       </div>`;
