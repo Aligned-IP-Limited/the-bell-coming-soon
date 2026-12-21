@@ -1730,6 +1730,7 @@ html.reduce-motion *::after {
     gap: 22px;
   }
   .awards-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .awards-photos-single { grid-template-columns: minmax(0, 420px); }
   .awards-section h2 { font-size: 34px; }
   .awards-quote p { font-size: 24px; }
 }
@@ -2564,6 +2565,10 @@ input:focus, textarea:focus, select:focus {
   margin: 0 0 16px;
 }
 .harris-heat-photo { margin: 0; }
+.harris-story-photos {
+  display: grid;
+  gap: 16px;
+}
 @media (max-width: 767px) {
   .cover-feature-grid,
   .harris-awards-split { grid-template-columns: 1fr; }

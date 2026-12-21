@@ -998,10 +998,20 @@
                 const awards = paragraph.includes("His awards include");
                 return `${awards ? `<div class="harris-awards-split">` : ""}<p>${esc(paragraph)}</p>${
                   awards
-                    ? `<figure class="harris-heat-photo">
-                        <img src="assets/braveheart-group.jpg" alt="Springboard FutureChef school heat 2026/2027 group photograph.">
-                        <figcaption>Springboard FutureChef school heat 2026/2027</figcaption>
-                      </figure>
+                    ? `<div class="harris-story-photos">
+                        <figure class="harris-heat-photo">
+                          <img src="assets/braveheart-group.jpg" alt="Malcolm Braveheart leadership award 2026 group photograph.">
+                          <figcaption>Malcolm Braveheart Challenge</figcaption>
+                        </figure>
+                        <figure class="harris-heat-photo">
+                          <img src="assets/futurechef-certificate.jpg" alt="Springboard FutureChef school heat certificate for Harris Wyllie.">
+                          <figcaption>Winner, Springboard FutureChef school heat 2026/2027</figcaption>
+                        </figure>
+                        <figure class="harris-heat-photo">
+                          <img src="assets/harris-culinary.jpg" alt="A plated dish cooked by Harris Wyllie.">
+                          <figcaption>Harris's cooking</figcaption>
+                        </figure>
+                      </div>
                     </div>`
                     : ""
                 }`;
@@ -1028,7 +1038,7 @@
           ${adSlot("article")}
           <div class="rule-box">
             <h3>PRIVACY</h3>
-            <p>Harris Wyllie is named as the editor. No other pupil is named. The group photograph is from the Springboard FutureChef school heat 2026/2027.</p>
+            <p>Harris Wyllie is named as the editor. No other pupil is named. The group photograph is from the Malcolm Braveheart Challenge.</p>
           </div>
           <div class="save-story">
             ${
@@ -1761,10 +1771,15 @@
         <li>Chef of the Month, November 2026</li>
       </ol>
       <div class="awards-heat">
+        <h3>Malcolm Braveheart leadership award 2026</h3>
+        <div class="awards-photos awards-photos-single">
+          ${awardPhoto("assets/braveheart-group.jpg", "Malcolm Braveheart leadership award 2026 group photograph.", "Malcolm Braveheart leadership award 2026. Harris Wyllie is the editor. No other pupil is named.")}
+        </div>
+      </div>
+      <div class="awards-heat">
         <h3>Winner, Springboard FutureChef school heat 2026/2027</h3>
-        <div class="awards-photos">
-          ${awardPhoto("assets/futurechef-certificate.jpg", "Springboard FutureChef school heat certificate for Harris Wyllie.", "Springboard FutureChef school heat 2026/2027. Harris Wyllie.")}
-          ${awardPhoto("assets/braveheart-group.jpg", "Springboard FutureChef school heat 2026/2027 group photograph.", "Springboard FutureChef school heat 2026/2027. Harris Wyllie is the editor. No other pupil is named.")}
+        <div class="awards-photos awards-photos-single">
+          ${awardPhoto("assets/futurechef-certificate.jpg", "Springboard FutureChef school heat certificate for Harris Wyllie.", "Winner, Springboard FutureChef school heat 2026/2027")}
         </div>
       </div>
       ${compact ? `<p><a class="btn-acid" href="/awards" data-link>Editor's awards</a></p>` : ""}
