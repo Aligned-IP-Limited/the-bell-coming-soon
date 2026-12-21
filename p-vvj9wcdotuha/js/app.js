@@ -371,6 +371,12 @@
     </section>`;
   }
 
+  function footerLinks(items) {
+    return `<ul class="footer-links">${items
+      .map(([href, label]) => `<li><a href="${href}" data-link>${label}</a></li>`)
+      .join("")}</ul>`;
+  }
+
   function postalDetails() {
     return `<div class="postal-details">
       <p>c/o THE BELL.</p>
@@ -466,62 +472,82 @@
     const s = state.data.settings;
     return `<footer class="footer">
       <div class="footer-brand">
-        <span>${wordmark("sm")}</span>
-        <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
+        ${wordmark("md")}
+        <p class="footer-tagline">${esc(s.tagline)}</p>
+        <p class="footer-blurb">THE BELL. is a digital school magazine for Paisley Grammar School, edited by ${esc(s.editor)}. It covers clubs, ideas, interviews and school life.</p>
+        <p class="footer-issue">${esc(s.issueLabel)} · First issue ${esc(s.issueDate)}</p>
       </div>
-      <a class="footer-support" href="/support" data-link>Need advice? Talk to someone</a>
+      <a class="footer-support" href="/support" data-link>
+        <span class="footer-support-copy">
+          <span class="footer-support-kicker">Advice and support</span>
+          <span>Need advice? Talk to someone</span>
+          <span class="footer-support-note">If you need to talk, this page lists services that can help.</span>
+        </span>
+      </a>
       <div class="footer-folds">
         ${footerFold(
           "about",
           "About THE BELL.",
-          `<p>THE BELL. is a digital school magazine. More than just school news.</p>
-           <p>Edited by Harris Wyllie. Issue 01 is planned for 25 January 2027.</p>
-           <p>This site is a private test, not a launch.</p>
-           <p>This business venture is funded by the Your News® Juniorpreneur programme.</p>
-           <p><a href="/about" data-link>How THE BELL. will run</a></p>
-           <p><a href="/school" data-link>Paisley Grammar School</a></p>`
+          `<p class="footer-lead">How the magazine will run, the first issue, and the school it serves.</p>
+           ${footerLinks([
+             ["/about", "How THE BELL. will run"],
+             ["/cover", "Issue 01 cover"],
+             ["/school", "Paisley Grammar School profile"],
+             ["/about", "Read the editorial rules"],
+           ])}`
         )}
         ${footerFold(
           "involved",
           "Get involved",
-          `<p><a href="/publish" data-link>Publish Your News®</a> for contributors.</p>
-           <p><a href="/#tip-box" data-link>Send a tip or idea</a>.</p>
-           <p><a href="/polls" data-link>Vote in the sample polls</a>.</p>
-           <p><a href="/signup" data-link>Sign up / Register</a>.</p>
-           <p><a href="/advertise" data-link>Advertise here</a>.</p>`
+          `<p class="footer-lead">Share a story, send an idea, ask to be interviewed, or advertise.</p>
+           ${footerLinks([
+             ["/publish", "Publish Your News®"],
+             ["/#tip-box", "Send a tip or idea"],
+             ["/interview", "Request an interview"],
+             ["/signup", "Sign up / Register"],
+             ["/advertise", "Advertise in THE BELL."],
+           ])}`
         )}
         ${footerFold(
           "help",
           "Help",
-          `<p>Use the menu to open stories, polls, Watch, Listen, Reels and updates.</p>
-           <p><a href="/support" data-link>Need advice? Talk to someone</a>.</p>
-           <p><a href="/apps" data-link>Download the apps</a>.</p>
-           <p>To contact THE BELL. in this test, use the tip box. Nothing is sent anywhere.</p>
-           <p><a href="/#tip-box" data-link>Open the tip box</a>.</p>`
+          `<p class="footer-lead">Advice, the apps, and your own page on this device.</p>
+           ${footerLinks([
+             ["/support", "Advice and support"],
+             ["/apps", "Download the apps"],
+             ["/account", "Open My THE BELL."],
+           ])}`
         )}
         ${footerFold(
           "legal",
           "Legal",
-          `<p>These pages are draft wording for review, not final legal text.</p>
-           <p><a href="/privacy" data-link>Privacy</a></p>
-           <p><a href="/safeguarding" data-link>Safeguarding and consent</a></p>
-           <p><a href="/terms" data-link>Terms of use</a></p>
-           <p><a href="/cookies" data-link>Cookies</a></p>`
+          `<p class="footer-lead">Draft pages for this private test, kept here for review.</p>
+           ${footerLinks([
+             ["/privacy", "Privacy"],
+             ["/safeguarding", "Safeguarding and consent"],
+             ["/terms", "Terms of use"],
+             ["/cookies", "Cookies"],
+           ])}<p class="footer-note">Draft wording for review, not final legal text.</p>`
         )}
         ${footerFold(
           "editorial",
           "Editorial rules",
-          `<p>Consent is required before anyone’s name or photo is used.</p>
-           <p>A right of reply is always offered, with a clear deadline.</p>
-           <p>Harris approves every comment before it appears.</p>
-           <p>Harassment and disturbing comments are not published.</p>`
+          `<p class="footer-lead">These rules apply to every story, photograph and comment.</p>
+           <ul class="footer-rules">
+             <li>Consent is required before anyone’s name or photo is used.</li>
+             <li>A right of reply is always offered, with a clear deadline.</li>
+             <li>Harris approves every comment before it appears.</li>
+             <li>Harassment and disturbing comments are not published.</li>
+           </ul>`
         )}
       </div>
       ${publicPage() ? adSlot("footer") : ""}
-      <p class="footer-funding">This business venture is funded by the Your News® Juniorpreneur programme.</p>
-      ${postalDetails()}
-      ${socialRow()}
-      <p class="footer-address">thebell.school</p>
+      <div class="footer-close">
+        <p class="footer-funding">This business venture is funded by the Your News® Juniorpreneur programme.</p>
+        ${postalDetails()}
+        ${socialRow()}
+        <p class="footer-address">thebell.school</p>
+      </div>
     </footer>`;
   }
 
