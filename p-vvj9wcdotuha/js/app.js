@@ -602,7 +602,7 @@
           "Help",
           `<p class="footer-lead">This section explains where to find support and how to use THE BELL.</p>
            ${footerInner("help-advice", "Advice and support", `<p>The Advice and support page lists independent services that can help if you need someone to talk to, including support for mental health and dealing with stress. If you or someone else is in immediate danger, call 999.</p>`)}
-           ${footerInner("help-concern", "Raise a concern", `<p>You may raise a concern privately with THE BELL. Concerns are reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options. Concerns are never published. Complaints about the police can be made to the police. We can help you with guidance and signposting.</p>`)}
+           ${footerInner("help-concern", "Raise a concern", `<p>You may raise a concern privately with THE BELL. Concerns are reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options. Concerns are never published.</p>`)}
            ${footerInner("help-apps", "The apps and your page", `<p>THE BELL. will be available as apps for iPhone and Android. My THE BELL. is your own page, where you can find your saved stories and details.</p>`)}
            ${footerLinks([
              ["/support", "Advice and support"],
@@ -2514,7 +2514,6 @@
   function concernAboutLabel(value) {
     if (value === "safety") return "A pupil's safety or wellbeing";
     if (value === "staff") return "Teachers or school staff";
-    if (value === "police") return "Police";
     return value || "";
   }
 
@@ -3548,7 +3547,7 @@
         ${adSlot("banner")}
         <section class="concern-private">
           <h2>Taken seriously, and never published</h2>
-          <p>You can raise a concern about a pupil's safety or wellbeing, including abuse. You can also raise a concern about teachers or other school staff, or about the police.</p>
+          <p>You can raise a concern about a pupil's safety or wellbeing, including abuse. You can also raise a concern about teachers or other school staff.</p>
           <p>Every concern is recorded with the date and time it was raised. Each one is taken seriously and reviewed by the founder and editor, who has a support network of advisors to advise accordingly.</p>
           <p>Any young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
           <p>All concerns are private and are never published in THE BELL. You can raise a concern anonymously if you prefer.</p>
@@ -3557,7 +3556,6 @@
         <section class="concern-routes">
           <h2>Other routes</h2>
           <p>If you have a concern about a pupil's safety, or about school staff, you can also raise it with the school and then with the local council.</p>
-          <p>Complaints about the police can be made to the police. We can help you with guidance and signposting.</p>
         </section>
         <form class="form-card" data-concern>
           <h3>CONCERN FORM</h3>
@@ -3574,7 +3572,6 @@
             <legend>What is the concern about?</legend>
             <label class="role-option"><input type="radio" name="about" value="safety" ${draft.about === "safety" ? "checked" : ""} required> A pupil's safety or wellbeing, including abuse</label>
             <label class="role-option"><input type="radio" name="about" value="staff" ${draft.about === "staff" ? "checked" : ""}> Teachers or school staff</label>
-            <label class="role-option"><input type="radio" name="about" value="police" ${draft.about === "police" ? "checked" : ""}> Police</label>
           </fieldset>
           <label>What happened?</label>
           <textarea name="what" maxlength="2000" required placeholder="Say what happened. You do not have to give a name.">${esc(draft.what || "")}</textarea>
@@ -3601,7 +3598,7 @@
         <section class="concern-link-card">
           <p class="home-support-label">Confidential</p>
           <h2>Raise a concern</h2>
-          <p>Raise a concern about a pupil's safety or wellbeing, including abuse, about teachers or other school staff, or about the police. A young person who raises a concern will be listened to. Concerns are never published in THE BELL.</p>
+          <p>Raise a concern about a pupil's safety or wellbeing, including abuse, or about teachers or other school staff. A young person who raises a concern will be listened to. Concerns are never published in THE BELL.</p>
           <p><a class="btn-acid" href="/concerns" data-link>Raise a concern</a></p>
         </section>
         <div class="support-list">
@@ -4229,7 +4226,7 @@
       const contact = safeText(form.get("contact"), 120);
       const onBehalf = form.get("onBehalf") === "yes";
       state.concernDraft = { raiser, about, what, when, contact, onBehalf };
-      if (!["pupil", "parent", "adult", "staff", "other"].includes(raiser) || !["safety", "staff", "police"].includes(about) || !what || !when) {
+      if (!["pupil", "parent", "adult", "staff", "other"].includes(raiser) || !["safety", "staff"].includes(about) || !what || !when) {
         state.concernNotice = "Say who is raising the concern, what it is about, what happened, and when.";
         render();
         return;
