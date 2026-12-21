@@ -21,6 +21,10 @@
     advertiseStep: "form",
     advertiseNotice: "",
     payMethod: "",
+    donateDraft: null,
+    donateStep: "form",
+    donateNotice: "",
+    donatePayMethod: "",
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
@@ -61,6 +65,7 @@
   const INTERVIEWS_KEY = "the-bell-interviews-v1";
   const FOLLOW_KEY = "the-bell-follow-school-v1";
   const ADVERTS_KEY = "the-bell-adverts-v1";
+  const DONATIONS_KEY = "the-bell-donations-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -463,6 +468,24 @@
     return Array.isArray(list) ? list : [];
   }
 
+  function donationAmount(value) {
+    const amount = Number(String(value || "").trim().replace(",", "."));
+    if (!Number.isFinite(amount) || amount < 1 || amount > 500) return "";
+    return amount.toFixed(2);
+  }
+
+  function readDonations() {
+    const list = readJson(DONATIONS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function donateBlock() {
+    return `<div class="donate-block">
+      <p>Supporting a school magazine can go a long way.</p>
+      <a class="btn-acid" href="/donate" data-link>Make a donation</a>
+    </div>`;
+  }
+
   function publicPage() {
     const page = document.body.dataset.page || "home";
     return !["privacy", "terms", "cookies", "safeguarding", "sma"].includes(page);
@@ -484,6 +507,7 @@
           <span class="footer-support-note">If you need to talk, this page lists services that can help.</span>
         </span>
       </a>
+      ${donateBlock()}
       <div class="footer-folds">
         ${footerFold(
           "about",
@@ -499,13 +523,14 @@
         ${footerFold(
           "involved",
           "Get involved",
-          `<p class="footer-lead">Share a story, send an idea, ask to be interviewed, or advertise.</p>
+          `<p class="footer-lead">Share a story, send an idea, ask to be interviewed, advertise, or make a donation.</p>
            ${footerLinks([
              ["/publish", "Publish Your News®"],
              ["/#tip-box", "Send a tip or idea"],
              ["/interview", "Request an interview"],
              ["/signup", "Sign up / Register"],
              ["/advertise", "Advertise in THE BELL."],
+             ["/donate", "Make a donation"],
            ])}`
         )}
         ${footerFold(
@@ -2477,6 +2502,7 @@
           <p><a href="/publish" data-link>Publish Your News®</a></p>
           <p><a href="/#tip-box" data-link>Send a tip or idea</a></p>
           <p><a href="/support" data-link>Need advice? Talk to someone</a></p>
+          ${donateBlock()}
         </section>
       </div>${footer()}`;
   }
@@ -2533,6 +2559,89 @@
           <p class="notice" data-interview-notice>${esc(state.interviewNotice)}</p>
         </form>
         <p><a href="/school" data-link>Paisley Grammar School</a></p>
+      </div>${footer()}`;
+  }
+
+  function renderDonate() {
+    const draft = state.donateDraft || {};
+    const amount = donationAmount(draft.amount);
+    const choice = draft.choice || "";
+    if (state.donateStep === "done") {
+      return `${privacy()}${desktopChrome("donate")}${mobileChrome()}
+        <div class="page">
+          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WAS TAKEN</div>
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h1 class="page-title">Make a donation</h1>
+          <div class="rule-box">
+            <h3>DONATION SAVED ON THIS DEVICE</h3>
+            <p>This is a demonstration. No payment was taken, and no card details were collected.</p>
+            <p>Supporting a school magazine can go a long way.</p>
+            <p>Amount: £${esc(amount || draft.amount || "")}</p>
+            ${draft.name ? `<p>${esc(draft.name)}</p>` : ""}
+            ${draft.email ? `<p>${esc(draft.email)}</p>` : ""}
+            <p>The donation stays on this device for review.</p>
+          </div>
+          <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
+        </div>${footer()}`;
+    }
+    if (state.donateStep === "pay") {
+      return `${privacy()}${desktopChrome("donate")}${mobileChrome()}
+        <div class="page">
+          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h1 class="page-title">Make a donation</h1>
+          <p class="dek">Supporting a school magazine can go a long way. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
+          <div class="rule-box">
+            <h3>YOUR DONATION</h3>
+            <p>Amount: £${esc(amount)}</p>
+            ${draft.name ? `<p>${esc(draft.name)}</p>` : `<p>Name not given</p>`}
+            ${draft.email ? `<p>${esc(draft.email)}</p>` : `<p>Email not given</p>`}
+          </div>
+          <div class="pay-choices">
+            <button class="pay-btn pay-apple ${state.donatePayMethod === "apple" ? "active" : ""}" type="button" data-donate-method="apple">Apple Pay</button>
+            <button class="pay-btn pay-google ${state.donatePayMethod === "google" ? "active" : ""}" type="button" data-donate-method="google">Google Pay</button>
+            <button class="pay-btn pay-card ${state.donatePayMethod === "card" ? "active" : ""}" type="button" data-donate-method="card">Credit / debit card</button>
+          </div>
+          ${
+            state.donatePayMethod === "card"
+              ? `<div class="form-card card-demo">
+                  <p class="notice">Demonstration only. These card fields are disabled and do not collect a card number.</p>
+                  <label>Card number</label>
+                  <input disabled placeholder="Demonstration only" value="">
+                  <label>Expiry</label>
+                  <input disabled placeholder="MM / YY" value="">
+                  <label>Security code</label>
+                  <input disabled placeholder="CVC" value="">
+                </div>`
+              : ""
+          }
+          <p><button class="btn-acid" type="button" data-donate-pay>Pay £${esc(amount)}</button></p>
+          <p class="notice">${esc(state.donateNotice)}</p>
+          <p><button class="btn-ghost" type="button" data-donate-back>Back to the donation details</button></p>
+        </div>${footer()}`;
+    }
+    return `${privacy()}${desktopChrome("donate")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Make a donation</h1>
+        <p class="dek">Supporting a school magazine can go a long way.</p>
+        <p class="dek">This is a private test. Details stay on this device only. The checkout is a demonstration and does not take a payment.</p>
+        ${adSlot("banner")}
+        <form class="form-card" data-donate>
+          <p class="settings-label">Choose an amount</p>
+          <div class="amount-choices">
+            ${["2.00", "5.00", "10.00"].map((value) => `<button class="amount-btn ${choice === value ? "active" : ""}" type="button" data-donate-amount="${value}">£${value.replace(".00", "")}</button>`).join("")}
+            <button class="amount-btn ${choice === "other" ? "active" : ""}" type="button" data-donate-amount="other">Another amount</button>
+          </div>
+          <label>Another amount</label>
+          <input name="other" type="number" min="1" max="500" step="0.01" inputmode="decimal" placeholder="£" value="${esc(draft.other || "")}" data-donate-other ${choice === "other" ? "" : ""}>
+          <label>Name, optional</label>
+          <input name="name" maxlength="80" placeholder="Your name" value="${esc(draft.name || "")}">
+          <label>Email, optional</label>
+          <input name="email" type="email" maxlength="120" placeholder="sample@example.com" value="${esc(draft.email || "")}">
+          <p><button class="btn-acid" type="submit">Continue to demonstration checkout</button></p>
+          <p class="notice">${esc(state.donateNotice)}</p>
+        </form>
       </div>${footer()}`;
   }
 
@@ -2695,7 +2804,7 @@
       privacy: {
         title: "Privacy",
         body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
-          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow and advert bookings stay on this device only. No password is collected. The advert checkout is a demonstration and does not take a payment.</p>
+          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow, advert bookings and donation details stay on this device only. No password is collected. The advert and donation checkouts are demonstrations and do not take a payment.</p>
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
@@ -2711,7 +2820,7 @@
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow and advert bookings.</p>
+        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow, advert bookings and donation details.</p>
           <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
           <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
       },
@@ -2767,6 +2876,7 @@
     else if (path === "/school") app.innerHTML = renderSchool();
     else if (path === "/interview") app.innerHTML = renderInterview();
     else if (path === "/advertise") app.innerHTML = renderAdvertise();
+    else if (path === "/donate") app.innerHTML = renderDonate();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -2804,6 +2914,65 @@
       prefs.reduceMotion = !prefs.reduceMotion;
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       applyPrefs();
+      render();
+      return;
+    }
+    const donateAmountBtn = event.target.closest("[data-donate-amount]");
+    if (donateAmountBtn) {
+      const form = donateAmountBtn.closest("[data-donate]");
+      const choice = donateAmountBtn.dataset.donateAmount;
+      state.donateDraft = {
+        ...(state.donateDraft || {}),
+        choice,
+        other: form ? form.querySelector("[data-donate-other]")?.value || "" : "",
+        name: form ? form.querySelector("input[name=name]")?.value || "" : "",
+        email: form ? form.querySelector("input[name=email]")?.value || "" : "",
+        amount: choice === "other" ? "" : choice,
+      };
+      state.donateNotice = "";
+      render();
+      return;
+    }
+    const donateMethod = event.target.closest("[data-donate-method]");
+    if (donateMethod) {
+      state.donatePayMethod = donateMethod.dataset.donateMethod;
+      state.donateNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-donate-back]")) {
+      state.donateStep = "form";
+      state.donateNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-donate-pay]")) {
+      if (!state.donatePayMethod) {
+        state.donateNotice = "Choose Apple Pay, Google Pay, or credit / debit card.";
+        render();
+        return;
+      }
+      const draft = state.donateDraft || {};
+      const amount = donationAmount(draft.amount);
+      if (!amount) {
+        state.donateStep = "form";
+        state.donateNotice = "Choose £2, £5, £10, or another amount of at least £1.";
+        render();
+        return;
+      }
+      const list = readDonations();
+      list.unshift({
+        amount,
+        name: draft.name || "",
+        email: draft.email || "",
+        method: state.donatePayMethod,
+        demonstration: true,
+        paid: false,
+        savedAt: new Date().toISOString(),
+      });
+      writeJson(DONATIONS_KEY, list.slice(0, 20));
+      state.donateStep = "done";
+      state.donateNotice = "";
       render();
       return;
     }
@@ -3147,6 +3316,27 @@
       } catch (err) {
         state.publishNotice = err.message || "The story could not be saved on this device.";
       }
+      render();
+      return;
+    }
+    const donateForm = event.target.closest("[data-donate]");
+    if (donateForm) {
+      event.preventDefault();
+      const form = new FormData(donateForm);
+      const choice = (state.donateDraft && state.donateDraft.choice) || "";
+      const other = safeText(form.get("other"), 12);
+      const name = safeText(form.get("name"), 80);
+      const email = safeText(form.get("email"), 120);
+      const amount = donationAmount(choice === "other" || (!choice && other) ? other : choice);
+      state.donateDraft = { choice: choice || (other ? "other" : ""), other, name, email, amount };
+      if (!amount) {
+        state.donateNotice = "Choose £2, £5, £10, or another amount of at least £1.";
+        render();
+        return;
+      }
+      state.donateStep = "pay";
+      state.donatePayMethod = "";
+      state.donateNotice = "";
       render();
       return;
     }
