@@ -376,6 +376,21 @@
     </div>`;
   }
 
+  function adSlot(place) {
+    const line = place === "article"
+      ? "Example space in this story. No real advertiser, price or offer is shown."
+      : "Example space for a school-friendly notice. No real advertiser, price or offer is shown.";
+    return `<aside class="ad-slot ad-${place}" aria-label="Advertisement, example">
+      <p class="ad-label">ADVERTISEMENT · EXAMPLE</p>
+      <p>${line}</p>
+    </aside>`;
+  }
+
+  function publicPage() {
+    const page = document.body.dataset.page || "home";
+    return !["privacy", "terms", "cookies", "safeguarding", "sma"].includes(page);
+  }
+
   function footer() {
     const s = state.data.settings;
     return `<footer class="footer">
@@ -430,6 +445,7 @@
            <p>Harassment and disturbing comments are not published.</p>`
         )}
       </div>
+      ${publicPage() ? adSlot("footer") : ""}
       <p class="footer-funding">This business venture is funded by the Your News® Juniorpreneur programme.</p>
       ${postalDetails()}
       ${socialRow()}
@@ -508,27 +524,37 @@
       </div>
       <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
         <div class="drawer-panel">
-          ${wordmark("sm")}
+          <div class="drawer-head">
+            ${wordmark("sm")}
+            <button class="drawer-close" type="button" data-drawer-x aria-label="Close menu">×</button>
+          </div>
           <p class="meta">${esc(state.data.settings.tagline)}</p>
-          <a href="/" data-link>Home</a>
-          <a href="/school" data-link>Paisley Grammar School</a>
-          <a href="/polls" data-link>Polls</a>
-          <a href="/watch" data-link>Watch</a>
-          <a href="/listen" data-link>Listen</a>
-          <a href="/updates" data-link>Updates</a>
-          <a href="/reels" data-link>Reels</a>
-          <a href="/cover" data-link>Issue cover</a>
-          <a href="/signup" data-link>Sign up / Register</a>
-          ${readSignup() ? `<a href="/account" data-link>My THE BELL.</a>` : ""}
-          <a href="/support" data-link>Need advice? Talk to someone</a>
-          <a href="/publish" data-link>Publish Your News®</a>
-          <a href="/apps" data-link>Download the apps</a>
-          <a href="/ios" data-link>iOS test</a>
-          <a href="/android" data-link>Android test</a>
-          <a href="/editor" data-link>Editor</a>
-          <a href="/review" data-link>Review hub</a>
+          <div class="drawer-rule" aria-hidden="true"></div>
+          ${menuLink("/", "Home")}
+          ${menuLink("/school", "Paisley Grammar School")}
+          ${menuLink("/polls", "Polls")}
+          ${menuLink("/watch", "Watch")}
+          ${menuLink("/listen", "Listen")}
+          ${menuLink("/updates", "Updates")}
+          ${menuLink("/reels", "Reels")}
+          ${menuLink("/cover", "Issue cover")}
+          ${menuLink("/signup", "Sign up / Register")}
+          ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
+          ${menuLink("/support", "Need advice? Talk to someone")}
+          ${menuLink("/publish", "Publish Your News®")}
+          ${menuLink("/apps", "Download the apps")}
+          ${menuLink("/ios", "iOS test")}
+          ${menuLink("/android", "Android test")}
+          ${menuLink("/editor", "Editor")}
+          ${menuLink("/review", "Review hub")}
         </div>
       </div>`;
+  }
+
+  function menuLink(href, label) {
+    const path = currentPath();
+    const active = href === "/" ? path === "/" : path === href;
+    return `<a href="${href}" data-link class="${active ? "active" : ""}"><span class="menu-sq" aria-hidden="true"></span><span>${label}</span></a>`;
   }
 
   function storyCard(article) {
@@ -552,6 +578,7 @@
       ${desktopChrome("home")}
       ${mobileChrome()}
       <div class="desktop-home wrap">
+        ${adSlot("banner")}
         <div class="home-grid">
           <a class="lead-card" href="/article/${lead.slug}" data-link>
             <div>
@@ -626,6 +653,7 @@
             <div><span class="cat-pill"><span class="sq"></span> SCHOOL REPORT</span> <strong>This Week</strong></div>
             <input placeholder="Search The Bell" aria-label="Search">
           </div>
+          ${adSlot("banner")}
           <a class="tablet-lead" href="/article/${lead.slug}" data-link>
             ${icon(lead.icon)}
             <div>
@@ -657,6 +685,7 @@
           <p class="dek">${esc(lead.dek)}</p>
           ${icon(lead.icon)}
         </a>
+        <div class="wrap">${adSlot("banner")}</div>
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
@@ -819,6 +848,7 @@
             ${second ? `<h2>${esc(media.subhead)}</h2><p>${esc(second)}</p>` : ""}
           </div>
           <blockquote class="pull-quote">${esc(media.pull)}</blockquote>
+          ${adSlot("article")}
           ${
             media.photo
               ? `<div class="photo-split">
@@ -867,6 +897,7 @@
             }
           </div>
           <p class="article-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
+          ${adSlot("article")}
           <section class="comment-box">
             <h3>COMMENTS</h3>
             <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
@@ -898,6 +929,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">${esc(title)}</h1>
         <p class="dek">${esc(intro)}</p>
+        ${adSlot("banner")}
         ${inner}
       </div>${footer()}`;
   }
@@ -1225,6 +1257,7 @@
           <div><div class="label-chip">SCHOOL REPORT</div><h3>LIVE POLLS ON CLUBS AND FUNDRAISING</h3></div>
           <div><div class="label-chip">SCHOOL REPORT</div><h3>RIGHT OF REPLY, WITH A CLEAR DEADLINE</h3></div>
         </div>
+        ${adSlot("banner")}
         <div class="cover-foot" style="margin-top:28px">
           <span>WEBSITE · iOS APP · ANDROID APP</span>
           <span>PRIVATE TEST · NOT A LAUNCH</span>
@@ -1312,6 +1345,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Sign up / Register</h1>
         <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only. No password is collected.</p>
+        ${adSlot("banner")}
         <form class="form-card" data-signup>
           <label>First name</label>
           <input name="firstName" maxlength="40" required placeholder="First name" value="${esc(names.firstName)}">
@@ -1395,6 +1429,7 @@
           </div>
           <button class="btn-acid" type="button" data-reel-toggle>${state.reelPaused ? "Play" : "Pause"}</button>
         </div>
+        ${adSlot("banner")}
         <div class="reels-feed">${cards}</div>
       </div>
       ${footer()}`;
@@ -1405,6 +1440,7 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Download the apps</h1>
+        ${adSlot("banner")}
         ${downloadAppsSection(true)}
         ${socialRow()}
         <p style="margin-top:16px"><a href="/signup" data-link>Sign up / Register</a></p>
@@ -1417,6 +1453,7 @@
         ${wordmark("lg")}
         <p class="dek">${esc(state.data.settings.tagline)}</p>
         <h1 class="page-title">Private test for John Wyllie</h1>
+        ${adSlot("banner")}
         <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address for this test is thebell.school.</p>
         <div class="review-grid">
           <a class="review-card" href="/" data-link><div class="label-chip">WEBSITE</div><h3>Desktop, tablet and mobile web</h3><p class="meta">Resize the window, or open on a phone.</p></a>
@@ -1480,6 +1517,7 @@
               <button data-phone-tab="watch" class="${tab === "watch" ? "active" : ""}">Watch</button>
             </nav>
           </div>
+          ${adSlot("banner")}
           <div class="device-label">iOS APP · IPHONE · PRIVATE TEST</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
@@ -1526,6 +1564,7 @@
               <button data-phone-tab="polls" class="${tab === "polls" ? "active" : ""}">Polls</button>
             </nav>
           </div>
+          ${adSlot("banner")}
           <div class="device-label">ANDROID APP · SAMSUNG · PRIVATE TEST</div>
           <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
         </div>
@@ -1622,6 +1661,7 @@
         ${wordmark("md")}
         <h1 class="page-title">Editor test</h1>
         <p class="dek">A simple desk for Harris. This stays on this machine. It does not publish a live magazine.</p>
+        ${adSlot("banner")}
         <div class="editor-tabs">
           <button class="btn-ghost ${tab === "comments" ? "active" : ""}" data-editor-tab="comments">Comments</button>
           <button class="btn-ghost ${tab === "article" ? "active" : ""}" data-editor-tab="article">Add article</button>
@@ -1838,6 +1878,7 @@
           <div class="label-chip">SCHOOL REPORT</div>
           <h1 class="page-title">My THE BELL.</h1>
           <p class="dek">Sign up to open your portal on this device. This private test does not collect a password.</p>
+          ${adSlot("banner")}
           <p><a class="btn-acid" href="/signup" data-link>Sign up / Register</a></p>
           <p class="portal-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
         </div>${footer()}`;
@@ -1852,6 +1893,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">My THE BELL.</h1>
         <p class="dek">This is a private test. Your portal stays on this device only. Nothing is sent anywhere, and no password is collected.</p>
+        ${adSlot("banner")}
         <div class="rule-box">
           <h3>YOUR ACCOUNT</h3>
           ${accountDetails(account)}
@@ -1990,6 +2032,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Publish Your News®</h1>
         <p class="dek">Send a story for Harris to review. He reviews every submission before anything appears. Nothing is published unless it is approved.</p>
+        ${adSlot("banner")}
         <p class="dek">This is a private test. Your story stays on this device only, the same way the tip box and sign-up do. Nothing is sent anywhere.</p>
         <form class="form-card" data-publish>
           <label>Headline</label>
@@ -2295,6 +2338,7 @@
           <p class="support-kicker">School profile</p>
           <h1 class="support-title">Paisley Grammar School</h1>
           <p class="school-place">Paisley</p>
+          ${adSlot("banner")}
           <p class="support-lead">Stories, reels and club ideas for this private test. Example content is labelled. No photos of pupils are used.</p>
           <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following on this device" : "Follow this school"}</button>
           <p class="notice">${esc(state.followNotice)}</p>
@@ -2350,6 +2394,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Would you like to be interviewed?</h1>
         <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only.</p>
+        ${adSlot("banner")}
         <p class="dek">Nothing is published without consent. A parent or guardian’s permission is needed before a pupil is named or photographed.</p>
         <form class="form-card" data-interview>
           <label>First name</label>
@@ -2399,6 +2444,7 @@
         <p class="support-kicker">Advice and support</p>
         <h1 class="support-title">Need advice? Talk to someone.</h1>
         <p class="support-lead">If you need advice, you can talk to someone. You do not have to sort things out on your own.</p>
+        ${adSlot("banner")}
         <p class="support-adult">You can also talk to a parent, carer, teacher or another trusted adult.</p>
         <p class="support-999">If you or someone else is in immediate danger, call <a href="tel:999">999</a>.</p>
         <div class="support-list">
@@ -2568,7 +2614,7 @@
       render();
       return;
     }
-    if (event.target.matches("[data-drawer-close]")) {
+    if (event.target.closest("[data-drawer-x]") || event.target.matches("[data-drawer-close]")) {
       state.drawer = false;
       render();
       return;
