@@ -82,24 +82,29 @@ window.BELL_SEED = {
       ]
     },
     {
-      "id": "fundraising",
-      "slug": "fundraising-ideas",
-      "example": true,
-      "featured": false,
-      "kicker": "EXAMPLE FEATURE",
-      "type": "Feature",
-      "title": "Fundraising ideas, and how people can get involved",
-      "dek": "A sample story about collecting fundraising ideas. It does not describe a real fundraiser.",
-      "icon": "fundraise",
-      "date": "25 January 2027",
-      "readMins": 3,
-      "rightOfReply": false,
-      "body": [
-        "This is sample content. It does not describe a real fundraiser, and it does not invent figures about the school.",
-        "Issue 01 will gather fundraising ideas and explain how people can get involved. Suggestions might include a sponsored walk, a bake stall, or a quiz night. These are examples of the kind of idea the magazine could collect.",
-        "Anyone who wants to be named, or to appear in a photo, will be asked for consent first. Until then, THE BELL. will use graphic icons."
-      ]
-    },
+        "id": "fundraising",
+        "slug": "podcast-studio",
+        "example": false,
+        "seedRev": 96,
+        "featured": false,
+        "kicker": "SCHOOL REPORT",
+        "type": "Feature",
+        "title": "Harris wants to lead the way on a school podcast studio",
+        "dek": "Harris Wyllie wants to lead the way on getting a podcast studio built for pupils. The target is £5,000, and the studio would bring fun to the education curriculum.",
+        "icon": "fundraise",
+        "date": "25 January 2027",
+        "readMins": 3,
+        "rightOfReply": false,
+        "body": [
+          "Harris Wyllie, founder and editor of THE BELL., wants to lead the way on getting a podcast studio built for pupils at Paisley Grammar School. The target is £5,000.",
+          "A podcast studio would give pupils a dedicated space to record interviews, discussions and audio stories. It could be used for THE BELL., for school projects and for pupils who want to share their ideas in their own voice.",
+          "It would also bring fun to the education curriculum. Pupils could record a history interview, present a science topic as an audio story, or hold a discussion for English, making lessons more lively, creative and memorable.",
+          "Harris believes a studio would help pupils build confidence in speaking, listening and presenting. It would also give more pupils the chance to be heard, and help them learn skills that are useful well beyond school.",
+          "Reaching the £5,000 target would help pay for the space, recording equipment and the setup needed to make the studio work. Any recordings would need a clear plan for how they are used and shared, including consent.",
+          "Pupils, parents, carers and staff can already have their say in the poll \"Should the school set up a podcast room?\" on the Polls page.",
+          "Would you use a podcast studio? Send THE BELL. your ideas for the studio, or how you could help reach the £5,000 target. Ideas can be sent without a name."
+        ]
+      },
     {
       "id": "questions",
       "slug": "constructive-questions",

@@ -1185,17 +1185,17 @@
       videoCaption: "Video · A graphic sequence about badminton club. No film of people.",
     },
     fundraising: {
-      hero: "media/example-sports-kit.jpg",
-      heroAlt: "EXAMPLE photo of sports kit. No people are shown.",
-      heroCaption: "Sports kit. No pupils are shown. Photos of pupils are only used with consent.",
-      photo: "media/example-art-materials.jpg",
-      photoAlt: "EXAMPLE photo of art materials. No people are shown.",
-      photoCaption: "Art materials. No pupils are shown. Photos of pupils are only used with consent.",
-      subhead: "How people can get involved",
-      pull: "Until then, THE BELL. will use graphic icons.",
+      hero: "media/podcast-studio-hero.jpg",
+      heroAlt: "Illustration of a glowing microphone, headphones, an open book and sound waves, with the headline On air! Learn out loud.",
+      heroCaption: "On air! Learn out loud. Harris leads the way on a school podcast studio, with a £5,000 target.",
+      photo: "",
+      photoAlt: "",
+      photoCaption: "",
+      subhead: "Fun for the education curriculum",
+      pull: "It would also bring fun to the education curriculum.",
       audioId: "a-fund",
-      audioTitle: "Fundraising ideas",
-      videoCaption: "Video · A graphic sequence about a fundraising idea. No film of people.",
+      audioTitle: "School podcast studio",
+      videoCaption: "Video · A graphic sequence about a school podcast studio. No film of people.",
     },
     questions: {
       hero: "media/example-school-building.jpg",
@@ -1413,7 +1413,7 @@
       <article class="magazine">
         <figure class="magazine-hero">
           <img src="${esc(media.hero)}" alt="${esc(media.heroAlt)}">
-          <figcaption>${article.id === "clubs" ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
+          <figcaption>${(article.id === "clubs" || article.id === "fundraising") ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
           <p class="issue-folio">Issue 01 · week of 25 January 2027 · ${esc(article.type)}</p>
