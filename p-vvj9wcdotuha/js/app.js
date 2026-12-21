@@ -638,7 +638,7 @@
           <a href="/" data-link>${wordmark("md")}</a>
           <div class="masthead-right">
             <a class="btn-ghost" href="/signup" data-link>Sign up</a>
-            <a class="editor-photo" href="/editor" data-link aria-label="Editor"><img src="assets/harris-portrait.jpg" alt=""></a>
+            <a class="editor-photo" href="/aspirations" data-link aria-label="Editorial aspirations"><img src="assets/harris-portrait.jpg" alt=""></a>
             <a class="btn-ghost" href="/apps" data-link>Apps</a>
             <a class="btn-acid" href="/publish" data-link>Publish Your News®</a>
           </div>
@@ -681,7 +681,7 @@
         </div>
         <div class="mobile-tools">
           <a href="/signup" data-link>Sign up</a>
-          <a class="editor-photo" href="/editor" data-link aria-label="Editor"><img src="assets/harris-portrait.jpg" alt=""></a>
+          <a class="editor-photo" href="/aspirations" data-link aria-label="Editorial aspirations"><img src="assets/harris-portrait.jpg" alt=""></a>
           <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
@@ -1781,10 +1781,6 @@
           <p class="home-support-label">Editor's awards</p>
           <h2>Harris Wyllie</h2>
           <p class="awards-line">An aspiring entrepreneur with a vision to achieve goals.</p>
-          <blockquote class="awards-quote">
-            <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
-            <footer>Harris Wyllie</footer>
-          </blockquote>
           <p class="awards-note">Harris Wyllie is the editor of THE BELL. No other pupil is named here.</p>
         </div>
       </div>
@@ -1817,6 +1813,22 @@
         <h1 class="page-title">Editor's awards</h1>
         <p class="dek">Awards for Harris Wyllie, editor of THE BELL.</p>
         ${adSlot("banner")}
+        ${awardsSection(false)}
+      </div>${footer()}`;
+  }
+
+  function renderAspirations() {
+    return `${privacy()}${desktopChrome()}${mobileChrome()}
+      <div class="page aspirations-page">
+        <p class="draft-banner">DRAFT · Harris to review and amend</p>
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Editorial aspirations</h1>
+        <div class="article-body aspirations-copy">
+          <p>Harris Wyllie is the editor of THE BELL. He is an aspiring entrepreneur with a vision to achieve goals.</p>
+          <p>THE BELL. is a digital school magazine made by pupils, for pupils. He wants it to be professional, with a bit of edge.</p>
+          <p>Paisley Grammar School is the launchpad and pilot, with a plan to roll out to schools across Scotland and beyond.</p>
+          <p>National 5s are just round the corner.</p>
+        </div>
         ${awardsSection(false)}
       </div>${footer()}`;
   }
@@ -2841,6 +2853,10 @@
           </div>
           <p class="meta">Private editor app for this test</p>
         </header>
+        <blockquote class="awards-quote sma-quote">
+          <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
+          <footer>Harris Wyllie</footer>
+        </blockquote>
         <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups, interview requests and concerns stay on this device. Nothing is sent anywhere.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
@@ -3450,6 +3466,7 @@
     else if (path === "/advertise") app.innerHTML = renderAdvertise();
     else if (path === "/donate") app.innerHTML = renderDonate();
     else if (path === "/awards") app.innerHTML = renderAwards();
+    else if (path === "/aspirations") app.innerHTML = renderAspirations();
     else app.innerHTML = renderHome();
     rewriteLinks();
     showAwardPlaceholders();

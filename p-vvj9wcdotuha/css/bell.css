@@ -1621,6 +1621,11 @@ html.reduce-motion *::after {
   line-height: 1.05;
   margin: 8px 0 0;
 }
+.sma-quote {
+  margin: 0 0 16px;
+}
+.aspirations-copy { margin-bottom: 8px; }
+.aspirations-page .awards-section { margin-top: 18px; }
 .sma-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .sma-tabs button.active { background: var(--acid); color: var(--acid-ink); }
 .sma-tabs span {
