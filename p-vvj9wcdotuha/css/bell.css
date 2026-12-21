@@ -705,6 +705,18 @@ input[type="file"] { padding: 8px; }
   font-size: 13px;
   line-height: 1.45;
 }
+.postal-details {
+  margin: 0 0 12px;
+  color: #d8d8de;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.postal-details p { margin: 0; }
+.rule-box .postal-details {
+  margin: 14px 0 0;
+  color: #ececf1;
+  font-size: 15px;
+}
 .footer-address { margin: 14px 0 0; color: var(--muted); }
 .settings-label {
   color: var(--white);

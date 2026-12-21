@@ -361,6 +361,16 @@
     </section>`;
   }
 
+  function postalDetails() {
+    return `<div class="postal-details">
+      <p>c/o THE BELL.</p>
+      <p>2nd Floor, 48 West George Street</p>
+      <p>Glasgow G2 1BP</p>
+      <p>Your News (Trading) Limited, registered in Scotland, company number SC834985.</p>
+      <p>ICO registration: ZC240651.</p>
+    </div>`;
+  }
+
   function footer() {
     const s = state.data.settings;
     return `<footer class="footer">
@@ -415,6 +425,7 @@
         )}
       </div>
       <p class="footer-funding">This business venture is funded by the Your News® Juniorpreneur programme.</p>
+      ${postalDetails()}
       ${socialRow()}
       <p class="footer-address">thebell.school</p>
     </footer>`;
@@ -2222,7 +2233,8 @@
           <p>Sign-up details, tips, story submissions, comments and saved stories stay on this device only. No password is collected.</p>
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
-          <p>Harris approves every comment before it appears.</p>`,
+          <p>Harris approves every comment before it appears.</p>
+          ${postalDetails()}`,
       },
       terms: {
         title: "Terms of use",
