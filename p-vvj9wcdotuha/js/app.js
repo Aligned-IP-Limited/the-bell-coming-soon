@@ -1539,7 +1539,8 @@
     const articles = state.data.articles || [];
     const cover = articles.find((article) => article.coverStory || article.id === "harris-juniorpreneur");
     const rest = articles.filter((article) => article !== cover);
-    const ordered = cover ? [cover].concat(rest) : articles;
+    const invite = rest.find((article) => article.id === "write-for-the-bell");
+    const ordered = (invite ? [invite] : []).concat(cover ? [cover] : []).concat(rest.filter((article) => article !== invite));
     return renderListPage(
       "News",
       "School report stories and the cover story.",
