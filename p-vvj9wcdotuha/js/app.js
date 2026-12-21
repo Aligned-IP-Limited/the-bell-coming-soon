@@ -30,6 +30,9 @@
     smaNotice: "",
     concernNotice: "",
     concernDraft: null,
+    policeReportOpen: false,
+    policeReportNotice: "",
+    policeReportDraft: null,
     coverIndex: null,
     coverEndNotice: "",
     footerOpen: {},
@@ -71,6 +74,7 @@
   const ADVERTS_KEY = "the-bell-adverts-v1";
   const DONATIONS_KEY = "the-bell-donations-v1";
   const CONCERNS_KEY = "the-bell-concerns-v1";
+  const POLICE_REPORTS_KEY = "the-bell-police-reports-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -2502,6 +2506,11 @@
     return Array.isArray(list) ? list : [];
   }
 
+  function readPoliceReports() {
+    const list = readJson(POLICE_REPORTS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
   function concernRaiserLabel(value) {
     if (value === "pupil") return "Pupil";
     if (value === "parent") return "Parent or carer";
@@ -2633,6 +2642,26 @@
           <p class="meta">Harris still approves every story, comment and tip before anything is treated as approved.</p>
           <p class="portal-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
         </div>
+        <section class="concern-private account-police">
+          <h2>Report abuse and welfare concerns to the police</h2>
+          <p>If you have an abuse or welfare concern, including where it involves teachers or other school staff, you can report it privately here so that it can be passed to the police. Reports are recorded with the date and time, are never published in THE BELL., and are reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options.</p>
+          <p><button class="btn-acid" type="button" data-police-report-open>Report to the police</button></p>
+          ${
+            state.policeReportOpen
+              ? `<form class="form-card" data-police-report>
+                  <label>What happened?</label>
+                  <textarea name="what" maxlength="2000" required placeholder="Say what happened. You do not have to give a name.">${esc((state.policeReportDraft && state.policeReportDraft.what) || "")}</textarea>
+                  <label>When did it happen?</label>
+                  <input name="when" maxlength="80" required placeholder="A date, or roughly when" value="${esc((state.policeReportDraft && state.policeReportDraft.when) || "")}">
+                  <label>Contact, if you want a reply</label>
+                  <input name="contact" maxlength="120" placeholder="Optional. You can leave this blank." value="${esc((state.policeReportDraft && state.policeReportDraft.contact) || "")}">
+                  <p class="meta">You can make this report anonymously. A name is not required.</p>
+                  <p><button class="btn-acid" type="submit">Send</button></p>
+                </form>`
+              : ""
+          }
+          <p class="notice">${esc(state.policeReportNotice)}</p>
+        </section>
         <section class="portal-block">
           <h2>Your stories</h2>
           ${
@@ -2865,7 +2894,7 @@
     const signups = readSignups();
     const interviews = readInterviews();
     const pendingInterviews = interviews.filter((item) => item.status === "pending");
-    const concerns = readConcerns();
+    const concerns = readConcerns().concat(readPoliceReports()).sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
     const newConcerns = concerns.filter((item) => item.status === "new");
     const tab = state.smaTab;
     const coverStory = (state.data.articles || []).find((article) => article.id === "harris-juniorpreneur");
@@ -3037,18 +3066,18 @@
             ? concerns
                 .map(
                   (item) => `<article class="queue-item sma-item">
-                    <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(concernStatusLabel(item.status)).toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
-                    <h3>${esc(concernAboutLabel(item.about))}</h3>
+                    <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(concernStatusLabel(item.status)).toUpperCase()}${item.example ? " · EXAMPLE" : ""}${item.policeReport ? " · POLICE REPORT" : ""}</div>
+                    <h3>${esc(item.policeReport ? "Police report" : concernAboutLabel(item.about))}</h3>
                     <p>${esc(item.what)}</p>
                     <p class="meta">Recorded ${esc(formatWhen(item.savedAt))}</p>
-                    <p class="meta">Raised by ${esc(concernRaiserLabel(item.raiser))}${item.onBehalf ? " · on behalf of a pupil" : ""} · ${esc(item.when || "When not given")}</p>
+                    <p class="meta">${item.policeReport ? "Police report" : "Raised by " + esc(concernRaiserLabel(item.raiser)) + (item.onBehalf ? " · on behalf of a pupil" : "")} · ${esc(item.when || "When not given")}</p>
                     <p class="meta">${item.contact ? "Contact: " + esc(item.contact) : "Raised anonymously. No name or contact given."}</p>
                     ${
                       item.status === "closed"
                         ? `<p class="meta">Closed. This concern stays private and is never published.</p>`
                         : `<div class="queue-actions">
-                            ${item.status === "new" ? `<button class="btn-acid" type="button" data-concern-action="reviewing" data-id="${esc(item.id)}">Mark reviewing</button>` : ""}
-                            <button class="btn-ghost" type="button" data-concern-action="closed" data-id="${esc(item.id)}">Close</button>
+                            ${item.status === "new" ? `<button class="btn-acid" type="button" data-concern-action="reviewing" data-id="${esc(item.id)}"${item.policeReport ? ' data-police-report="1"' : ""}>Mark reviewing</button>` : ""}
+                            <button class="btn-ghost" type="button" data-concern-action="closed" data-id="${esc(item.id)}"${item.policeReport ? ' data-police-report="1"' : ""}>Close</button>
                           </div>`
                     }
                   </article>`
@@ -3556,6 +3585,7 @@
         <section class="concern-routes">
           <h2>Other routes</h2>
           <p>If you have a concern about a pupil's safety, or about school staff, you can also raise it with the school and then with the local council.</p>
+          <p>Abuse and welfare concerns can also be reported to the police, for example where the concern involves teachers or other school staff.</p>
         </section>
         <form class="form-card" data-concern>
           <h3>CONCERN FORM</h3>
@@ -4090,14 +4120,21 @@
       render();
       return;
     }
+    if (event.target.closest("[data-police-report-open]")) {
+      if (!readSignup()) return;
+      state.policeReportOpen = !state.policeReportOpen;
+      render();
+      return;
+    }
     const concernAction = event.target.closest("[data-concern-action]");
     if (concernAction) {
-      const concerns = readConcerns();
+      const police = concernAction.dataset.policeReport === "1";
+      const concerns = police ? readPoliceReports() : readConcerns();
       const item = concerns.find((entry) => entry.id === concernAction.dataset.id);
       if (item) {
         item.status = concernAction.dataset.concernAction === "closed" ? "closed" : "reviewing";
         item.reviewedAt = new Date().toISOString();
-        writeJson(CONCERNS_KEY, concerns);
+        writeJson(police ? POLICE_REPORTS_KEY : CONCERNS_KEY, concerns);
       }
       state.smaNotice = concernAction.dataset.concernAction === "closed" ? "Concern closed. It stays private and is never published." : "Concern marked reviewing.";
       render();
@@ -4248,6 +4285,39 @@
       writeJson(CONCERNS_KEY, concerns.slice(0, 40));
       state.concernDraft = null;
       state.concernNotice = "Recorded " + formatWhen(savedAt) + ". This concern is private, will never be published in THE BELL., and will be reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options.";
+      render();
+      return;
+    }
+    const policeForm = event.target.closest("[data-police-report]");
+    if (policeForm) {
+      event.preventDefault();
+      if (!readSignup()) return;
+      const form = new FormData(policeForm);
+      const what = safeText(form.get("what"), 2000);
+      const when = safeText(form.get("when"), 80);
+      const contact = safeText(form.get("contact"), 120);
+      state.policeReportDraft = { what, when, contact };
+      if (!what || !when) {
+        state.policeReportNotice = "Say what happened, and when.";
+        render();
+        return;
+      }
+      const savedAt = new Date().toISOString();
+      const reports = readPoliceReports();
+      reports.unshift({
+        id: "police-report-" + Date.now(),
+        policeReport: true,
+        example: false,
+        what,
+        when,
+        contact,
+        savedAt,
+        status: "new",
+      });
+      writeJson(POLICE_REPORTS_KEY, reports.slice(0, 40));
+      state.policeReportDraft = null;
+      state.policeReportOpen = false;
+      state.policeReportNotice = "Thank you. Your report has been received. We will acknowledge your email as soon as possible and email you back with options.";
       render();
       return;
     }

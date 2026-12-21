@@ -2780,7 +2780,9 @@ input:focus, textarea:focus, select:focus {
   color: #ececf1;
   line-height: 1.45;
 }
-.concern-link-card .btn-acid { color: var(--acid-ink); }
+.concern-link-card .btn-acid,
+.account-police .btn-acid { color: var(--acid-ink); }
+.account-police .form-card { margin-top: 12px; }
 .concerns-page .form-card { margin-top: 16px; }
 .concerns-page .role-option input[type="checkbox"] { width: auto; }
 
