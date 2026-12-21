@@ -16,6 +16,7 @@
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
+    footerOpen: {},
   };
 
   const ICONS = {
@@ -102,6 +103,7 @@
 
   function pageHref(path) {
     if (!path || path === "/") return "index.html";
+    if (path.startsWith("/#")) return "index.html" + path.slice(1);
     if (path.startsWith("/article/")) return "article.html?id=" + encodeURIComponent(path.slice(9));
     return path.replace(/^\//, "") + ".html";
   }
@@ -322,13 +324,116 @@
     </div>`;
   }
 
+  const PREFS_KEY = "the-bell-prefs-v1";
+
+  function readPrefs() {
+    const prefs = readJsonSafe(PREFS_KEY, { textSize: "default", reduceMotion: false });
+    return {
+      textSize: ["default", "large", "larger"].includes(prefs.textSize) ? prefs.textSize : "default",
+      reduceMotion: Boolean(prefs.reduceMotion),
+    };
+  }
+
+  function readJsonSafe(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function applyPrefs() {
+    const prefs = readPrefs();
+    document.documentElement.dataset.textSize = prefs.textSize;
+    document.documentElement.classList.toggle("reduce-motion", prefs.reduceMotion);
+  }
+
+  function footerFold(id, title, body) {
+    const open = Boolean(state.footerOpen[id]);
+    return `<section class="footer-fold ${open ? "open" : ""}">
+      <button class="footer-fold-btn" type="button" data-footer-fold="${id}" aria-expanded="${open ? "true" : "false"}">
+        <span>${title}</span>
+        <span class="fold-mark" aria-hidden="true">${open ? "−" : "+"}</span>
+      </button>
+      <div class="footer-fold-panel">${body}</div>
+    </section>`;
+  }
+
   function footer() {
     const s = state.data.settings;
+    const prefs = readPrefs();
     return `<footer class="footer">
-      <span>${wordmark("sm")}</span>
-      <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
+      <div class="footer-brand">
+        <span>${wordmark("sm")}</span>
+        <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
+      </div>
+      <div class="footer-folds">
+        ${footerFold(
+          "about",
+          "About THE BELL.",
+          `<p>THE BELL. is a digital school magazine. More than just school news.</p>
+           <p>Edited by Harris Wyllie. Issue 01 is planned for 25 January 2027.</p>
+           <p>This site is a private test, not a launch.</p>
+           <p><a href="/about" data-link>How THE BELL. will run</a></p>`
+        )}
+        ${footerFold(
+          "involved",
+          "Get involved",
+          `<p><a href="/publish" data-link>Publish Your News®</a> for contributors.</p>
+           <p><a href="/#tip-box" data-link>Send a tip or idea</a>.</p>
+           <p><a href="/polls" data-link>Vote in the sample polls</a>.</p>
+           <p><a href="/signup" data-link>Sign up / Register</a>.</p>`
+        )}
+        ${footerFold(
+          "help",
+          "Help",
+          `<p>Use the menu to open stories, polls, Watch, Listen, Reels and updates.</p>
+           <p><a href="/apps" data-link>Download the apps</a>.</p>
+           <p>To contact THE BELL. in this test, use the tip box. Nothing is sent anywhere.</p>
+           <p><a href="/#tip-box" data-link>Open the tip box</a>.</p>`
+        )}
+        ${footerFold(
+          "legal",
+          "Legal",
+          `<p>These pages are draft wording for review, not final legal text.</p>
+           <p><a href="/privacy" data-link>Privacy</a></p>
+           <p><a href="/terms" data-link>Terms of use</a></p>
+           <p><a href="/cookies" data-link>Cookies</a></p>
+           <p><a href="/safeguarding" data-link>Safeguarding and consent</a></p>`
+        )}
+        ${footerFold(
+          "editorial",
+          "Editorial rules",
+          `<p>Consent is required before anyone’s name or photo is used.</p>
+           <p>A right of reply is always offered, with a clear deadline.</p>
+           <p>Harris approves every comment before it appears.</p>
+           <p>Harassment and disturbing comments are not published.</p>`
+        )}
+        ${footerFold(
+          "press",
+          "Press and media",
+          `<p>This private test is not issuing press releases.</p>
+           <p>Press and media details will be added later. No press contact is listed here yet.</p>`
+        )}
+        ${footerFold(
+          "settings",
+          "Your settings",
+          `<p>These settings stay on this device only.</p>
+           <p class="settings-label">Text size</p>
+           <div class="settings-row">
+             <button class="btn-ghost ${prefs.textSize === "default" ? "active" : ""}" type="button" data-text-size="default">Default</button>
+             <button class="btn-ghost ${prefs.textSize === "large" ? "active" : ""}" type="button" data-text-size="large">Large</button>
+             <button class="btn-ghost ${prefs.textSize === "larger" ? "active" : ""}" type="button" data-text-size="larger">Larger</button>
+           </div>
+           <p class="settings-label">Motion</p>
+           <div class="settings-row">
+             <button class="btn-ghost ${prefs.reduceMotion ? "active" : ""}" type="button" data-reduce-motion>${prefs.reduceMotion ? "Reduced motion on" : "Reduce motion"}</button>
+           </div>`
+        )}
+      </div>
       ${socialRow()}
-      <span>thebell.school</span>
+      <p class="footer-address">thebell.school</p>
     </footer>`;
   }
 
@@ -823,7 +928,7 @@
   }
 
   function tipBox() {
-    return `<section class="tip-box">
+    return `<section class="tip-box" id="tip-box">
       <div class="example-chip">TEST · STAYS ON THIS DEVICE</div>
       <h3>Send a tip or idea</h3>
       <p class="dek">Harris reads every idea. This box is a test. Nothing is sent anywhere. The note stays on this device only.</p>
@@ -2008,6 +2113,49 @@
     writeStore(store);
   }
 
+  function renderLegal(kind) {
+    const pages = {
+      privacy: {
+        title: "Privacy",
+        body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
+          <p>Sign-up details, tips, story submissions, comments and saved stories stay on this device only. No password is collected.</p>
+          <p>No name or photo of a pupil is used without consent.</p>
+          <p>Harris approves every comment before it appears.</p>`,
+      },
+      terms: {
+        title: "Terms of use",
+        body: `<p>This private test is for review. It is not a launch.</p>
+          <p>Stories and comments appear only after Harris approves them.</p>
+          <p>A right of reply is always offered, with a clear deadline.</p>
+          <p>Harassment and disturbing comments are not published.</p>
+          <p>Nothing submitted in this test is sent anywhere. It stays on this device.</p>`,
+      },
+      cookies: {
+        title: "Cookies",
+        body: `<p>This private test stores a few items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories and your settings.</p>
+          <p>Nothing is sent anywhere. This test does not use advertising cookies.</p>
+          <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
+      },
+      safeguarding: {
+        title: "Safeguarding and consent",
+        body: `<p>No names or photos of pupils are used without consent.</p>
+          <p>Photos of pupils are only used with consent. This test uses example photos of places and objects only.</p>
+          <p>Harris reviews every story submission and every comment before anything appears.</p>
+          <p>A right of reply is always offered, with a clear deadline.</p>
+          <p>Harassment and disturbing comments are not published.</p>`,
+      },
+    };
+    const page = pages[kind];
+    return `${privacy()}${desktopChrome()}${mobileChrome()}
+      <div class="page">
+        <div class="draft-banner">DRAFT WORDING FOR REVIEW · NOT FINAL LEGAL TEXT</div>
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">${esc(page.title)}</h1>
+        <p class="dek">Draft wording for this private test. Please review it. It is not final legal text.</p>
+        <div class="rule-box">${page.body}</div>
+      </div>${footer()}`;
+  }
+
   function render() {
     if (!state.data) return;
     state.path = currentPath();
@@ -2023,6 +2171,10 @@
     else if (path === "/listen") app.innerHTML = renderListen();
     else if (path === "/cover") app.innerHTML = renderCover();
     else if (path === "/about") app.innerHTML = renderAbout();
+    else if (path === "/privacy") app.innerHTML = renderLegal("privacy");
+    else if (path === "/terms") app.innerHTML = renderLegal("terms");
+    else if (path === "/cookies") app.innerHTML = renderLegal("cookies");
+    else if (path === "/safeguarding") app.innerHTML = renderLegal("safeguarding");
     else if (path === "/review") app.innerHTML = renderReview();
     else if (path === "/ios") app.innerHTML = renderIos();
     else if (path === "/android") app.innerHTML = renderAndroid();
@@ -2041,6 +2193,35 @@
     if (link) {
       event.preventDefault();
       go(link.getAttribute("href"));
+      return;
+    }
+    const footerFoldBtn = event.target.closest("[data-footer-fold]");
+    if (footerFoldBtn) {
+      const id = footerFoldBtn.dataset.footerFold;
+      state.footerOpen[id] = !state.footerOpen[id];
+      const section = footerFoldBtn.closest(".footer-fold");
+      const open = Boolean(state.footerOpen[id]);
+      if (section) section.classList.toggle("open", open);
+      footerFoldBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      const mark = footerFoldBtn.querySelector(".fold-mark");
+      if (mark) mark.textContent = open ? "−" : "+";
+      return;
+    }
+    const textSizeBtn = event.target.closest("[data-text-size]");
+    if (textSizeBtn) {
+      const prefs = readPrefs();
+      prefs.textSize = textSizeBtn.dataset.textSize;
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+      render();
+      return;
+    }
+    if (event.target.closest("[data-reduce-motion]")) {
+      const prefs = readPrefs();
+      prefs.reduceMotion = !prefs.reduceMotion;
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+      render();
       return;
     }
     if (event.target.closest("[data-drawer]")) {
@@ -2380,6 +2561,7 @@
   load()
     .then(() => {
       ensureQueueSeed();
+      applyPrefs();
       render();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     })

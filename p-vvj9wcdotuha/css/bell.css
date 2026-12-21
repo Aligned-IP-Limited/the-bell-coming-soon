@@ -634,11 +634,76 @@ input[type="file"] { padding: 8px; }
   padding: 18px 28px 28px;
   color: var(--muted);
   font-size: 12px;
+  background: var(--obsidian);
+}
+.footer-brand {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.footer-folds { margin: 8px 0 16px; }
+.footer-fold { border-top: 1px solid var(--line); }
+.footer-fold:last-child { border-bottom: 1px solid var(--line); }
+.footer-fold-btn {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
+  background: transparent;
+  border: 0;
+  color: var(--white);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  text-align: left;
+  padding: 14px 0;
+  cursor: pointer;
+}
+.fold-mark {
+  color: var(--acid);
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 400;
+}
+.footer-fold-panel {
+  display: none;
+  padding: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.footer-fold.open .footer-fold-panel { display: block; }
+.footer-fold-panel p { margin: 0 0 8px; }
+.footer-fold-panel a { color: var(--white); text-decoration: underline; }
+.footer-address { margin: 14px 0 0; color: var(--muted); }
+.settings-label {
+  color: var(--white);
+  font-weight: 700;
+  margin-top: 10px;
+}
+.settings-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.settings-row .btn-ghost.active { background: var(--acid); color: var(--acid-ink); border-color: var(--acid); }
+.draft-banner {
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+html[data-text-size="large"] body { font-size: 18px; }
+html[data-text-size="larger"] body { font-size: 20px; }
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 .social-row {
   display: flex;
@@ -992,7 +1057,7 @@ input[type="file"] { padding: 8px; }
   .cat-row { padding: 0 14px 10px; }
   .wrap { padding: 12px 14px 28px; }
   .page { padding: 16px 14px 28px; }
-  .footer { padding: 14px; gap: 8px; }
+  .footer { padding: 14px; }
   .menu-btn { display: inline-block; }
   .tabs { display: none; }
   .wordmark-sm { font-size: 20px; }
