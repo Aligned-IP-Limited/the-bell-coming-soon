@@ -645,22 +645,15 @@
         </div>
         <div class="cat-row">
           <div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div>
-          <nav class="tabs">
-            <a href="/polls" data-link class="${active === "polls" ? "active" : ""}">POLLS</a>
-            <a href="/watch" data-link class="${active === "watch" ? "active" : ""}">WATCH</a>
-            <a href="/listen" data-link class="${active === "listen" ? "active" : ""}">LISTEN</a>
-            <a href="/updates" data-link class="${active === "updates" ? "active" : ""}">UPDATES</a>
-            <a href="/reels" data-link class="${active === "reels" ? "active" : ""}">REELS</a>
-            <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
-            <a href="/school" data-link class="${active === "school" ? "active" : ""}">PAISLEY GRAMMAR</a>
-            <a href="/awards" data-link class="${active === "awards" ? "active" : ""}">AWARDS</a>
+          <nav class="tabs" aria-label="Sections">
+            ${sectionTabs()}
           </nav>
         </div>
         <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly · All stories on this test are examples.</p>
       </div>`;
   }
 
-  function mobileChrome() {
+  function sectionTabs() {
     const path = currentPath();
     const sections = [
       ["/polls", "Polls"],
@@ -670,8 +663,13 @@
       ["/reels", "Reels"],
       ["/apps", "Apps"],
       ["/school", "Paisley Grammar"],
-      ["/awards", "Awards"],
     ];
+    return sections
+      .map(([href, label]) => `<a href="${href}" data-link class="${path === href ? "active" : ""}"><span class="sq" aria-hidden="true"></span>${label}</a>`)
+      .join("");
+  }
+
+  function mobileChrome() {
     return `
       <div class="mobile-only">
         ${tickerBar("mobile-ticker")}
@@ -686,9 +684,7 @@
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
         <nav class="mobile-sections" aria-label="Sections">
-          ${sections
-            .map(([href, label]) => `<a href="${href}" data-link class="${path === href ? "active" : ""}">${label}</a>`)
-            .join("")}
+          ${sectionTabs()}
         </nav>
       </div>
       <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
@@ -708,7 +704,6 @@
           ${menuLink("/reels", "Reels")}
           ${menuLink("/cover", "This week's cover")}
           ${menuLink("/covers", "Covers archive")}
-          ${menuLink("/awards", "Editor's awards")}
           ${menuLink("/signup", "Sign up")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
@@ -2947,6 +2942,11 @@
           <p>Email: <a href="mailto:paisleygrammarenquiries@renfrewshire.gov.uk">paisleygrammarenquiries@renfrewshire.gov.uk</a></p>
         </section>
         ${pilotSection()}
+        <section class="school-card school-awards">
+          <div class="example-chip">EXAMPLE</div>
+          <h2>School awards</h2>
+          <p>School awards for Paisley Grammar School will be listed here.</p>
+        </section>
         <section class="school-card">
           <h2>Latest stories</h2>
           <div class="school-story-list">
