@@ -1624,6 +1624,7 @@ html.reduce-motion *::after {
 .sma-quote {
   margin: 0 0 16px;
 }
+.sma-tips { margin: 0 0 16px; }
 .aspirations-copy { margin-bottom: 8px; }
 .aspirations-page .awards-section { margin-top: 18px; }
 .sma-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }

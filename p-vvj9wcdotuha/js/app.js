@@ -717,7 +717,6 @@
           ${menuLink("/apps", "Apps")}
           ${menuLink("/ios", "iOS test")}
           ${menuLink("/android", "Android test")}
-          ${menuLink("/editor", "Editor")}
         </div>
       </div>`;
   }
@@ -995,7 +994,6 @@
 
   function renderHarrisStory(article) {
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
-    const tips = article.tips || [];
     const body = article.body || [];
     const closing = body.length ? body[body.length - 1] : "";
     const opening = body.slice(0, -1);
@@ -1051,13 +1049,6 @@
               : ""
           }
           ${closing ? `<div class="article-body"><p>${esc(closing)}</p></div>` : ""}
-          <section class="harris-tips">
-            <p class="home-support-label">Draft tips</p>
-            <h2>Harris's 3 top tips</h2>
-            <ol>
-              ${tips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
-            </ol>
-          </section>
           ${adSlot("article")}
           <div class="rule-box">
             <h3>PRIVACY</h3>
@@ -2016,7 +2007,6 @@
           <a class="review-card" href="/ios" data-link><div class="label-chip">iOS TEST</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
           <a class="review-card" href="/android" data-link><div class="label-chip">ANDROID TEST</div><h3>Samsung-style app screen</h3><p class="meta">Installable web prototype. Not a Play listing.</p></a>
           <a class="review-card" href="/cover" data-link><div class="label-chip">ISSUE 01</div><h3>Digital front cover</h3><p class="meta">25 January 2027 · Harris’s tagline</p></a>
-          <a class="review-card" href="/editor" data-link><div class="label-chip">EDITOR</div><h3>Add stories and approve comments</h3><p class="meta">Also records right of reply and consent.</p></a>
           <a class="review-card" href="/about" data-link><div class="label-chip">RULES</div><h3>Harris’s decisions</h3><p class="meta">Comments, privacy, consent, right of reply.</p></a>
           <a class="review-card" href="/signup" data-link><div class="label-chip">SIGN UP</div><h3>Register for this test</h3><p class="meta">Name, email, and role. Saved on this device only.</p></a>
           <a class="review-card" href="/apps" data-link><div class="label-chip">APPS</div><h3>Download the apps</h3><p class="meta">Download iOS and Download Android.</p></a>
@@ -2128,107 +2118,8 @@
       ${footer()}`;
   }
 
-  async function renderEditor() {
-    const store = await api("/api/editor");
-    const tab = state.editorTab;
-    const pending = store.comments.filter((c) => c.status === "pending");
-    const reviewed = store.comments.filter((c) => c.status !== "pending");
-    let panel = "";
-    if (tab === "comments") {
-      panel = `
-        <p>Harris checks every comment. Approve to publish it on the story. Reject to keep it hidden. Sample comments start in awaiting approval.</p>
-        <h3>Awaiting approval (${pending.length})</h3>
-        ${
-          pending
-            .map(
-              (c) => `<div class="queue-item">
-                <div class="status-pending">AWAITING APPROVAL${c.example ? " · EXAMPLE" : ""}${c.flagged ? " · FLAGGED FOR REVIEW" : ""}</div>
-                <p><strong>${esc(c.name)}</strong> on ${esc(c.articleId)}</p>
-                <p>${esc(c.body)}</p>
-                <div class="queue-actions">
-                  <button class="btn-acid" data-comment-action="approve" data-id="${c.id}">Approve</button>
-                  <button class="btn-ghost" data-comment-action="reject" data-id="${c.id}">Reject</button>
-                </div>
-              </div>`
-            )
-            .join("") || `<p class="muted">No comments waiting.</p>`
-        }
-        <h3>Already checked</h3>
-        ${reviewed
-          .map((c) => `<div class="queue-item"><div class="status-${c.status}">${esc(c.status).toUpperCase()}</div><p>${esc(c.body)}</p></div>`)
-          .join("") || `<p class="muted">None yet.</p>`}`;
-    } else if (tab === "article") {
-      panel = `
-        <form class="form-card" data-article-form>
-          <h3>ADD AN ARTICLE</h3>
-          <label>Title</label><input name="title" required>
-          <label>Standfirst</label><input name="dek">
-          <label>Story text</label><textarea name="body" required placeholder="Use sample or checked facts only. Do not name anyone without consent."></textarea>
-          <label>Type</label>
-          <select name="type"><option>Feature</option><option>Questions</option><option>Update</option></select>
-          <label><input type="checkbox" name="example" checked style="width:auto"> Mark as example / sample content</label>
-          <label><input type="checkbox" name="rightOfReply" style="width:auto"> Right of reply offered</label>
-          <label>Reply deadline</label><input name="replyDeadline" placeholder="18 January 2027">
-          <p><button class="btn-acid" type="submit">Add article to the test</button></p>
-          <p class="notice">${esc(state.notice)}</p>
-        </form>
-        <h3>Stories in this test</h3>
-        ${store.articles.map((a) => `<div class="queue-item"><strong>${esc(a.title)}</strong><p class="meta">${a.example ? "EXAMPLE" : "EDITOR"} · ${esc(a.type)}</p></div>`).join("")}`;
-    } else if (tab === "reply") {
-      panel = `
-        <form class="form-card" data-reply-form>
-          <h3>RECORD A RIGHT OF REPLY</h3>
-          <label>Offered to</label><input name="offeredTo" required placeholder="Teachers and the school (example)">
-          <label>Deadline</label><input name="deadline" required placeholder="18 January 2027">
-          <label>Story</label>
-          <select name="articleId">${store.articles.map((a) => `<option value="${a.id}">${esc(a.title)}</option>`).join("")}</select>
-          <label>Status</label>
-          <select name="status"><option>offered</option><option>replied</option><option>no reply by deadline</option></select>
-          <label>Notes</label><textarea name="notes" placeholder="Do not send a real request from this test."></textarea>
-          <label>Reply text, if received</label><textarea name="replyText"></textarea>
-          <p><button class="btn-acid" type="submit">Save right-of-reply record</button></p>
-          <p class="notice">${esc(state.notice)}</p>
-        </form>
-        ${store.rightOfReply
-          .map(
-            (r) => `<div class="queue-item"><strong>${esc(r.offeredTo)}</strong><p>Deadline: ${esc(r.deadline)} · ${esc(r.status)}</p><p class="meta">${esc(r.notes)}</p></div>`
-          )
-          .join("")}`;
-    } else {
-      panel = `
-        <form class="form-card" data-consent-form>
-          <h3>RECORD CONSENT</h3>
-          <p>Consent is required before using anyone’s name or photo. This test uses graphic icons.</p>
-          <label>Who or what</label><input name="subject" required placeholder="Example: name for a club idea">
-          <label>Kind</label>
-          <select name="kind"><option value="name">Name</option><option value="photo">Photo</option></select>
-          <label>Decision</label>
-          <select name="decision"><option value="pending">Pending</option><option value="given">Consent given</option><option value="refused">Consent refused</option><option value="not-used">Not used</option></select>
-          <label>Notes</label><textarea name="notes"></textarea>
-          <p><button class="btn-acid" type="submit">Save consent record</button></p>
-          <p class="notice">${esc(state.notice)}</p>
-        </form>
-        ${store.consents
-          .map((c) => `<div class="queue-item"><strong>${esc(c.subject)}</strong><p>${esc(c.kind)} · ${esc(c.decision)}</p><p class="meta">${esc(c.notes)}</p></div>`)
-          .join("")}`;
-    }
-    app.innerHTML = `${privacy()}
-      <div class="page">
-        ${wordmark("md")}
-        <h1 class="page-title">Editor test</h1>
-        <p class="dek">A simple desk for Harris. This stays on this machine. It does not publish a live magazine.</p>
-        ${adSlot("banner")}
-        <div class="editor-tabs">
-          <button class="btn-ghost ${tab === "comments" ? "active" : ""}" data-editor-tab="comments">Comments</button>
-          <button class="btn-ghost ${tab === "article" ? "active" : ""}" data-editor-tab="article">Add article</button>
-          <button class="btn-ghost ${tab === "reply" ? "active" : ""}" data-editor-tab="reply">Right of reply</button>
-          <button class="btn-ghost ${tab === "consent" ? "active" : ""}" data-editor-tab="consent">Consent</button>
-        </div>
-        ${panel}
-        <p><a href="/" data-link>Back to the test site</a> · <button class="btn-ghost" data-reset>Reset sample data</button></p>
-      </div>
-      ${footer()}`;
-    rewriteLinks();
+  function renderEditor() {
+    location.replace("index.html");
   }
 
   function readJson(key, fallback) {
@@ -2675,9 +2566,15 @@
     const concerns = readConcerns();
     const newConcerns = concerns.filter((item) => item.status === "new");
     const tab = state.smaTab;
+    const coverStory = (state.data.articles || []).find((article) => article.id === "harris-juniorpreneur");
+    const topTips = (coverStory && coverStory.tips) || [];
+    const reviewedComments = store.comments.filter((comment) => comment.status !== "pending");
     const tabs = [
       ["stories", "Stories", pendingStories.length],
       ["comments", "Comments", pendingComments.length],
+      ["article", "Add article", ""],
+      ["reply", "Right of reply", ""],
+      ["consent", "Consent", ""],
       ["tips", "Tips", pendingTips.length],
       ["signups", "Sign-ups", signups.length],
       ["interviews", "Interviews", pendingInterviews.length],
@@ -2725,6 +2622,7 @@
         : `<p class="muted">No story submissions yet.</p>`;
     } else if (tab === "comments") {
       panel = `<p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
+        <h3>Awaiting approval (${pendingComments.length})</h3>
         ${
           pendingComments
             .map(
@@ -2740,7 +2638,64 @@
               </div>`
             )
             .join("") || `<p class="muted">No comments waiting.</p>`
+        }
+        <h3>Already checked</h3>
+        ${
+          reviewedComments
+            .map((comment) => `<div class="queue-item"><div class="status-${comment.status}">${esc(comment.status).toUpperCase()}</div><p>${esc(comment.body)}</p></div>`)
+            .join("") || `<p class="muted">None yet.</p>`
         }`;
+    } else if (tab === "article") {
+      panel = `
+        <form class="form-card" data-article-form>
+          <h3>ADD AN ARTICLE</h3>
+          <label>Title</label><input name="title" required>
+          <label>Standfirst</label><input name="dek">
+          <label>Story text</label><textarea name="body" required placeholder="Use sample or checked facts only. Do not name anyone without consent."></textarea>
+          <label>Type</label>
+          <select name="type"><option>Feature</option><option>Questions</option><option>Update</option></select>
+          <label><input type="checkbox" name="example" checked style="width:auto"> Mark as example / sample content</label>
+          <label><input type="checkbox" name="rightOfReply" style="width:auto"> Right of reply offered</label>
+          <label>Reply deadline</label><input name="replyDeadline" placeholder="18 January 2027">
+          <p><button class="btn-acid" type="submit">Add article to the test</button></p>
+        </form>
+        <h3>Stories in this test</h3>
+        ${store.articles.map((article) => `<div class="queue-item"><strong>${esc(article.title)}</strong><p class="meta">${article.example ? "EXAMPLE" : "EDITOR"} · ${esc(article.type)}</p></div>`).join("")}`;
+    } else if (tab === "reply") {
+      panel = `
+        <form class="form-card" data-reply-form>
+          <h3>RECORD A RIGHT OF REPLY</h3>
+          <label>Offered to</label><input name="offeredTo" required placeholder="Teachers and the school (example)">
+          <label>Deadline</label><input name="deadline" required placeholder="18 January 2027">
+          <label>Story</label>
+          <select name="articleId">${store.articles.map((article) => `<option value="${article.id}">${esc(article.title)}</option>`).join("")}</select>
+          <label>Status</label>
+          <select name="status"><option>offered</option><option>replied</option><option>no reply by deadline</option></select>
+          <label>Notes</label><textarea name="notes" placeholder="Do not send a real request from this test."></textarea>
+          <label>Reply text, if received</label><textarea name="replyText"></textarea>
+          <p><button class="btn-acid" type="submit">Save right-of-reply record</button></p>
+        </form>
+        ${(store.rightOfReply || [])
+          .map(
+            (record) => `<div class="queue-item"><strong>${esc(record.offeredTo)}</strong><p>Deadline: ${esc(record.deadline)} · ${esc(record.status)}</p><p class="meta">${esc(record.notes)}</p></div>`
+          )
+          .join("")}`;
+    } else if (tab === "consent") {
+      panel = `
+        <form class="form-card" data-consent-form>
+          <h3>RECORD CONSENT</h3>
+          <p>Consent is required before using anyone’s name or photo. This test uses graphic icons.</p>
+          <label>Who or what</label><input name="subject" required placeholder="Example: name for a club idea">
+          <label>Kind</label>
+          <select name="kind"><option value="name">Name</option><option value="photo">Photo</option></select>
+          <label>Decision</label>
+          <select name="decision"><option value="pending">Pending</option><option value="given">Consent given</option><option value="refused">Consent refused</option><option value="not-used">Not used</option></select>
+          <label>Notes</label><textarea name="notes"></textarea>
+          <p><button class="btn-acid" type="submit">Save consent record</button></p>
+        </form>
+        ${(store.consents || [])
+          .map((record) => `<div class="queue-item"><strong>${esc(record.subject)}</strong><p>${esc(record.kind)} · ${esc(record.decision)}</p><p class="meta">${esc(record.notes)}</p></div>`)
+          .join("")}`;
     } else if (tab === "tips") {
       panel = tips.length
         ? tips
@@ -2857,6 +2812,13 @@
           <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
           <footer>Harris Wyllie</footer>
         </blockquote>
+        <section class="harris-tips sma-tips">
+          <p class="home-support-label">Draft tips</p>
+          <h2>Harris's 3 top tips</h2>
+          <ol>
+            ${topTips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
+          </ol>
+        </section>
         <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups, interview requests and concerns stay on this device. Nothing is sent anywhere.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
@@ -2868,7 +2830,7 @@
           ${tabs
             .map(
               ([id, label, count]) =>
-                `<button class="btn-ghost ${tab === id ? "active" : ""}" type="button" data-sma-tab="${id}">${label} <span>${count}</span></button>`
+                `<button class="btn-ghost ${tab === id ? "active" : ""}" type="button" data-sma-tab="${id}">${label}${count === "" ? "" : ` <span>${count}</span>`}</button>`
             )
             .join("")}
         </div>
@@ -4143,6 +4105,7 @@
       });
       await load();
       state.notice = "Article added to the private test.";
+      state.smaNotice = state.notice;
       render();
       return;
     }
@@ -4163,6 +4126,7 @@
         }),
       });
       state.notice = "Right-of-reply record saved.";
+      state.smaNotice = state.notice;
       render();
       return;
     }
@@ -4181,6 +4145,7 @@
         }),
       });
       state.notice = "Consent record saved.";
+      state.smaNotice = state.notice;
       render();
     }
   });
