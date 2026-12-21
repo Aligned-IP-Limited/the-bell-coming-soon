@@ -3130,6 +3130,7 @@
           </div>
           <p><button class="btn-acid sma-signin-button" type="submit"${state.smaSignInBusy ? " disabled" : ""}>${state.smaSignInBusy ? "Signing in…" : "Sign in"}</button></p>
           <p class="notice sma-signin-notice" role="status" data-sma-signin-notice>${esc(state.smaSignInNotice)}</p>
+          <p class="meta sma-signin-reset"><a href="sma-reset.html">Forgot password? Set a new one</a></p>
         </form>
         ${cloudOn ? "" : `<p class="meta sma-signin-note">Central storage is not connected yet.</p>`}
       </section>

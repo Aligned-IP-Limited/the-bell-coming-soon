@@ -354,6 +354,41 @@
     }
   }
 
+  async function sendPasswordReset(email) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!EDITORS.includes(cleanEmail)) return { ok: false, message: "Only the two SMA editor emails can reset a password." };
+    const redirect = location.origin + location.pathname.replace(/[^/]*$/, "") + "sma-reset.html";
+    try {
+      const result = await request("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect), {
+        method: "POST",
+        body: { email: cleanEmail },
+      });
+      if (result.status === 429) return { ok: false, message: "Too many reset emails just now. Please wait a few minutes and try again." };
+      if (!result.ok) return { ok: false, message: "The reset link could not be sent. Please try again." };
+      return { ok: true, message: "If that email is an SMA editor, a reset link is on its way. Open the link in that email to type the new password." };
+    } catch (err) {
+      return { ok: false, message: "SMA storage could not be reached. Check the connection and try again." };
+    }
+  }
+
+  async function setPasswordWithToken(accessToken, password) {
+    try {
+      const who = await request("/auth/v1/user", { method: "GET", token: accessToken });
+      const email = String((who.data && who.data.email) || "").toLowerCase();
+      if (!who.ok || !EDITORS.includes(email)) return { ok: false, message: "This reset link is not valid for SMA. Please send a new reset link." };
+      const result = await request("/auth/v1/user", { method: "PUT", token: accessToken, body: { password: String(password) } });
+      if (!result.ok) {
+        const msg = result.data && (result.data.msg || result.data.message || result.data.error_description);
+        if (result.status === 422 && msg) return { ok: false, message: String(msg) };
+        return { ok: false, message: "The password could not be saved. The link may have expired, so please send a new reset link." };
+      }
+      try { await request("/auth/v1/logout", { method: "POST", token: accessToken }); } catch (err) {}
+      return { ok: true, email, message: "Password saved for " + email + ". You can now sign in to SMA." };
+    } catch (err) {
+      return { ok: false, message: "SMA storage could not be reached. Check the connection and try again." };
+    }
+  }
+
   window.BELL_CLOUD = {
     configured,
     fetchSiteState,
@@ -372,5 +407,7 @@
     editorSiteSettings,
     setKillSwitch,
     editors: EDITORS.slice(),
+    sendPasswordReset,
+    setPasswordWithToken,
   };
 })();
