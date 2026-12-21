@@ -1790,6 +1790,7 @@
           <div class="burns-copy">
             <p class="burns-kicker">Burns Night · 25 January</p>
             <p class="burns-line"><a href="/burns" data-link>A Man's a Man for a' That</a></p>
+            <p class="burns-click"><a href="/burns" data-link>Click here</a></p>
             <p class="burns-by">Robert Burns · thistle, tartan, haggis and whisky</p>
           </div>
         </aside>

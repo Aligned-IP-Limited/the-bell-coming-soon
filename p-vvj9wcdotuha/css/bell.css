@@ -3231,9 +3231,39 @@ input:focus, textarea:focus, select:focus {
   font-size: clamp(16px, 2.4vw, 22px);
   line-height: 1.15;
 }
-.burns-line a { color: #ffffff; text-decoration: none; }
+.burns-line a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
 .burns-line a:hover,
 .burns-line a:focus { color: var(--acid); }
+.burns-click {
+  margin: 5px 0 0;
+}
+.burns-click a {
+  color: #E6FF00;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-variant: small-caps;
+  text-decoration: none;
+  animation: burns-click-flash 1s ease-in-out infinite;
+}
+.burns-click a:hover,
+.burns-click a:focus {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@keyframes burns-click-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burns-click a { animation: none; opacity: 1; }
+}
 .burns-by {
   margin: 6px 0 0;
   color: #d8d8de;
