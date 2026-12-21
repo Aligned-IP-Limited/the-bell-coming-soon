@@ -353,6 +353,12 @@ img, svg { max-width: 100%; display: block; }
 .page .poll-card + .poll-card { margin-top: 12px; }
 .poll-card h3, .poll-card .meta, .poll-option { color: inherit; }
 .poll-card .meta { color: var(--muted); }
+.poll-intro {
+  margin: 0 0 10px;
+  color: #d8d8de;
+  font-size: 14px;
+  line-height: 1.45;
+}
 .paper-card .byline,
 .paper-card .byline strong { color: #222228; }
 .paper-card { min-height: 100%; }

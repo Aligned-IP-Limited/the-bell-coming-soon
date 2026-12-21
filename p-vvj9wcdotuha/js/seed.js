@@ -162,60 +162,32 @@ window.BELL_SEED = {
   ],
   "polls": [
     {
-      "id": "club-poll",
-      "example": true,
+      "id": "phone-policy-poll",
+      "example": false,
       "live": true,
-      "question": "EXAMPLE: Which new club would you most like to see started?",
-      "note": "Sample poll. These are sample figures.",
+      "question": "Does the school mobile phone policy need to be reconsidered?",
+      "intro": "Mobile phones are part of everyday life, and schools across Scotland are weighing how best to manage them. Clear rules can help pupils concentrate in lessons, reduce distraction and support wellbeing. At the same time, phones can help pupils stay in touch with family, travel safely to and from school, and, where teachers allow it, support learning. This poll asks pupils, parents, carers and staff for their views, openly and respectfully, on whether the current approach strikes the right balance. The results will be shared as a snapshot of opinion from our school community. They are not a decision by the school.",
+      "note": "Everyone's view matters. Please keep any discussion respectful of pupils, staff and families.",
       "options": [
         {
-          "id": "chess",
-          "label": "Chess club",
-          "votes": 18
+          "id": "yes",
+          "label": "Yes, it should be reconsidered",
+          "votes": 0
         },
         {
-          "id": "coding",
-          "label": "Coding club",
-          "votes": 14
+          "id": "some",
+          "label": "Some changes would help, but the main rules should stay",
+          "votes": 0
         },
         {
-          "id": "drama",
-          "label": "Drama club",
-          "votes": 9
+          "id": "no",
+          "label": "No, the current policy works well",
+          "votes": 0
         },
         {
-          "id": "outdoor",
-          "label": "Outdoor activities",
-          "votes": 7
-        }
-      ]
-    },
-    {
-      "id": "fund-poll",
-      "example": true,
-      "live": true,
-      "question": "EXAMPLE: Which fundraising idea should we try first?",
-      "note": "Sample poll. Not a real school vote.",
-      "options": [
-        {
-          "id": "walk",
-          "label": "Sponsored walk",
-          "votes": 11
-        },
-        {
-          "id": "bake",
-          "label": "Bake stall",
-          "votes": 8
-        },
-        {
-          "id": "quiz",
-          "label": "Quiz night",
-          "votes": 6
-        },
-        {
-          "id": "match",
-          "label": "Charity match",
-          "votes": 4
+          "id": "unsure",
+          "label": "Not sure yet",
+          "votes": 0
         }
       ]
     }

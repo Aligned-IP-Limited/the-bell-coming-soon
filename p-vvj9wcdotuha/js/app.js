@@ -107,7 +107,7 @@
           if (index === -1) store.articles.push(article);
           else if (article.coverStory || article.example) store.articles[index] = article;
         });
-        store.polls = Array.isArray(store.polls) ? store.polls : [];
+        store.polls = (Array.isArray(store.polls) ? store.polls : []).filter((item) => item.id !== "club-poll" && item.id !== "fund-poll" && !item.example);
         seed.polls.forEach((poll) => {
           const index = store.polls.findIndex((item) => item.id === poll.id);
           if (index === -1) store.polls.push(poll);
@@ -332,20 +332,21 @@
   }
 
   function pollTotal(poll) {
-    return poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+    return (poll.options || []).reduce((sum, o) => sum + (Number(o.votes) || 0), 0);
   }
 
   function pollBlock(poll, compact) {
+    if (!poll) return "";
     const total = pollTotal(poll);
     const voted = state.voted[poll.id];
     return `
       <article class="poll-card">
         <div class="live-chip">LIVE · ${poll.example ? "EXAMPLE POLL" : "POLL"} · ${total} VOTES</div>
         <h3>${esc(poll.question)}</h3>
-        <p class="meta">${esc(poll.note)}</p>
-        ${poll.options
+        ${poll.intro ? `<p class="poll-intro">${esc(poll.intro)}</p>` : ""}
+        ${(poll.options || [])
           .map((o, i) => {
-            const pct = Math.round((o.votes / total) * 100);
+            const pct = total ? Math.round(((Number(o.votes) || 0) / total) * 100) : 0;
             return `<div class="poll-option ${i === 0 ? "lead" : ""}">
               <span>${esc(o.label)}</span><strong>${pct}%</strong>
               <div class="bar ${i === 0 ? "yes" : ""}"><span style="width:${pct}%"></span></div>
@@ -354,12 +355,12 @@
           .join("")}
         ${
           voted
-            ? `<p class="notice">Sample vote recorded.</p>`
-            : `<div class="poll-actions">${poll.options
+            ? `<p class="notice">Thank you. Your vote has been recorded.</p>`
+            : `<div class="poll-actions">${(poll.options || [])
                 .map((o) => `<button class="btn-acid" data-vote="${poll.id}" data-option="${o.id}">${esc(o.label)}</button>`)
                 .join("")}</div>`
         }
-        ${compact ? "" : `<p class="meta">One category: SCHOOL REPORT. Results are sample figures.</p>`}
+        ${poll.note ? `<p class="meta">${esc(poll.note)}</p>` : ""}
       </article>`;
   }
 
@@ -919,7 +920,7 @@
               <p class="meta">By ${esc(state.data.settings.editor)} · ${esc(lead.date)}</p>
             </div>
           </a>
-          ${pollBlock(state.data.polls[1], true)}
+          ${pollBlock(state.data.polls[1] || state.data.polls[0], true)}
           <div class="tablet-cards" style="margin-top:12px">
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
@@ -1307,7 +1308,7 @@
   function renderPolls() {
     return renderListPage(
       "Polls",
-      "Sample live polls. These are not real school votes.",
+      "Have your say on the issues that matter to our school community.",
       state.data.polls.map((p) => pollBlock(p)).join("")
     );
   }
@@ -3585,7 +3586,7 @@
         <section class="concern-routes">
           <h2>Other routes</h2>
           <p>If you have a concern about a pupil's safety, or about school staff, you can also raise it with the school and then with the local council.</p>
-          <p>Abuse and welfare concerns can also be reported to the police, for example where the concern involves teachers or other school staff.</p>
+          <p>Abuse and welfare concerns can also be reported to the police, for example where the concern involves teachers or other school staff, if the school does not take it seriously.</p>
         </section>
         <form class="form-card" data-concern>
           <h3>CONCERN FORM</h3>
