@@ -1547,7 +1547,8 @@ html.reduce-motion *::after {
   .page-title { font-size: 32px; }
   .support-title { font-size: 36px; }
   .support-service h2 { font-size: 24px; }
-  .support-mental h2 { font-size: 24px; }
+  .support-mental h2,
+  .support-seemis h2 { font-size: 24px; }
   .home-support h2 { font-size: 24px; }
   .tip-box h3 { font-size: 22px; }
   .watch-stage, .watch-thumb-art, .watch-frame { min-height: 188px; }
@@ -2094,7 +2095,8 @@ html.reduce-motion *::after {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.support-mental {
+.support-mental,
+.support-seemis {
   border: 1px solid rgba(230, 255, 0, 0.45);
   border-top: 4px solid var(--acid);
   border-left: 4px solid var(--acid);
@@ -2103,7 +2105,8 @@ html.reduce-motion *::after {
   margin: 18px 0 0;
   color: #ffffff;
 }
-.support-mental h2 {
+.support-mental h2,
+.support-seemis h2 {
   font-family: "Archivo Black", sans-serif;
   font-weight: 400;
   font-size: 26px;
@@ -2111,7 +2114,8 @@ html.reduce-motion *::after {
   margin: 0 0 12px;
   color: #ffffff;
 }
-.support-mental h3 {
+.support-mental h3,
+.support-seemis h3 {
   margin: 16px 0 8px;
   color: var(--acid);
   font-size: 15px;
@@ -2120,7 +2124,8 @@ html.reduce-motion *::after {
   text-transform: uppercase;
 }
 .support-mental p,
-.support-mental li {
+.support-mental li,
+.support-seemis p {
   margin: 0 0 10px;
   color: #ececf1;
   line-height: 1.45;
@@ -2130,10 +2135,21 @@ html.reduce-motion *::after {
   padding: 0 0 0 1.15em;
 }
 .support-mental li::marker { color: var(--acid); }
-.support-mental a {
+.support-mental a,
+.support-seemis a {
   color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.support-seemis .form-card {
+  margin: 14px 0 10px;
+  background: #0a0a0c;
+}
+.support-seemis .form-card h3 {
+  margin: 0 0 8px;
+}
+.support-seemis .notice a {
+  color: var(--acid);
 }
 .support-note {
   margin: 18px 0 0;
