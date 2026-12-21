@@ -3480,7 +3480,7 @@
           <p>Every concern is recorded with the date and time it was raised. Each one is taken seriously and reviewed by the founder and editor, who has a support network of advisors to advise accordingly.</p>
           <p>Any young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
           <p>All concerns are private and are never published in THE BELL. You can raise a concern anonymously if you prefer.</p>
-          <p>This is a private test, so your concern stays on this device only. Nothing is emailed or sent anywhere.</p>
+          <p>We will acknowledge your email as soon as possible and email you back with options.</p>
         </section>
         <section class="concern-routes">
           <h2>Other routes</h2>
@@ -4151,7 +4151,7 @@
       });
       writeJson(CONCERNS_KEY, concerns.slice(0, 40));
       state.concernDraft = null;
-      state.concernNotice = "Recorded " + formatWhen(savedAt) + ". Saved on this device only. This concern is private, will never be published in THE BELL., and will be reviewed by the founder and editor, who has a support network of advisors to advise accordingly. Nothing was emailed or sent anywhere.";
+      state.concernNotice = "Recorded " + formatWhen(savedAt) + ". This concern is private, will never be published in THE BELL., and will be reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options.";
       render();
       return;
     }
