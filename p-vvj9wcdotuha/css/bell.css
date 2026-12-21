@@ -1896,6 +1896,23 @@ html.reduce-motion *::after {
 }
 .school-card a { color: var(--acid); }
 .school-interview .btn-acid { display: inline-block; margin-top: 8px; }
+.school-contact {
+  border: 1px solid var(--acid);
+  border-left: 3px solid var(--acid);
+  background: #0A0A0C;
+}
+.school-contact h2 { margin-top: 0; }
+.school-contact strong { color: #ffffff; }
+.school-contact address {
+  margin: 0 0 12px;
+  font-style: normal;
+  color: #d7d7de;
+  line-height: 1.45;
+}
+.school-contact a {
+  color: var(--acid);
+  overflow-wrap: anywhere;
+}
 input[readonly] { color: #d7d7de; }
 
 .ad-slot {

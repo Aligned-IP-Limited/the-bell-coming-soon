@@ -2931,6 +2931,19 @@
           <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following on this device" : "Follow this school"}</button>
           <p class="notice">${esc(state.followNotice)}</p>
         </section>
+        <section class="school-card school-contact">
+          <h2>Contact</h2>
+          <p><strong>Head Teacher:</strong> Janice Levens</p>
+          <address>
+            Paisley Grammar School<br>
+            Paisley Grammar School Community Campus<br>
+            New Grammar Road<br>
+            Paisley<br>
+            PA3 4DT
+          </address>
+          <p>Telephone: <a href="tel:03003001400">0300 300 1400</a></p>
+          <p>Email: <a href="mailto:paisleygrammarenquiries@renfrewshire.gov.uk">paisleygrammarenquiries@renfrewshire.gov.uk</a></p>
+        </section>
         ${pilotSection()}
         <section class="school-card">
           <h2>Latest stories</h2>
