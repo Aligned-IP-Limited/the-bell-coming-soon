@@ -701,7 +701,7 @@
         ${footerFold(
           "trademark",
           "Trade mark and licensing",
-          `<p>Your News® is a registered trade mark of the UK Intellectual Property Office (UKIPO). The Your News® trade mark is licensed to THE BELL. and operated under Your News (Trading) Limited by Aligned Holdings (U.K.) Limited, part of Your News Group Limited.</p>
+          `<p>Your News® is a registered trade mark of the UK Intellectual Property Office (UKIPO). The Your News® trade mark is licensed to THE BELL. and operated under your news (trading) limited by Aligned Holdings (U.K.) Limited, part of Your News Group Limited.</p>
            <p>The technology used by THE BELL. is licensed to THE BELL. by Aligned IP Limited, part of Your News Group Limited.</p>`
         )}
       </div>
