@@ -5469,7 +5469,9 @@
       ensureQueueSeed();
       applyPrefs();
       render();
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((registration) => registration.update()).catch(() => {});
+      }
     })
     .catch((err) => {
       app.innerHTML = `<p class="boot">Could not load THE BELL. ${esc(err.message)}</p>`;
