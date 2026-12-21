@@ -35,6 +35,7 @@
     policeReportDraft: null,
     seemisNotice: "",
     seemisDraft: null,
+    seemisPreview: null,
     coverIndex: null,
     coverEndNotice: "",
     footerOpen: {},
@@ -77,6 +78,7 @@
   const DONATIONS_KEY = "the-bell-donations-v1";
   const CONCERNS_KEY = "the-bell-concerns-v1";
   const POLICE_REPORTS_KEY = "the-bell-police-reports-v1";
+  let seemisHashPending = location.hash === "#seemis";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -166,7 +168,11 @@
 
   function pageHref(path) {
     if (!path || path === "/") return "index.html";
-    if (path.startsWith("/#")) return "index.html" + path.slice(1);
+    const hashIndex = path.indexOf("#");
+    if (hashIndex !== -1) {
+      const base = path.slice(0, hashIndex) || "/";
+      return pageHref(base) + path.slice(hashIndex);
+    }
     if (path.startsWith("/article/")) return "article.html?id=" + encodeURIComponent(path.slice(9));
     return path.replace(/^\//, "") + ".html";
   }
@@ -800,6 +806,7 @@
           ${menuLink("/signup", "Sign up")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
+          ${menuLink("/support#seemis", "SEEMiS: request your school records", "menu-seemis")}
           ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
           ${menuLink("/apps", "Apps")}
@@ -807,10 +814,11 @@
       </div>`;
   }
 
-  function menuLink(href, label) {
+  function menuLink(href, label, extraClass) {
     const path = currentPath();
     const active = href === "/" ? path === "/" : path === href;
-    return `<a href="${href}" data-link class="${active ? "active" : ""}"><span class="menu-sq" aria-hidden="true"></span><span>${label}</span></a>`;
+    const classes = [active ? "active" : "", extraClass || ""].filter(Boolean).join(" ");
+    return `<a href="${href}" data-link class="${classes}"><span class="menu-sq" aria-hidden="true"></span><span>${label}</span></a>`;
   }
 
   function storyCard(article) {
@@ -3631,10 +3639,90 @@
   ];
   const SEEMIS_HOW = [
     ["noEmail", "Please do not send the information by email"],
+    ["byEmail", "Please send the information by email"],
     ["inPerson", "I would like to inspect the records in person"],
     ["post", "Please send a copy by post"],
     ["collect", "Please collect the records from the school or council office"],
   ];
+  const SEEMIS_TO = "dataprotection@renfrewshire.gov.uk";
+  const SEEMIS_SUBJECT = "Request for school records – subject access request";
+
+  function seemisMessage(draft) {
+    const name = draft.name;
+    const role = draft.role;
+    const pupilName = draft.pupilName;
+    const yearGroup = draft.yearGroup;
+    const email = draft.email;
+    const want = draft.want || [];
+    const how = draft.how || [];
+    const otherText = draft.otherText || "";
+    const recordName = role === "parent" ? pupilName : name;
+    const roleLabel = role === "parent" ? "Parent or carer" : "Pupil";
+    const wantLines = SEEMIS_WANT.filter(([id]) => want.includes(id)).map(([id, label]) => {
+      if (id === "other" && otherText) return "- Something else: " + otherText;
+      return "- " + label;
+    });
+    const howLines = SEEMIS_HOW.filter(([id]) => how.includes(id)).map(([, label]) => "- " + label);
+    const bodyLines = [
+      "Dear Data Protection Team,",
+      "",
+      "I am writing to request access to the personal information and educational records held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
+      "",
+      role === "parent"
+        ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, and under the UK General Data Protection Regulation and the Data Protection Act 2018."
+        : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018.",
+      "I also ask that this request is handled in line with children's rights under the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.",
+      "",
+      "I would like:",
+      ...wantLines,
+    ];
+    if (howLines.length) {
+      bodyLines.push("", "How I would like the information provided:", ...howLines);
+      if (how.includes("noEmail") && !how.includes("byEmail")) {
+        bodyLines.push("", "Please do not send the records by email. Please contact me to agree a secure way to provide them.");
+      }
+    }
+    bodyLines.push(
+      "",
+      "Please also tell me what information is held, why it is held, and who it has been shared with.",
+      "",
+      "I understand you may need to confirm my identity before releasing any information, and I am happy to provide what you reasonably need.",
+      "",
+      "My name: " + name,
+      "I am: " + roleLabel
+    );
+    if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
+    bodyLines.push(
+      "School: Paisley Grammar School",
+      "Year group: " + (yearGroup || "Not given"),
+      "Contact email: " + email,
+      "",
+      "I look forward to your response within the required timescale.",
+      "",
+      "Kind regards,",
+      name
+    );
+    const body = bodyLines.join("\n");
+    const mailto = "mailto:" + SEEMIS_TO + "?cc=" + encodeURIComponent(email) + "&subject=" + encodeURIComponent(SEEMIS_SUBJECT) + "&body=" + encodeURIComponent(body);
+    return { to: SEEMIS_TO, cc: email, subject: SEEMIS_SUBJECT, body, mailto };
+  }
+
+  function seemisPreviewPanel() {
+    const preview = state.seemisPreview;
+    if (!preview) return "";
+    return `<section class="form-card seemis-preview" data-seemis-preview>
+      <h3>Preview your request</h3>
+      <p>To: ${esc(preview.to)}</p>
+      <p>Cc: ${esc(preview.cc)}</p>
+      <p>Subject: ${esc(preview.subject)}</p>
+      <pre class="seemis-preview-body">${esc(preview.body)}</pre>
+      <p class="meta">You will be copied in, so you keep a copy of your request.</p>
+      <p class="seemis-preview-actions">
+        <button class="btn-acid" type="button" data-seemis-open>Open email to send</button>
+        <button class="btn-ghost" type="button" data-seemis-edit>Edit my request</button>
+      </p>
+    </section>`;
+  }
 
   function seemisDraft() {
     const draft = state.seemisDraft || {};
@@ -3731,7 +3819,7 @@
           <h3>Where to get support</h3>
           <p>If stress or low mood is not going away, or it is affecting your sleep, eating or daily life, speak to a trusted adult or your GP. You can also contact the support services listed above. If you or someone else is in immediate danger, call <a href="tel:999">999</a>.</p>
         </section>
-        <section class="support-seemis">
+        <section class="support-seemis" id="seemis">
           <h2>Your school records on SEEMiS</h2>
           <p>SEEMiS is the system used by schools and councils across Scotland, including Renfrewshire, to hold pupil records. These records can include attendance, progress and assessment information, and notes recorded by teachers and the school.</p>
           <p>Pupils and parents or carers have the right to ask to see the personal information held about them. This is called a subject access request, under the UK General Data Protection Regulation and the Data Protection Act 2018. You can ask what information is held, who it has been shared with, and for a copy of it.</p>
@@ -3768,9 +3856,10 @@
               ${seemisChecks("how", SEEMIS_HOW, draft.how)}
             </fieldset>
             <p class="meta">School records contain personal information, so you can ask for them not to be sent by email.</p>
-            <p><button class="btn-acid" type="submit">Prepare my request</button></p>
+            <p><button class="btn-acid" type="submit">Preview my request</button></p>
             <p class="notice" data-seemis-notice>${state.seemisNotice}</p>
           </form>
+          ${seemisPreviewPanel()}
         </section>
         <p class="support-note">This page does not collect messages. THE BELL. is a school magazine, not a counselling service.</p>
       </div>${footer()}`;
@@ -3868,6 +3957,11 @@
     bindCoverViewer();
     bindSectionScroll();
     if (path === "/publish") growPublishStory();
+    if (path === "/support" && seemisHashPending) {
+      seemisHashPending = false;
+      const section = document.getElementById("seemis");
+      if (section) section.scrollIntoView({ block: "start" });
+    }
   }
 
   function sectionNav(wrap) {
@@ -3913,10 +4007,38 @@
       if (nav) nav.scrollBy({ left: Math.max(120, Math.round(nav.clientWidth * 0.55)), behavior: "smooth" });
       return;
     }
+    if (event.target.closest("[data-seemis-open]")) {
+      event.preventDefault();
+      if (!state.seemisPreview) return;
+      state.seemisNotice = 'Your email app should now open with your request ready to send to Renfrewshire Council\'s data protection team. If it does not open, email <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a> directly.';
+      const mailto = state.seemisPreview.mailto;
+      render();
+      const notice = app.querySelector("[data-seemis-notice]");
+      if (notice) notice.scrollIntoView({ block: "center" });
+      window.location.href = mailto;
+      return;
+    }
+    if (event.target.closest("[data-seemis-edit]")) {
+      event.preventDefault();
+      state.seemisPreview = null;
+      state.seemisNotice = "";
+      render();
+      const form = app.querySelector("[data-seemis]");
+      if (form) form.scrollIntoView({ block: "start" });
+      return;
+    }
     const link = event.target.closest("[data-link]");
     if (link) {
       event.preventDefault();
-      go(link.getAttribute("href"));
+      const href = link.getAttribute("href") || "";
+      if (href.includes("#seemis") && currentPath() === "/support") {
+        state.drawer = false;
+        seemisHashPending = true;
+        if (location.hash !== "#seemis") history.replaceState(null, "", "#seemis");
+        render();
+        return;
+      }
+      go(href);
       return;
     }
     if (event.target.closest("[data-publish-preview]")) {
@@ -4380,7 +4502,8 @@
       const yearGroup = safeText(form.get("yearGroup"), 20);
       const email = safeText(form.get("email"), 120);
       const want = form.getAll("want").map((value) => safeText(value, 20)).filter((value) => SEEMIS_WANT.some(([id]) => id === value));
-      const how = form.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
+      let how = form.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
+      if (how.includes("noEmail") && how.includes("byEmail")) how = how.filter((value) => value !== "noEmail");
       const otherText = safeText(form.get("otherText"), 500);
       state.seemisDraft = { name, role, pupilName, yearGroup, email, want, how, otherText };
       const missing = [];
@@ -4391,64 +4514,18 @@
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("a valid email");
       if (!want.length) missing.push("what you would like");
       if (missing.length) {
+        state.seemisPreview = null;
         state.seemisNotice = "Please add: " + missing.join(", ") + ".";
         render();
         const notice = app.querySelector("[data-seemis-notice]");
         if (notice) notice.scrollIntoView({ block: "center" });
         return;
       }
-      const recordName = role === "parent" ? pupilName : name;
-      const roleLabel = role === "parent" ? "Parent or carer" : "Pupil";
-      const wantLines = SEEMIS_WANT.filter(([id]) => want.includes(id)).map(([id, label]) => {
-        if (id === "other" && otherText) return "- Something else: " + otherText;
-        return "- " + label;
-      });
-      const howLines = SEEMIS_HOW.filter(([id]) => how.includes(id)).map(([, label]) => "- " + label);
-      const bodyLines = [
-        "Dear Data Protection Team,",
-        "",
-        "I am writing to request access to the personal information and educational records held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
-        "",
-        role === "parent"
-          ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, and under the UK General Data Protection Regulation and the Data Protection Act 2018."
-          : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018.",
-        "I also ask that this request is handled in line with children's rights under the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.",
-        "",
-        "I would like:",
-        ...wantLines,
-      ];
-      if (howLines.length) {
-        bodyLines.push("", "How I would like the information provided:", ...howLines);
-        if (how.includes("noEmail")) {
-          bodyLines.push("", "Please do not send the records by email. Please contact me to agree a secure way to provide them.");
-        }
-      }
-      bodyLines.push(
-        "",
-        "Please also tell me what information is held, why it is held, and who it has been shared with.",
-        "",
-        "I understand you may need to confirm my identity before releasing any information, and I am happy to provide what you reasonably need.",
-        "",
-        "My name: " + name,
-        "I am: " + roleLabel
-      );
-      if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
-      bodyLines.push(
-        "School: Paisley Grammar School",
-        "Year group: " + (yearGroup || "Not given"),
-        "Contact email: " + email,
-        "",
-        "I look forward to your response within the required timescale.",
-        "",
-        "Kind regards,",
-        name
-      );
-      const mailto = "mailto:dataprotection@renfrewshire.gov.uk?subject=" + encodeURIComponent("Request for school records – subject access request") + "&body=" + encodeURIComponent(bodyLines.join("\n"));
-      state.seemisNotice = 'Your email app should now open with your request ready to send to Renfrewshire Council\'s data protection team. If it does not open, email <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a> directly.';
+      state.seemisNotice = "";
+      state.seemisPreview = seemisMessage(state.seemisDraft);
       render();
-      const notice = app.querySelector("[data-seemis-notice]");
-      if (notice) notice.scrollIntoView({ block: "center" });
-      window.location.href = mailto;
+      const preview = app.querySelector("[data-seemis-preview]");
+      if (preview) preview.scrollIntoView({ block: "start" });
       return;
     }
     const policeForm = event.target.closest("[data-police-report]");
@@ -4789,6 +4866,13 @@
     if (seemisOther) {
       const otherBox = document.querySelector("[data-seemis-other-box]");
       if (otherBox) otherBox.hidden = !seemisOther.checked;
+      return;
+    }
+    const seemisHow = event.target.closest('[data-seemis] input[name="how"]');
+    if (seemisHow && seemisHow.checked && (seemisHow.value === "noEmail" || seemisHow.value === "byEmail")) {
+      const otherValue = seemisHow.value === "noEmail" ? "byEmail" : "noEmail";
+      const other = document.querySelector(`[data-seemis] input[name="how"][value="${otherValue}"]`);
+      if (other) other.checked = false;
       return;
     }
     const photoInput = event.target.closest("[data-publish-photo]");

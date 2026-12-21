@@ -1422,13 +1422,15 @@ html.reduce-motion *::after {
   color: var(--white);
 }
 .drawer-panel a.active { color: var(--acid); }
+.drawer-panel a.menu-seemis { color: var(--acid); }
 .menu-sq {
   width: 8px;
   height: 8px;
   flex: 0 0 8px;
   background: #3a3a42;
 }
-.drawer-panel a.active .menu-sq { background: var(--acid); }
+.drawer-panel a.active .menu-sq,
+.drawer-panel a.menu-seemis .menu-sq { background: var(--acid); }
 
 @media (max-width: 1100px) {
   .home-grid, .lead-card, .bottom-grid, .cover-stories, .also-grid, .review-grid, .watch-grid {
@@ -2164,6 +2166,35 @@ html.reduce-motion *::after {
 }
 .support-seemis .notice a {
   color: var(--acid);
+}
+.support-seemis .seemis-preview {
+  margin: 14px 0 10px;
+  background: #0a0a0c;
+  border: 1px solid rgba(230, 255, 0, 0.45);
+  border-top: 4px solid var(--acid);
+  border-left: 4px solid var(--acid);
+}
+.support-seemis .seemis-preview h3 {
+  margin: 0 0 10px;
+}
+.support-seemis .seemis-preview p {
+  margin: 0 0 8px;
+}
+.seemis-preview-body {
+  white-space: pre-wrap;
+  margin: 12px 0;
+  color: #ececf1;
+  font: inherit;
+  line-height: 1.45;
+}
+.seemis-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seemis-preview-actions .btn-acid,
+.seemis-preview-actions .btn-ghost {
+  min-height: 48px;
 }
 .support-note {
   margin: 18px 0 0;
