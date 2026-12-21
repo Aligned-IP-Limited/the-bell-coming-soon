@@ -907,11 +907,12 @@
 
   function tickerBar(extraClass) {
     const items = [
-      "EXAMPLE · Clubs pupils want to start",
+      "MORE THAN JUST SCHOOL NEWS",
+      "YOUR VOICE MATTERS · SHARE YOUR STORY",
+      "DREAM BIG · PAISLEY GRAMMAR'S NEXT CHAPTER STARTS HERE",
       "LIVE POLL · Which new club would you most like to see?",
-      "EXAMPLE · Fundraising ideas and how to get involved",
-      "EXAMPLE · Constructive questions, with a right of reply",
-      "EXAMPLE · Short updates between issues",
+      "EVERY PUPIL HAS A STORY WORTH TELLING",
+      "BE CURIOUS · BE BRAVE · BE HEARD",
     ];
     const group = items.map((item) => `<span>${item}</span>`).join("");
     return `<div class="ticker ${extraClass || ""}">
