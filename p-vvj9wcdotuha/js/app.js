@@ -12,6 +12,10 @@
     signupNotice: "",
     reelPaused: false,
     articleVideoPlaying: false,
+    publishNotice: "",
+    smaTab: "stories",
+    smaEditId: "",
+    smaNotice: "",
   };
 
   const ICONS = {
@@ -42,6 +46,9 @@
   const STORE_KEY = "the-bell-static-v2";
   const TIP_KEY = "the-bell-tips-v1";
   const SIGNUP_KEY = "the-bell-signup-v1";
+  const SIGNUPS_KEY = "the-bell-signups-v1";
+  const SUBMISSIONS_KEY = "the-bell-submissions-v1";
+  const SAVED_KEY = "the-bell-saved-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -133,6 +140,7 @@
       const text = safeText(body.body, 800);
       if (!articleId || !text) throw new Error("A comment and story are required.");
       if (!store.articles.some((a) => a.id === articleId)) throw new Error("Story not found.");
+      const account = readSignup();
       const comment = {
         id: "c" + store.nextIds.comment++,
         articleId,
@@ -142,6 +150,8 @@
         status: "pending",
         flagged: looksDisturbing(text),
         createdAt: new Date().toISOString(),
+        accountEmail: account ? account.email : "",
+        fromAccount: Boolean(account),
       };
       store.comments.unshift(comment);
       writeStore(store);
@@ -334,7 +344,9 @@
             <a class="btn-ghost" href="/review" data-link>Review</a>
             <a class="btn-ghost" href="/editor" data-link>Editor</a>
             <a class="btn-ghost" href="/apps" data-link>Apps</a>
-            <a class="btn-acid" href="/signup" data-link>Sign up</a>
+            <a class="btn-ghost" href="/signup" data-link>Sign up</a>
+            ${readSignup() ? `<a class="btn-ghost" href="/account" data-link>My THE BELL.</a>` : ""}
+            <a class="btn-acid" href="/publish" data-link>Publish Your News®</a>
           </div>
         </div>
         <div class="cat-row">
@@ -360,10 +372,11 @@
         <div class="masthead">
           <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
           <a href="/" data-link>${wordmark("sm")}</a>
-          <a class="btn-acid" href="/signup" data-link>Sign up</a>
+          <a class="btn-acid" href="${readSignup() ? "/account" : "/signup"}" data-link>${readSignup() ? "My THE BELL." : "Sign up"}</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
         <div class="mobile-actions">
+          <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
           <a href="/signup" data-link>Sign up / Register</a>
           <a href="/apps" data-link>Download the apps</a>
         </div>
@@ -380,6 +393,8 @@
           <a href="/reels" data-link>Reels</a>
           <a href="/cover" data-link>Issue cover</a>
           <a href="/signup" data-link>Sign up / Register</a>
+          ${readSignup() ? `<a href="/account" data-link>My THE BELL.</a>` : ""}
+          <a href="/publish" data-link>Publish Your News®</a>
           <a href="/apps" data-link>Download the apps</a>
           <a href="/ios" data-link>iOS test</a>
           <a href="/android" data-link>Android test</a>
@@ -461,6 +476,7 @@
           </a>
           ${pollBlock(poll, true)}
         </div>
+        ${publishBanner()}
         ${tipBox()}
         ${downloadAppsSection()}
       </div>
@@ -494,6 +510,7 @@
           <div class="tablet-cards" style="margin-top:12px">
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
+          <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
           <div style="margin-top:14px">${downloadAppsSection()}</div>
         </section>
@@ -512,6 +529,7 @@
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
+        <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
       </div>
@@ -522,41 +540,41 @@
     clubs: {
       hero: "media/example-school-building.jpg",
       heroAlt: "EXAMPLE photo of a school building. No people are shown.",
-      heroCaption: "EXAMPLE photo · School building. No pupils are shown. Photos of pupils are only used with consent.",
+      heroCaption: "School building. No pupils are shown. Photos of pupils are only used with consent.",
       photo: "media/example-club-equipment.jpg",
       photoAlt: "EXAMPLE photo of club equipment, including a chess set. No people are shown.",
-      photoCaption: "EXAMPLE photo · Club equipment. No pupils are shown. Photos of pupils are only used with consent.",
+      photoCaption: "Club equipment. No pupils are shown. Photos of pupils are only used with consent.",
       subhead: "How club ideas will be collected",
       pull: "Ideas can be sent in without a name.",
       audioId: "a-clubs",
       audioTitle: "Club ideas this month",
-      videoCaption: "EXAMPLE video · A graphic sequence about collecting club ideas. No film of people.",
+      videoCaption: "Video · A graphic sequence about collecting club ideas. No film of people.",
     },
     fundraising: {
       hero: "media/example-sports-kit.jpg",
       heroAlt: "EXAMPLE photo of sports kit. No people are shown.",
-      heroCaption: "EXAMPLE photo · Sports kit. No pupils are shown. Photos of pupils are only used with consent.",
+      heroCaption: "Sports kit. No pupils are shown. Photos of pupils are only used with consent.",
       photo: "media/example-art-materials.jpg",
       photoAlt: "EXAMPLE photo of art materials. No people are shown.",
-      photoCaption: "EXAMPLE photo · Art materials. No pupils are shown. Photos of pupils are only used with consent.",
+      photoCaption: "Art materials. No pupils are shown. Photos of pupils are only used with consent.",
       subhead: "How people can get involved",
       pull: "Until then, THE BELL. will use graphic icons.",
       audioId: "a-fund",
       audioTitle: "Fundraising ideas",
-      videoCaption: "EXAMPLE video · A graphic sequence about a fundraising idea. No film of people.",
+      videoCaption: "Video · A graphic sequence about a fundraising idea. No film of people.",
     },
     questions: {
       hero: "media/example-school-building.jpg",
       heroAlt: "EXAMPLE photo of a school building. No people are shown.",
-      heroCaption: "EXAMPLE photo · School building. No pupils are shown. Photos of pupils are only used with consent.",
+      heroCaption: "School building. No pupils are shown. Photos of pupils are only used with consent.",
       photo: "media/example-art-materials.jpg",
       photoAlt: "EXAMPLE photo of art materials. No people are shown.",
-      photoCaption: "EXAMPLE photo · Objects only. No pupils are shown. Photos of pupils are only used with consent.",
+      photoCaption: "Objects only. No pupils are shown. Photos of pupils are only used with consent.",
       subhead: "Questions for this test",
       pull: "A right of reply is always offered, with a clear deadline.",
       audioId: "a-questions",
       audioTitle: "Questions and a right of reply",
-      videoCaption: "EXAMPLE video · A graphic sequence about a constructive question and a reply deadline. No film of people.",
+      videoCaption: "Video · A graphic sequence about a constructive question and a reply deadline. No film of people.",
     },
   };
 
@@ -570,11 +588,39 @@
     return LISTEN_EPISODES.find((item) => item.id === id) || ARTICLE_CLIPS.find((item) => item.id === id);
   }
 
+  function captionOnce(caption) {
+    return String(caption || "")
+      .replace(/^EXAMPLE\s*(photo|video)?\s*[·:.\-–]?\s*/i, "")
+      .trim();
+  }
+
   function photoFigure(src, alt, caption) {
     return `<figure class="photo-block">
-      <img src="${src}" alt="${esc(alt)}">
-      <figcaption><span class="example-chip">EXAMPLE</span> ${esc(caption)}</figcaption>
+      <img src="${esc(src)}" alt="${esc(alt)}">
+      <figcaption><span class="example-chip">EXAMPLE</span> ${esc(captionOnce(caption))}</figcaption>
     </figure>`;
+  }
+
+  function mediaFor(article) {
+    if (article && article.media) {
+      return {
+        hero: article.media.hero || "media/example-school-building.jpg",
+        heroAlt: article.media.heroAlt || "EXAMPLE photo. No pupils are shown.",
+        heroCaption: article.media.heroCaption || "Photos of pupils are only used with consent.",
+        photo: article.media.photo || "",
+        photoAlt: article.media.photoAlt || "",
+        photoCaption: article.media.photoCaption || "",
+        subhead: article.media.subhead || "The story",
+        pull: article.media.pull || article.dek || "",
+        audioId: article.media.audioId || "",
+        audioTitle: article.media.audioTitle || "",
+        audioSrc: article.media.audioSrc || "",
+        videoSrc: article.media.videoSrc || "",
+        videoCaption: article.media.videoCaption || "",
+        contributor: true,
+      };
+    }
+    return ARTICLE_MEDIA[article.id] || ARTICLE_MEDIA.clubs;
   }
 
   function articleAudio(media) {
@@ -611,44 +657,53 @@
     if (!article) return `${privacy()}${desktopChrome()}${mobileChrome()}<div class="page"><h1 class="page-title">Story not found</h1></div>`;
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
     const replies = state.data.rightOfReply.filter((r) => r.articleId === article.id);
-    const media = ARTICLE_MEDIA[article.id] || ARTICLE_MEDIA.clubs;
+    const media = mediaFor(article);
     const related = state.data.articles.filter((item) => item.id !== article.id);
-    const [first, second, ...rest] = article.body;
+    const paragraphs = article.body || [];
+    const first = paragraphs[0] || "";
+    const second = paragraphs[1] || "";
+    const rest = paragraphs.slice(2);
+    const byline = article.contributor
+      ? `<strong>${esc(article.contributorName || "Contributor")}</strong> · Edited by Harris Wyllie`
+      : `<strong>Harris Wyllie · Editor</strong>`;
     return `
       ${privacy()}
       ${desktopChrome()}
       ${mobileChrome()}
       <article class="magazine">
         <figure class="magazine-hero">
-          <img src="${media.hero}" alt="${esc(media.heroAlt)}">
-          <figcaption><span class="example-chip">EXAMPLE</span> ${esc(media.heroCaption)}</figcaption>
+          <img src="${esc(media.hero)}" alt="${esc(media.heroAlt)}">
+          <figcaption><span class="example-chip">EXAMPLE</span> ${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
           <div class="example-chip">${article.example ? "EXAMPLE STORY · NOT A REAL REPORT" : "SCHOOL REPORT"}</div>
           <div class="label-chip">SCHOOL REPORT · ${esc(article.type)}</div>
           <h1 class="page-title">${esc(article.title)}</h1>
           <p class="standfirst">${esc(article.dek)}</p>
-          <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)} · ${esc(article.readMins)} min read</p>
+          <p class="byline">${byline} · ${esc(article.date)} · ${esc(article.readMins)} min read</p>
           <div class="article-body">
             <p>${esc(first || "")}</p>
-            <h2>${esc(media.subhead)}</h2>
-            <p>${esc(second || "")}</p>
+            ${second ? `<h2>${esc(media.subhead)}</h2><p>${esc(second)}</p>` : ""}
           </div>
           <blockquote class="pull-quote">${esc(media.pull)}</blockquote>
-          <div class="photo-split">
+          ${
+            media.photo
+              ? `<div class="photo-split">
             ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}
             <div class="article-body">
               ${rest.map((p) => `<p>${esc(p)}</p>`).join("")}
             </div>
           </div>
-          ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}
-          ${articleAudio(media)}
-          ${articleVideo(article, media)}
+          ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}`
+              : `<div class="article-body">${rest.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
+          }
+          ${media.audioSrc ? `<section class="listen-card article-audio"><div class="example-chip">${article.example ? "EXAMPLE" : "AUDIO"}</div><h3>Story audio</h3><audio controls src="${esc(media.audioSrc)}"></audio></section>` : media.audioId ? articleAudio(media) : ""}
+          ${media.videoSrc ? `<figure class="article-video"><video controls src="${esc(media.videoSrc)}"></video><figcaption>${esc(media.videoCaption || "Contributor video. Photos of pupils are only used with consent.")}</figcaption></figure>` : media.contributor ? "" : articleVideo(article, media)}
           <section class="related-row">
             <h2>Related stories</h2>
             <div class="related-grid">
               ${related.map((item) => `<a class="story-card" href="/article/${item.slug}" data-link>
-                <div class="example-chip">EXAMPLE</div>
+                <div class="example-chip">${item.example ? "EXAMPLE" : "SCHOOL REPORT"}</div>
                 <h3>${esc(item.title)}</h3>
                 <p class="meta">${esc(item.dek)}</p>
               </a>`).join("")}
@@ -671,6 +726,13 @@
                 </div>`
               : ""
           }
+          <div class="save-story">
+            ${
+              readSignup()
+                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved on this device" : "Save this story"}</button>`
+                : `<p class="meta">Sign up to save this story on this device. <a href="/signup" data-link>Sign up / Register</a></p>`
+            }
+          </div>
           <section class="comment-box">
             <h3>COMMENTS</h3>
             <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
@@ -684,7 +746,7 @@
             }
             <form data-comment="${article.id}">
               <label>Name for this test</label>
-              <input name="name" maxlength="60" placeholder="Sample reader">
+              <input name="name" maxlength="60" placeholder="Sample reader" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
               <label>Comment</label>
               <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
               <p><button class="btn-acid" type="submit">Send for approval</button></p>
@@ -732,6 +794,15 @@
     );
   }
 
+  function publishBanner() {
+    return `<section class="publish-box">
+      <div class="example-chip">CONTRIBUTORS</div>
+      <h3>Publish Your News®</h3>
+      <p class="dek">Send a story for Harris to review. Nothing appears on the site until he approves it. This private test keeps the story on this device only.</p>
+      <p><a class="btn-acid" href="/publish" data-link>Publish Your News®</a></p>
+    </section>`;
+  }
+
   function tipBox() {
     return `<section class="tip-box">
       <div class="example-chip">TEST · STAYS ON THIS DEVICE</div>
@@ -739,7 +810,7 @@
       <p class="dek">Harris reads every idea. This box is a test. Nothing is sent anywhere. The note stays on this device only.</p>
       <form data-tip>
         <label>Name, if you want to add one</label>
-        <input name="name" maxlength="60" placeholder="Optional">
+        <input name="name" maxlength="60" placeholder="Optional" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
         <label>Tip or idea</label>
         <textarea name="idea" maxlength="800" required placeholder="A club, a fundraising idea, or a constructive question"></textarea>
         <p><button class="btn-acid" type="submit">Save on this device</button></p>
@@ -1106,7 +1177,7 @@
         </form>
         ${
           saved
-            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(saved.role)}</p><p class="meta">This test registration was not sent anywhere.</p></div>`
+            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(saved.role)}</p><p class="meta">This test registration was not sent anywhere. No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
             : ""
         }
         <p><a href="/apps" data-link>Download the apps</a></p>
@@ -1393,6 +1464,542 @@
     rewriteLinks();
   }
 
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  const QUEUE_SEED = {
+    submissions: [
+      {
+        id: "ex-story-1",
+        example: true,
+        status: "pending",
+        headline: "EXAMPLE: Chess club after school",
+        text: "EXAMPLE STORY: A sample contributor idea for a chess club after school. No real pupil is named. This stays in the approval queue until Harris checks it.",
+        name: "Sample contributor",
+        photo: "media/example-club-equipment.jpg",
+        photoName: "EXAMPLE photo of club equipment",
+        audio: "",
+        audioName: "",
+        video: "",
+        videoName: "",
+        createdAt: "2026-12-20T12:00:00.000Z",
+      },
+      {
+        id: "ex-story-2",
+        example: true,
+        status: "pending",
+        headline: "EXAMPLE: Quiz night fundraising idea",
+        text: "EXAMPLE STORY: A sample contributor idea for a quiz night. This is not a real fundraiser. Harris reviews every submission before anything appears.",
+        name: "",
+        photo: "media/example-art-materials.jpg",
+        photoName: "EXAMPLE photo of art materials",
+        audio: "",
+        audioName: "",
+        video: "",
+        videoName: "",
+        createdAt: "2026-12-20T12:10:00.000Z",
+      },
+    ],
+    tips: [
+      {
+        example: true,
+        id: "ex-tip-1",
+        name: "Sample reader",
+        idea: "EXAMPLE TIP: A coding club after school. Sample idea for the queue.",
+        savedAt: "2026-12-20T12:20:00.000Z",
+        status: "pending",
+      },
+      {
+        example: true,
+        id: "ex-tip-2",
+        name: "",
+        idea: "EXAMPLE TIP: More outdoor activities. Sample idea for the queue.",
+        savedAt: "2026-12-20T12:25:00.000Z",
+        status: "pending",
+      },
+    ],
+    signups: [
+      {
+        example: true,
+        name: "Sample pupil",
+        email: "pupil@example.com",
+        role: "pupil",
+        savedAt: "2026-12-20T12:30:00.000Z",
+      },
+      {
+        example: true,
+        name: "Sample parent",
+        email: "parent@example.com",
+        role: "parent",
+        savedAt: "2026-12-20T12:35:00.000Z",
+      },
+    ],
+  };
+
+  function ensureQueueSeed() {
+    if (!localStorage.getItem(SUBMISSIONS_KEY)) writeJson(SUBMISSIONS_KEY, QUEUE_SEED.submissions);
+    const tips = readJson(TIP_KEY, null);
+    if (!Array.isArray(tips) || !tips.length) writeJson(TIP_KEY, QUEUE_SEED.tips);
+    const signups = readJson(SIGNUPS_KEY, null);
+    if (!Array.isArray(signups) || !signups.length) {
+      const existing = readSignup();
+      const list = QUEUE_SEED.signups.slice();
+      if (existing && existing.email) list.unshift({ ...existing, example: false });
+      writeJson(SIGNUPS_KEY, list);
+    }
+  }
+
+  function readSubmissions() {
+    ensureQueueSeed();
+    const list = readJson(SUBMISSIONS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function readTips() {
+    ensureQueueSeed();
+    const list = readJson(TIP_KEY, []);
+    if (!Array.isArray(list)) return [];
+    let changed = false;
+    const normalised = list.map((tip, index) => {
+      const next = { ...tip };
+      if (!next.id) {
+        next.id = "tip-" + index + "-" + String(next.savedAt || Date.now());
+        changed = true;
+      }
+      if (!next.status) {
+        next.status = "pending";
+        changed = true;
+      }
+      return next;
+    });
+    if (changed) writeJson(TIP_KEY, normalised);
+    return normalised;
+  }
+
+  function readSaved() {
+    const list = readJson(SAVED_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function roleLabel(role) {
+    if (role === "pupil") return "Pupil";
+    if (role === "parent") return "Parent";
+    if (role === "staff") return "Staff";
+    return role || "";
+  }
+
+  function statusLabel(status) {
+    if (status === "approved") return "approved";
+    if (status === "rejected") return "not approved";
+    return "waiting for Harris";
+  }
+
+  function belongsToAccount(item, account) {
+    if (!account || !item || item.example) return false;
+    if (item.fromAccount) return true;
+    if (item.accountEmail && item.accountEmail === account.email) return true;
+    if (item.name && account.name && item.name === account.name) return true;
+    return !item.example;
+  }
+
+  function renderAccount() {
+    const account = readSignup();
+    if (!account) {
+      return `${privacy()}${desktopChrome("account")}${mobileChrome()}
+        <div class="page">
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h1 class="page-title">My THE BELL.</h1>
+          <p class="dek">Sign up to open your portal on this device. This private test does not collect a password.</p>
+          <p><a class="btn-acid" href="/signup" data-link>Sign up / Register</a></p>
+        </div>${footer()}`;
+    }
+    const store = readStore();
+    const stories = readSubmissions().filter((item) => belongsToAccount(item, account));
+    const tips = readTips().filter((item) => belongsToAccount(item, account));
+    const comments = store.comments.filter((item) => belongsToAccount(item, account));
+    const saved = readSaved();
+    return `${privacy()}${desktopChrome("account")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">My THE BELL.</h1>
+        <p class="dek">This is a private test. Your portal stays on this device only. Nothing is sent anywhere, and no password is collected.</p>
+        <div class="rule-box">
+          <h3>YOUR ACCOUNT</h3>
+          <p><strong>${esc(account.name)}</strong></p>
+          <p>${esc(roleLabel(account.role))}</p>
+          <p class="meta">Harris still approves every story, comment and tip before anything is treated as approved.</p>
+        </div>
+        <section class="portal-block">
+          <h2>Your stories</h2>
+          ${
+            stories.length
+              ? stories
+                  .map(
+                    (item) => `<article class="queue-item">
+                      <div class="status-${item.status === "pending" ? "pending" : item.status}">${esc(statusLabel(item.status))}</div>
+                      <h3>${esc(item.headline)}</h3>
+                      <p>${esc(item.text)}</p>
+                      ${item.status === "approved" ? `<p><a href="/article/pub-${esc(item.id)}" data-link>Open the approved story</a></p>` : ""}
+                    </article>`
+                  )
+                  .join("")
+              : `<p class="muted">No stories submitted yet. <a href="/publish" data-link>Publish Your News®</a></p>`
+          }
+        </section>
+        <section class="portal-block">
+          <h2>Your tips</h2>
+          ${
+            tips.length
+              ? tips
+                  .map(
+                    (tip) => `<article class="queue-item">
+                      <div class="status-${tip.status === "pending" ? "pending" : tip.status}">${esc(statusLabel(tip.status))}</div>
+                      <p>${esc(tip.idea)}</p>
+                    </article>`
+                  )
+                  .join("")
+              : `<p class="muted">No tips sent yet.</p>`
+          }
+        </section>
+        <section class="portal-block">
+          <h2>Your comments</h2>
+          ${
+            comments.length
+              ? comments
+                  .map(
+                    (comment) => `<article class="queue-item">
+                      <div class="status-${comment.status === "pending" ? "pending" : comment.status}">${esc(statusLabel(comment.status))}</div>
+                      <p>${esc(comment.body)}</p>
+                      <p class="meta">${esc(comment.articleId)}</p>
+                    </article>`
+                  )
+                  .join("")
+              : `<p class="muted">No comments sent yet.</p>`
+          }
+        </section>
+        <section class="portal-block">
+          <h2>Saved stories</h2>
+          ${
+            saved.length
+              ? saved
+                  .map(
+                    (item) => `<article class="queue-item">
+                      <h3>${esc(item.title)}</h3>
+                      <p><a href="/article/${esc(item.slug)}" data-link>Open story</a></p>
+                    </article>`
+                  )
+                  .join("")
+              : `<p class="muted">No saved stories yet. Open a story and tap Save this story.</p>`
+          }
+        </section>
+      </div>${footer()}`;
+  }
+
+  function readSignups() {
+    ensureQueueSeed();
+    const list = readJson(SIGNUPS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function formatWhen(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function readFileData(file, maxBytes) {
+    return new Promise((resolve, reject) => {
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      if (file.size > maxBytes) {
+        reject(new Error("That file is too large for this device-only test. Choose a smaller file."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, data: String(reader.result || "") });
+      reader.onerror = () => reject(new Error("The file could not be read on this device."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function compressPhoto(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Choose a photo file."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const max = 1200;
+          const scale = Math.min(1, max / Math.max(image.width, image.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          resolve({ name: file.name, data: canvas.toDataURL("image/jpeg", 0.72) });
+        };
+        image.onerror = () => reject(new Error("The photo could not be read on this device."));
+        image.src = String(reader.result || "");
+      };
+      reader.onerror = () => reject(new Error("The photo could not be read on this device."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPublish() {
+    return `${privacy()}${desktopChrome("publish")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Publish Your News®</h1>
+        <p class="dek">Send a story for Harris to review. He reviews every submission before anything appears. Nothing is published unless it is approved.</p>
+        <p class="dek">This is a private test. Your story stays on this device only, the same way the tip box and sign-up do. Nothing is sent anywhere.</p>
+        <form class="form-card" data-publish>
+          <label>Headline</label>
+          <input name="headline" maxlength="160" required placeholder="A short headline">
+          <label>Story text</label>
+          <textarea name="text" maxlength="4000" required placeholder="Write the story"></textarea>
+          <label>Photo, optional</label>
+          <input name="photo" type="file" accept="image/*" data-publish-photo>
+          <p class="notice photo-consent" data-photo-consent hidden>Photos of pupils are only used with consent.</p>
+          <label>Audio, optional</label>
+          <input name="audio" type="file" accept="audio/*">
+          <label>Video, optional</label>
+          <input name="video" type="file" accept="video/*">
+          <label>Name, optional</label>
+          <input name="name" maxlength="60" placeholder="Optional" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
+          <p><button class="btn-acid" type="submit">Send for approval</button></p>
+          <p class="notice" data-publish-notice>${esc(state.publishNotice)}</p>
+        </form>
+      </div>${footer()}`;
+  }
+
+  function smaMedia(item) {
+    return `
+      ${item.photo ? `<figure class="sma-media"><img src="${esc(item.photo)}" alt="${esc(item.photoName || "Attached photo")}"><figcaption>${esc(item.photoName || "Attached photo")}</figcaption></figure>` : ""}
+      ${item.audio ? `<p class="meta">${esc(item.audioName || "Attached audio")}</p><audio controls src="${esc(item.audio)}"></audio>` : ""}
+      ${item.video ? `<p class="meta">${esc(item.videoName || "Attached video")}</p><video controls src="${esc(item.video)}"></video>` : ""}`;
+  }
+
+  function renderSma() {
+    ensureQueueSeed();
+    const store = readStore();
+    const submissions = readSubmissions();
+    const pendingStories = submissions.filter((item) => item.status === "pending");
+    const pendingComments = store.comments.filter((comment) => comment.status === "pending");
+    const tips = readTips();
+    const pendingTips = tips.filter((tip) => tip.status === "pending");
+    const signups = readSignups();
+    const tab = state.smaTab;
+    const tabs = [
+      ["stories", "Stories", pendingStories.length],
+      ["comments", "Comments", pendingComments.length],
+      ["tips", "Tips", pendingTips.length],
+      ["signups", "Sign-ups", signups.length],
+    ];
+    let panel = "";
+    if (tab === "stories") {
+      panel = submissions.length
+        ? submissions
+            .map((item) => {
+              const editing = state.smaEditId === item.id && item.status === "pending";
+              return `<article class="queue-item sma-item">
+                <div class="status-${item.status === "pending" ? "pending" : item.status}">${item.status === "pending" ? "AWAITING APPROVAL" : item.status.toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
+                ${
+                  editing
+                    ? `<form data-sma-edit-form="${esc(item.id)}">
+                        <label>Headline</label>
+                        <input name="headline" maxlength="160" required value="${esc(item.headline)}">
+                        <label>Story text</label>
+                        <textarea name="text" maxlength="4000" required>${esc(item.text)}</textarea>
+                        <div class="queue-actions">
+                          <button class="btn-acid" type="submit">Save and approve</button>
+                          <button class="btn-ghost" type="button" data-sma-cancel>Cancel</button>
+                        </div>
+                      </form>`
+                    : `<h3>${esc(item.headline)}</h3>
+                      <p>${esc(item.text)}</p>
+                      ${smaMedia(item)}
+                      <p class="meta">${item.name ? esc(item.name) + " · " : ""}${esc(formatWhen(item.createdAt))}</p>
+                      ${
+                        item.status === "pending"
+                          ? `<div class="queue-actions">
+                              <button class="btn-acid" type="button" data-sma-approve="${esc(item.id)}">Approve</button>
+                              <button class="btn-ghost" type="button" data-sma-reject="${esc(item.id)}">Reject</button>
+                              <button class="btn-ghost" type="button" data-sma-edit="${esc(item.id)}">Edit</button>
+                            </div>`
+                          : item.status === "approved"
+                            ? `<p><a href="/article/pub-${esc(item.id)}" data-link>Open the approved story</a></p>`
+                            : `<p class="meta">Rejected stories stay hidden.</p>`
+                      }`
+                }
+              </article>`;
+            })
+            .join("")
+        : `<p class="muted">No story submissions yet.</p>`;
+    } else if (tab === "comments") {
+      panel = `<p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
+        ${
+          pendingComments
+            .map(
+              (comment) => `<div class="queue-item">
+                <div class="status-pending">AWAITING APPROVAL${comment.example ? " · EXAMPLE" : ""}${comment.flagged ? " · FLAGGED FOR REVIEW" : ""}</div>
+                <p><strong>${esc(comment.name)}</strong> on ${esc(comment.articleId)}</p>
+                <p>${esc(comment.body)}</p>
+                <p class="meta">${esc(formatWhen(comment.createdAt))}</p>
+                <div class="queue-actions">
+                  <button class="btn-acid" data-comment-action="approve" data-id="${comment.id}">Approve</button>
+                  <button class="btn-ghost" data-comment-action="reject" data-id="${comment.id}">Reject</button>
+                </div>
+              </div>`
+            )
+            .join("") || `<p class="muted">No comments waiting.</p>`
+        }`;
+    } else if (tab === "tips") {
+      panel = tips.length
+        ? tips
+            .map(
+              (tip) => `<div class="queue-item">
+                <div class="status-${tip.status === "pending" ? "pending" : tip.status}">${tip.status === "pending" ? "AWAITING APPROVAL" : tip.status.toUpperCase()}${tip.example ? " · EXAMPLE" : ""}</div>
+                <p>${esc(tip.idea)}</p>
+                <p class="meta">${tip.name ? esc(tip.name) + " · " : ""}${esc(formatWhen(tip.savedAt))}</p>
+                ${
+                  tip.status === "pending"
+                    ? `<div class="queue-actions">
+                        <button class="btn-acid" type="button" data-tip-action="approve" data-id="${esc(tip.id)}">Approve</button>
+                        <button class="btn-ghost" type="button" data-tip-action="reject" data-id="${esc(tip.id)}">Reject</button>
+                      </div>`
+                    : ""
+                }
+              </div>`
+            )
+            .join("")
+        : `<p class="muted">No tips yet.</p>`;
+    } else {
+      panel = signups.length
+        ? signups
+            .map(
+              (signup) => `<div class="queue-item">
+                <div class="status-pending">${signup.example ? "EXAMPLE" : "SIGN-UP"}</div>
+                <p><strong>${esc(signup.name)}</strong></p>
+                <p class="meta">${esc(signup.email)} · ${esc(signup.role)} · ${esc(formatWhen(signup.savedAt))}</p>
+              </div>`
+            )
+            .join("")
+        : `<p class="muted">No sign-ups yet.</p>`;
+    }
+    return `${privacy()}
+      <div class="sma-app">
+        <header class="sma-header">
+          <div>
+            ${wordmark("sm")}
+            <h1>THE BELL. SMA</h1>
+          </div>
+          <p class="meta">Private editor app for this test</p>
+        </header>
+        <p class="dek">This is the private editor app for this test. Stories, comments, tips and sign-ups stay on this device. Nothing is sent anywhere.</p>
+        <div class="rule-box">
+          <h3>ADD SMA TO THE HOME SCREEN</h3>
+          <p>iPhone: open this SMA page in Safari, tap Share, then tap Add to Home Screen.</p>
+          <p>Android: open this SMA page in Chrome, tap the menu, then tap Add to Home screen or Install app.</p>
+          <p>This adds the private editor app to the home screen. It is not a store download.</p>
+        </div>
+        <div class="sma-tabs">
+          ${tabs
+            .map(
+              ([id, label, count]) =>
+                `<button class="btn-ghost ${tab === id ? "active" : ""}" type="button" data-sma-tab="${id}">${label} <span>${count}</span></button>`
+            )
+            .join("")}
+        </div>
+        <p class="notice">${esc(state.smaNotice)}</p>
+        ${panel}
+        <p><a href="/" data-link>Back to the test site</a></p>
+      </div>`;
+  }
+
+  function approveSubmission(id, edits) {
+    const list = readSubmissions();
+    const item = list.find((entry) => entry.id === id);
+    if (!item) return;
+    if (edits) {
+      item.headline = safeText(edits.headline, 160) || item.headline;
+      item.text = safeText(edits.text, 4000) || item.text;
+    }
+    item.status = "approved";
+    item.reviewedAt = new Date().toISOString();
+    writeJson(SUBMISSIONS_KEY, list);
+    const store = readStore();
+    const articleId = "pub-" + item.id;
+    if (!store.articles.some((article) => article.id === articleId)) {
+      const paragraphs = item.text.split(/\n+/).map((part) => part.trim()).filter(Boolean);
+      const photo = item.photo || "";
+      store.articles.unshift({
+        id: articleId,
+        slug: articleId,
+        example: Boolean(item.example),
+        featured: false,
+        contributor: true,
+        contributorName: item.name || "",
+        kicker: item.example ? "EXAMPLE STORY" : "SCHOOL REPORT",
+        type: "Feature",
+        title: item.headline,
+        dek: (paragraphs[0] || item.headline).slice(0, 160),
+        icon: "clubs",
+        date: store.settings.issueDate,
+        readMins: Math.max(2, Math.round(item.text.split(/\s+/).length / 180) || 2),
+        rightOfReply: false,
+        body: paragraphs.length ? paragraphs : [item.text],
+        media: {
+          hero: photo || "media/example-school-building.jpg",
+          heroAlt: photo ? "Contributor photo. Photos of pupils are only used with consent." : "EXAMPLE photo of a school building. No people are shown.",
+          heroCaption: photo ? "Contributor photo. Photos of pupils are only used with consent." : "School building. No pupils are shown. Photos of pupils are only used with consent.",
+          photo,
+          photoAlt: photo ? "Contributor photo. Photos of pupils are only used with consent." : "",
+          photoCaption: photo ? "Contributor photo. Photos of pupils are only used with consent." : "",
+          subhead: "The story",
+          pull: paragraphs[0] || item.headline,
+          audioSrc: item.audio || "",
+          videoSrc: item.video || "",
+          videoCaption: item.video ? "Contributor video. Photos of pupils are only used with consent." : "",
+          contributor: true,
+        },
+      });
+      writeStore(store);
+    }
+  }
+
+  function rejectSubmission(id) {
+    const list = readSubmissions();
+    const item = list.find((entry) => entry.id === id);
+    if (!item) return;
+    item.status = "rejected";
+    item.reviewedAt = new Date().toISOString();
+    writeJson(SUBMISSIONS_KEY, list);
+    const store = readStore();
+    const articleId = "pub-" + item.id;
+    store.articles = store.articles.filter((article) => article.id !== articleId);
+    writeStore(store);
+  }
+
   function render() {
     if (!state.data) return;
     state.path = currentPath();
@@ -1414,6 +2021,9 @@
     else if (path === "/signup") app.innerHTML = renderSignup();
     else if (path === "/apps") app.innerHTML = renderApps();
     else if (path === "/reels") app.innerHTML = renderReels();
+    else if (path === "/publish") app.innerHTML = renderPublish();
+    else if (path === "/sma") app.innerHTML = renderSma();
+    else if (path === "/account") app.innerHTML = renderAccount();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -1474,6 +2084,67 @@
         body: JSON.stringify({ action: commentAction.dataset.commentAction }),
       });
       await load();
+      state.smaNotice = commentAction.dataset.commentAction === "approve" ? "Comment approved." : "Comment rejected. It stays hidden.";
+      render();
+      return;
+    }
+    const smaTab = event.target.closest("[data-sma-tab]");
+    if (smaTab) {
+      state.smaTab = smaTab.dataset.smaTab;
+      state.smaEditId = "";
+      state.smaNotice = "";
+      render();
+      return;
+    }
+    const smaEdit = event.target.closest("[data-sma-edit]");
+    if (smaEdit) {
+      state.smaEditId = smaEdit.dataset.smaEdit;
+      state.smaNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-sma-cancel]")) {
+      state.smaEditId = "";
+      render();
+      return;
+    }
+    const smaApprove = event.target.closest("[data-sma-approve]");
+    if (smaApprove) {
+      approveSubmission(smaApprove.dataset.smaApprove);
+      await load();
+      state.smaNotice = "Story approved. It now appears on the private test site.";
+      render();
+      return;
+    }
+    const smaReject = event.target.closest("[data-sma-reject]");
+    if (smaReject) {
+      rejectSubmission(smaReject.dataset.smaReject);
+      await load();
+      state.smaNotice = "Story rejected. It stays hidden.";
+      render();
+      return;
+    }
+    const tipAction = event.target.closest("[data-tip-action]");
+    if (tipAction) {
+      const tips = readTips();
+      const tip = tips.find((item) => item.id === tipAction.dataset.id);
+      if (tip) {
+        tip.status = tipAction.dataset.tipAction === "approve" ? "approved" : "rejected";
+        tip.reviewedAt = new Date().toISOString();
+        writeJson(TIP_KEY, tips);
+      }
+      state.smaNotice = tipAction.dataset.tipAction === "approve" ? "Tip approved." : "Tip not approved.";
+      render();
+      return;
+    }
+    const saveStory = event.target.closest("[data-save-story]");
+    if (saveStory) {
+      const article = articleById(saveStory.dataset.saveStory);
+      if (article) {
+        const saved = readSaved().filter((item) => item.id !== article.id);
+        saved.unshift({ id: article.id, slug: article.slug, title: article.title, savedAt: new Date().toISOString() });
+        writeJson(SAVED_KEY, saved.slice(0, 40));
+      }
       render();
       return;
     }
@@ -1527,9 +2198,12 @@
         render();
         return;
       }
-      localStorage.setItem(SIGNUP_KEY, JSON.stringify({ name, email, role, savedAt: new Date().toISOString() }));
-      state.signupNotice = "Saved on this device only. This is a test. Nothing was sent anywhere.";
-      render();
+      const savedAt = new Date().toISOString();
+      localStorage.setItem(SIGNUP_KEY, JSON.stringify({ name, email, role, savedAt }));
+      const signups = readSignups();
+      signups.unshift({ name, email, role, savedAt, example: false });
+      writeJson(SIGNUPS_KEY, signups.slice(0, 40));
+      go("/account");
       return;
     }
     const tipForm = event.target.closest("[data-tip]");
@@ -1538,15 +2212,76 @@
       const form = new FormData(tipForm);
       const idea = safeText(form.get("idea"), 800);
       if (!idea) return;
-      let tips = [];
-      try { tips = JSON.parse(localStorage.getItem(TIP_KEY) || "[]"); } catch (err) { tips = []; }
+      const tips = readTips();
+      const account = readSignup();
       tips.unshift({
-        name: safeText(form.get("name"), 60),
+        id: "tip-" + Date.now(),
+        example: false,
+        name: safeText(form.get("name"), 60) || (account ? account.name : ""),
         idea,
         savedAt: new Date().toISOString(),
+        status: "pending",
+        accountEmail: account ? account.email : "",
+        fromAccount: Boolean(account),
       });
-      localStorage.setItem(TIP_KEY, JSON.stringify(tips.slice(0, 12)));
+      writeJson(TIP_KEY, tips.slice(0, 40));
       state.tipNotice = "Saved on this device only. This is a test. Harris reads every idea. Nothing was sent.";
+      render();
+      return;
+    }
+    const publishForm = event.target.closest("[data-publish]");
+    if (publishForm) {
+      event.preventDefault();
+      const headline = safeText(publishForm.headline.value, 160);
+      const text = safeText(publishForm.text.value, 4000);
+      const name = safeText(publishForm.name.value, 60);
+      if (!headline || !text) {
+        state.publishNotice = "Add a headline and the story text.";
+        render();
+        return;
+      }
+      try {
+        const photo = await compressPhoto(publishForm.photo.files[0]);
+        const audio = await readFileData(publishForm.audio.files[0], 800000);
+        const video = await readFileData(publishForm.video.files[0], 1200000);
+        const list = readSubmissions();
+        const account = readSignup();
+        list.unshift({
+          id: "story-" + Date.now(),
+          example: false,
+          status: "pending",
+          headline,
+          text,
+          name: name || (account ? account.name : ""),
+          accountEmail: account ? account.email : "",
+          fromAccount: Boolean(account),
+          photo: photo ? photo.data : "",
+          photoName: photo ? photo.name : "",
+          audio: audio ? audio.data : "",
+          audioName: audio ? audio.name : "",
+          video: video ? video.data : "",
+          videoName: video ? video.name : "",
+          createdAt: new Date().toISOString(),
+        });
+        writeJson(SUBMISSIONS_KEY, list.slice(0, 20));
+        state.publishNotice = "Saved on this device only. Harris reviews every submission before anything appears. Nothing was sent anywhere, and nothing is published until he approves it.";
+      } catch (err) {
+        state.publishNotice = err.message || "The story could not be saved on this device.";
+      }
+      render();
+      return;
+    }
+    const smaEditForm = event.target.closest("[data-sma-edit-form]");
+    if (smaEditForm) {
+      event.preventDefault();
+      const form = new FormData(smaEditForm);
+      approveSubmission(smaEditForm.dataset.smaEditForm, {
+        headline: form.get("headline"),
+        text: form.get("text"),
+      });
+      state.smaEditId = "";
+      await load();
+      state.smaNotice = "Story edited and approved. It now appears on the private test site.";
       render();
       return;
     }
@@ -1627,8 +2362,16 @@
     }
   });
 
+  app.addEventListener("change", (event) => {
+    const photoInput = event.target.closest("[data-publish-photo]");
+    if (!photoInput) return;
+    const note = document.querySelector("[data-photo-consent]");
+    if (note) note.hidden = !(photoInput.files && photoInput.files[0]);
+  });
+
   load()
     .then(() => {
+      ensureQueueSeed();
       render();
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
     })
