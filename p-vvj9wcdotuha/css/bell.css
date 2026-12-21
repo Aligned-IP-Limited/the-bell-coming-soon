@@ -152,6 +152,24 @@ img, svg { max-width: 100%; display: block; }
   padding: 18px 28px 10px;
 }
 .masthead-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.editor-photo {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 2px solid var(--acid);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #101014;
+  padding: 0;
+}
+.editor-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
 .btn, .btn-acid, .btn-ghost, .btn-dark {
   border: 0;
   cursor: pointer;
@@ -450,6 +468,11 @@ input[type="file"] { padding: 8px; }
   background: var(--acid);
   color: var(--acid-ink);
   border-color: var(--acid);
+}
+.mobile-tools .editor-photo {
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid var(--acid);
 }
 .mobile-sections {
   display: flex;

@@ -638,7 +638,7 @@
           <a href="/" data-link>${wordmark("md")}</a>
           <div class="masthead-right">
             <a class="btn-ghost" href="/signup" data-link>Sign up</a>
-            <a class="btn-ghost" href="/editor" data-link>Editor</a>
+            <a class="editor-photo" href="/editor" data-link aria-label="Editor"><img src="assets/harris-portrait.jpg" alt=""></a>
             <a class="btn-ghost" href="/apps" data-link>Apps</a>
             <a class="btn-acid" href="/publish" data-link>Publish Your News®</a>
           </div>
@@ -681,7 +681,7 @@
         </div>
         <div class="mobile-tools">
           <a href="/signup" data-link>Sign up</a>
-          <a href="/editor" data-link>Editor</a>
+          <a class="editor-photo" href="/editor" data-link aria-label="Editor"><img src="assets/harris-portrait.jpg" alt=""></a>
           <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
