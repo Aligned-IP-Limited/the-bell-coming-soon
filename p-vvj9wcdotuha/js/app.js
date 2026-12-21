@@ -28,6 +28,10 @@
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
+    concernNotice: "",
+    concernDraft: null,
+    coverIndex: null,
+    coverEndNotice: "",
     footerOpen: {},
   };
 
@@ -66,6 +70,7 @@
   const FOLLOW_KEY = "the-bell-follow-school-v1";
   const ADVERTS_KEY = "the-bell-adverts-v1";
   const DONATIONS_KEY = "the-bell-donations-v1";
+  const CONCERNS_KEY = "the-bell-concerns-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -547,6 +552,7 @@
           `<p class="footer-lead">Advice, the apps, and your own page on this device.</p>
            ${footerLinks([
              ["/support", "Advice and support"],
+             ["/concerns", "Raise a concern"],
              ["/apps", "Download the apps"],
              ["/account", "Open My THE BELL."],
            ])}`
@@ -675,6 +681,7 @@
           ${menuLink("/signup", "Sign up / Register")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
+          ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
           ${menuLink("/apps", "Download the apps")}
           ${menuLink("/ios", "iOS test")}
@@ -1376,14 +1383,39 @@
     }, 2200);
   }
 
-  function renderCover() {
+  function publishedCovers() {
+    const s = state.data.settings;
+    return [
+      {
+        id: "01",
+        issueLabel: s.issueLabel || "Issue 01",
+        week: s.issueWeek || ("week of " + s.issueDate),
+        date: s.issueDate,
+      },
+    ];
+  }
+
+  function coverIndexFromQuery() {
+    const covers = publishedCovers();
+    const wanted = new URLSearchParams(location.search).get("issue") || "";
+    const found = covers.findIndex((cover) => cover.id === wanted || cover.issueLabel.toLowerCase() === wanted.toLowerCase());
+    return found >= 0 ? found : 0;
+  }
+
+  function currentCoverIndex() {
+    const covers = publishedCovers();
+    if (state.coverIndex == null) state.coverIndex = coverIndexFromQuery();
+    if (state.coverIndex < 0 || state.coverIndex >= covers.length) state.coverIndex = 0;
+    return state.coverIndex;
+  }
+
+  function coverSheet(cover) {
     const s = state.data.settings;
     const [a, b, c] = state.data.articles;
-    return `${privacy()}
-      <div class="cover-page">
-        <div class="cover-top"><span>DIGITAL WEEKLY · WEEK OF 25 JANUARY 2027</span><span class="btn-acid">DIGITAL ONLY</span></div>
+    return `<article class="cover-page cover-sheet">
+        <div class="cover-top"><span>DIGITAL WEEKLY · ${esc(cover.week).toUpperCase()}</span><span class="btn-acid">DIGITAL ONLY</span></div>
         <div style="margin:22px 0 8px">${wordmark("xl")}</div>
-        <p class="cover-issue">${esc(s.issueLabel)} · week of ${esc(s.issueDate)}</p>
+        <p class="cover-issue">${esc(cover.issueLabel)} · ${esc(cover.week)}</p>
         <div class="cover-rule"></div>
         <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
@@ -1405,11 +1437,39 @@
           <span>WEBSITE · iOS APP · ANDROID APP</span>
           <span>PRIVATE TEST · NOT A LAUNCH</span>
         </div>
+      </article>`;
+  }
+
+  function renderCover() {
+    const covers = publishedCovers();
+    const index = currentCoverIndex();
+    const current = covers[index];
+    const first = covers[covers.length - 1];
+    const atFirst = index === covers.length - 1;
+    const endNote = state.coverEndNotice || (atFirst ? `${first.issueLabel} is the first cover` : "");
+    return `${privacy()}
+      <div class="cover-viewer" data-cover-viewer>
+        <div class="cover-viewer-bar">
+          <button class="cover-arrow" type="button" data-cover-step="-1" aria-label="Later cover">← Later</button>
+          <div class="cover-viewer-status">
+            <p class="cover-position">${index + 1} of ${covers.length}</p>
+            <p class="cover-position-issue">${esc(current.issueLabel)} · ${esc(current.week)}</p>
+            <p class="cover-viewer-hint">Swipe, or use the arrows, to move between covers. The latest cover opens first.</p>
+          </div>
+          <button class="cover-arrow" type="button" data-cover-step="1" aria-label="Earlier cover">Earlier →</button>
+        </div>
+        <p class="cover-end" data-cover-end ${endNote ? "" : "hidden"}>${esc(endNote)}</p>
+        <div class="cover-viewport">
+          <div class="cover-track" style="transform: translateX(-${index * 100}%)">
+            ${covers.map((cover) => `<div class="cover-slide">${coverSheet(cover)}</div>`).join("")}
+          </div>
+        </div>
         <section class="cover-archive-block">
           <p class="home-support-label">Covers archive</p>
-          <h2>This week's cover</h2>
-          <p>THE BELL. front cover is digital weekly. Later weeks stay as Next cover until that issue is ready.</p>
+          <h2>Published covers</h2>
+          <p>Published covers are listed newest first. Digital only.</p>
           ${coversArchive()}
+          <p class="cover-archive-link"><a class="btn-ghost" href="/covers" data-link>Open the covers archive</a></p>
         </section>
         <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
       </div>
@@ -1417,16 +1477,18 @@
   }
 
   function coversArchive() {
+    const covers = publishedCovers();
     return `<div class="cover-archive">
-      <a class="cover-slot is-current" href="/cover" data-link>
-        <span class="cover-kicker">This week</span>
-        <strong>Issue 01</strong>
-        <span>Week of 25 January 2027</span>
+      ${covers
+        .map(
+          (cover, index) => `<a class="cover-slot ${index === 0 ? "is-current" : ""}" href="/cover" data-link>
+        <span class="cover-kicker">${index === 0 ? "Latest cover" : "Earlier cover"}</span>
+        <strong>${esc(cover.issueLabel)}</strong>
+        <span>${esc(cover.week)}</span>
         <span>Digital only</span>
-      </a>
-      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
-      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
-      <div class="cover-slot is-next"><strong>Next cover</strong><span>Placeholder. No later issue content yet.</span></div>
+      </a>`
+        )
+        .join("")}
     </div>`;
   }
 
@@ -1435,13 +1497,59 @@
     return `<section class="week-cover">
       <p class="home-support-label">This week's cover</p>
       <h2>${esc(s.issueLabel)} · week of ${esc(s.issueDate)}</h2>
-      <p>Digital weekly cover. Digital only.</p>
+      <p>Digital weekly cover. Digital only. The cover viewer opens on the latest cover.</p>
       <div class="week-cover-actions">
         <a class="btn-acid" href="/cover" data-link>Open this week's cover</a>
         <a class="btn-ghost" href="/covers" data-link>Covers archive</a>
       </div>
       ${coversArchive()}
     </section>`;
+  }
+
+  function stepCover(delta) {
+    const covers = publishedCovers();
+    const index = currentCoverIndex();
+    const next = index + delta;
+    if (next < 0) {
+      state.coverEndNotice = "This is the latest cover";
+      render();
+      return;
+    }
+    if (next >= covers.length) {
+      state.coverEndNotice = `${covers[covers.length - 1].issueLabel} is the first cover`;
+      render();
+      return;
+    }
+    state.coverIndex = next;
+    state.coverEndNotice = "";
+    render();
+  }
+
+  function bindCoverViewer() {
+    const viewer = app.querySelector("[data-cover-viewer]");
+    if (!viewer || viewer.dataset.bound === "yes") return;
+    viewer.dataset.bound = "yes";
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    viewer.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target.closest("button, a")) return;
+      startX = event.clientX;
+      startY = event.clientY;
+      tracking = true;
+    });
+    viewer.addEventListener("pointerup", (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+      stepCover(dx < 0 ? 1 : -1);
+    });
+    viewer.addEventListener("pointercancel", () => {
+      tracking = false;
+    });
   }
 
   function pilotSection() {
@@ -1457,7 +1565,7 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Covers archive</h1>
-        <p class="dek">This week's cover is Issue 01, week of 25 January 2027. Digital only.</p>
+        <p class="dek">Published covers, newest first. The latest cover is Issue 01, week of 25 January 2027. Digital only.</p>
         ${adSlot("banner")}
         ${weekCoverSection()}
       </div>${footer()}`;
@@ -2001,6 +2109,20 @@
         status: "pending",
       },
     ],
+    concerns: [
+      {
+        example: true,
+        id: "ex-concern-1",
+        raiser: "pupil",
+        about: "safety",
+        onBehalf: false,
+        what: "EXAMPLE: Sample concern about a pupil's safety or wellbeing for this private test. No real person is named.",
+        when: "Sample date",
+        contact: "",
+        savedAt: "2026-12-20T12:40:00.000Z",
+        status: "new",
+      },
+    ],
     interviews: [
       {
         example: true,
@@ -2050,6 +2172,36 @@
     }
     const interviews = readJson(INTERVIEWS_KEY, null);
     if (!Array.isArray(interviews) || !interviews.length) writeJson(INTERVIEWS_KEY, QUEUE_SEED.interviews);
+    const concerns = readJson(CONCERNS_KEY, null);
+    if (!Array.isArray(concerns) || !concerns.length) writeJson(CONCERNS_KEY, QUEUE_SEED.concerns);
+  }
+
+  function readConcerns() {
+    ensureQueueSeed();
+    const list = readJson(CONCERNS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function concernRaiserLabel(value) {
+    if (value === "pupil") return "Pupil";
+    if (value === "parent") return "Parent or carer";
+    if (value === "adult") return "Trusted adult";
+    if (value === "staff") return "Staff";
+    if (value === "other") return "Other";
+    return value || "";
+  }
+
+  function concernAboutLabel(value) {
+    if (value === "safety") return "A pupil's safety or wellbeing";
+    if (value === "staff") return "Teachers or school staff";
+    if (value === "police") return "Police";
+    return value || "";
+  }
+
+  function concernStatusLabel(status) {
+    if (status === "reviewing") return "Reviewing";
+    if (status === "closed") return "Closed";
+    return "New";
   }
 
   function readInterviews() {
@@ -2334,6 +2486,8 @@
     const signups = readSignups();
     const interviews = readInterviews();
     const pendingInterviews = interviews.filter((item) => item.status === "pending");
+    const concerns = readConcerns();
+    const newConcerns = concerns.filter((item) => item.status === "new");
     const tab = state.smaTab;
     const tabs = [
       ["stories", "Stories", pendingStories.length],
@@ -2341,6 +2495,7 @@
       ["tips", "Tips", pendingTips.length],
       ["signups", "Sign-ups", signups.length],
       ["interviews", "Interviews", pendingInterviews.length],
+      ["concerns", "Concerns", newConcerns.length],
     ];
     let panel = "";
     if (tab === "stories") {
@@ -2432,6 +2587,32 @@
             )
             .join("")
         : `<p class="muted">No sign-ups yet.</p>`;
+    } else if (tab === "concerns") {
+      panel = `<p>Concerns are private. They are never published in THE BELL. Every concern is recorded with the date and time it was raised, taken seriously, and reviewed. This queue is separate from tips.</p>
+        ${
+          concerns.length
+            ? concerns
+                .map(
+                  (item) => `<article class="queue-item sma-item">
+                    <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(concernStatusLabel(item.status)).toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
+                    <h3>${esc(concernAboutLabel(item.about))}</h3>
+                    <p>${esc(item.what)}</p>
+                    <p class="meta">Recorded ${esc(formatWhen(item.savedAt))}</p>
+                    <p class="meta">Raised by ${esc(concernRaiserLabel(item.raiser))}${item.onBehalf ? " · on behalf of a pupil" : ""} · ${esc(item.when || "When not given")}</p>
+                    <p class="meta">${item.contact ? "Contact: " + esc(item.contact) : "Raised anonymously. No name or contact given."}</p>
+                    ${
+                      item.status === "closed"
+                        ? `<p class="meta">Closed. This concern stays private and is never published.</p>`
+                        : `<div class="queue-actions">
+                            ${item.status === "new" ? `<button class="btn-acid" type="button" data-concern-action="reviewing" data-id="${esc(item.id)}">Mark reviewing</button>` : ""}
+                            <button class="btn-ghost" type="button" data-concern-action="closed" data-id="${esc(item.id)}">Close</button>
+                          </div>`
+                    }
+                  </article>`
+                )
+                .join("")
+            : `<p class="muted">No concerns yet.</p>`
+        }`;
     } else {
       panel = interviews.length
         ? interviews
@@ -2486,7 +2667,7 @@
           </div>
           <p class="meta">Private editor app for this test</p>
         </header>
-        <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups and interview requests stay on this device. Nothing is sent anywhere.</p>
+        <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups, interview requests and concerns stay on this device. Nothing is sent anywhere.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
           <p>iPhone: open this SMA page in Safari, tap Share, then tap Add to Home Screen.</p>
@@ -2884,6 +3065,66 @@
       </div>${footer()}`;
   }
 
+  function renderConcerns() {
+    const draft = state.concernDraft || {};
+    return `${privacy()}${desktopChrome("concerns")}${mobileChrome()}
+      <div class="page concerns-page">
+        <p class="support-kicker">Safeguarding</p>
+        <h1 class="page-title">Raise a concern</h1>
+        <p class="dek">A safeguarding route for pupils, parents and carers, trusted adults, and staff. A young person who raises a concern will be listened to.</p>
+        <section class="concern-emergency">
+          <h2>If someone is in danger</h2>
+          <p>Call 999 now. You can also contact an adult you trust, or Childline on 0800 1111.</p>
+          <div class="concern-emergency-actions">
+            <a class="concern-emergency-btn" href="tel:999">Call 999</a>
+            <a class="concern-emergency-btn" href="tel:08001111">Childline 0800 1111</a>
+          </div>
+          <p><a href="/support" data-link>Need advice? Talk to someone</a></p>
+        </section>
+        ${adSlot("banner")}
+        <section class="concern-private">
+          <h2>Taken seriously, and never published</h2>
+          <p>You can raise a concern about a pupil's safety or wellbeing, including abuse, about teachers or other school staff, or about the police.</p>
+          <p>Every concern is recorded with the date and time it was raised. Every concern is taken seriously and reviewed by the editor.</p>
+          <p>A young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
+          <p>Concerns are private. They are never published in THE BELL. You can raise a concern anonymously, without giving a name.</p>
+          <p>This is a private test. The concern stays on this device only. Nothing is emailed or sent anywhere.</p>
+        </section>
+        <section class="concern-routes">
+          <h2>Other routes</h2>
+          <p>A concern about a pupil's safety, or about school staff, can also be raised with the school, and then with the local council.</p>
+          <p>A complaint about Police Scotland can be made to Police Scotland, and then to the Police Investigations &amp; Review Commissioner (PIRC).</p>
+        </section>
+        <form class="form-card" data-concern>
+          <h3>CONCERN FORM</h3>
+          <fieldset class="role-set">
+            <legend>Who is raising this concern?</legend>
+            <label class="role-option"><input type="radio" name="raiser" value="pupil" ${draft.raiser === "pupil" ? "checked" : ""} required> Pupil</label>
+            <label class="role-option"><input type="radio" name="raiser" value="parent" ${draft.raiser === "parent" ? "checked" : ""}> Parent or carer</label>
+            <label class="role-option"><input type="radio" name="raiser" value="adult" ${draft.raiser === "adult" ? "checked" : ""}> Trusted adult</label>
+            <label class="role-option"><input type="radio" name="raiser" value="staff" ${draft.raiser === "staff" ? "checked" : ""}> Staff</label>
+            <label class="role-option"><input type="radio" name="raiser" value="other" ${draft.raiser === "other" ? "checked" : ""}> Other</label>
+          </fieldset>
+          <label class="role-option"><input type="checkbox" name="onBehalf" value="yes" ${draft.onBehalf ? "checked" : ""}> I am raising this on behalf of a pupil</label>
+          <fieldset class="role-set">
+            <legend>What is the concern about?</legend>
+            <label class="role-option"><input type="radio" name="about" value="safety" ${draft.about === "safety" ? "checked" : ""} required> A pupil's safety or wellbeing, including abuse</label>
+            <label class="role-option"><input type="radio" name="about" value="staff" ${draft.about === "staff" ? "checked" : ""}> Teachers or school staff</label>
+            <label class="role-option"><input type="radio" name="about" value="police" ${draft.about === "police" ? "checked" : ""}> Police</label>
+          </fieldset>
+          <label>What happened?</label>
+          <textarea name="what" maxlength="2000" required placeholder="Say what happened. You do not have to give a name.">${esc(draft.what || "")}</textarea>
+          <label>When did it happen?</label>
+          <input name="when" maxlength="80" required placeholder="A date, or roughly when" value="${esc(draft.when || "")}">
+          <label>Contact, if you want a reply</label>
+          <input name="contact" maxlength="120" placeholder="Optional. You can leave this blank." value="${esc(draft.contact || "")}">
+          <p class="meta">You can raise this concern anonymously. A name is not required.</p>
+          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p class="notice">${esc(state.concernNotice)}</p>
+        </form>
+      </div>${footer()}`;
+  }
+
   function renderSupport() {
     return `${privacy()}${desktopChrome("support")}${mobileChrome()}
       <div class="page support-page">
@@ -2893,6 +3134,12 @@
         ${adSlot("banner")}
         <p class="support-adult">You can also talk to a parent, carer, teacher or another trusted adult.</p>
         <p class="support-999">If you or someone else is in immediate danger, call <a href="tel:999">999</a>.</p>
+        <section class="concern-link-card">
+          <p class="home-support-label">Confidential</p>
+          <h2>Raise a concern</h2>
+          <p>Raise a concern about a pupil's safety or wellbeing, including abuse, about teachers or other school staff, or about the police. A young person who raises a concern will be listened to. Concerns are never published in THE BELL.</p>
+          <p><a class="btn-acid" href="/concerns" data-link>Raise a concern</a></p>
+        </section>
         <div class="support-list">
           ${supportService(
             "Childline",
@@ -2944,7 +3191,8 @@
       privacy: {
         title: "Privacy",
         body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
-          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow, advert bookings and donation details stay on this device only. No password is collected. The advert and donation checkouts are demonstrations and do not take a payment.</p>
+          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, concerns, a school follow, advert bookings and donation details stay on this device only. No password is collected. The advert and donation checkouts are demonstrations and do not take a payment.</p>
+          <p>Concerns raised in this test are private. They are never published in THE BELL.</p>
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
@@ -2960,7 +3208,7 @@
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow, advert bookings and donation details.</p>
+        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, concerns, a school follow, advert bookings and donation details.</p>
           <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
           <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
       },
@@ -3014,6 +3262,7 @@
     else if (path === "/sma") app.innerHTML = renderSma();
     else if (path === "/account") app.innerHTML = renderAccount();
     else if (path === "/support") app.innerHTML = renderSupport();
+    else if (path === "/concerns") app.innerHTML = renderConcerns();
     else if (path === "/school") app.innerHTML = renderSchool();
     else if (path === "/interview") app.innerHTML = renderInterview();
     else if (path === "/advertise") app.innerHTML = renderAdvertise();
@@ -3022,6 +3271,7 @@
     else app.innerHTML = renderHome();
     rewriteLinks();
     showAwardPlaceholders();
+    bindCoverViewer();
   }
 
   app.addEventListener("click", async (event) => {
@@ -3029,6 +3279,11 @@
     if (link) {
       event.preventDefault();
       go(link.getAttribute("href"));
+      return;
+    }
+    const coverStep = event.target.closest("[data-cover-step]");
+    if (coverStep) {
+      stepCover(Number(coverStep.dataset.coverStep) || 0);
       return;
     }
     const footerFoldBtn = event.target.closest("[data-footer-fold]");
@@ -3287,6 +3542,19 @@
       render();
       return;
     }
+    const concernAction = event.target.closest("[data-concern-action]");
+    if (concernAction) {
+      const concerns = readConcerns();
+      const item = concerns.find((entry) => entry.id === concernAction.dataset.id);
+      if (item) {
+        item.status = concernAction.dataset.concernAction === "closed" ? "closed" : "reviewing";
+        item.reviewedAt = new Date().toISOString();
+        writeJson(CONCERNS_KEY, concerns);
+      }
+      state.smaNotice = concernAction.dataset.concernAction === "closed" ? "Concern closed. It stays private and is never published." : "Concern marked reviewing.";
+      render();
+      return;
+    }
     const tipAction = event.target.closest("[data-tip-action]");
     if (tipAction) {
       const tips = readTips();
@@ -3395,6 +3663,42 @@
       writeJson(SIGNUPS_KEY, signups.slice(0, 40));
       state.signupDraft = null;
       go("/account");
+      return;
+    }
+    const concernForm = event.target.closest("[data-concern]");
+    if (concernForm) {
+      event.preventDefault();
+      const form = new FormData(concernForm);
+      const raiser = safeText(form.get("raiser"), 20);
+      const about = safeText(form.get("about"), 20);
+      const what = safeText(form.get("what"), 2000);
+      const when = safeText(form.get("when"), 80);
+      const contact = safeText(form.get("contact"), 120);
+      const onBehalf = form.get("onBehalf") === "yes";
+      state.concernDraft = { raiser, about, what, when, contact, onBehalf };
+      if (!["pupil", "parent", "adult", "staff", "other"].includes(raiser) || !["safety", "staff", "police"].includes(about) || !what || !when) {
+        state.concernNotice = "Say who is raising the concern, what it is about, what happened, and when.";
+        render();
+        return;
+      }
+      const savedAt = new Date().toISOString();
+      const concerns = readConcerns();
+      concerns.unshift({
+        id: "concern-" + Date.now(),
+        example: false,
+        raiser,
+        about,
+        onBehalf,
+        what,
+        when,
+        contact,
+        savedAt,
+        status: "new",
+      });
+      writeJson(CONCERNS_KEY, concerns.slice(0, 40));
+      state.concernDraft = null;
+      state.concernNotice = "Recorded " + formatWhen(savedAt) + ". Saved on this device only. This concern is private, will never be published in THE BELL., and will be reviewed by the editor. Nothing was emailed or sent anywhere.";
+      render();
       return;
     }
     const tipForm = event.target.closest("[data-tip]");
@@ -3709,6 +4013,14 @@
     const otherBox = document.querySelector("[data-role-other]");
     if (yearBox) yearBox.hidden = roleInput.value !== "pupil";
     if (otherBox) otherBox.hidden = roleInput.value !== "other";
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!state.data || (document.body.dataset.page || "") !== "cover") return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.target && event.target.closest && event.target.closest("input, textarea, select")) return;
+    event.preventDefault();
+    stepCover(event.key === "ArrowRight" ? 1 : -1);
   });
 
   load()
