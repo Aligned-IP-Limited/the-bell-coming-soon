@@ -1856,8 +1856,22 @@ html.reduce-motion *::after {
 .school-page { max-width: 760px; }
 .school-hero { margin-top: 0; }
 .school-mark { margin-bottom: 12px; }
-.school-hero-art { margin: 0 0 14px; }
-.school-hero-art svg { width: 100%; max-width: 280px; height: auto; }
+.school-hero-art { margin: 0 -16px 14px; }
+.school-hero-art img,
+.school-home-photo {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--acid);
+  background: #0A0A0C;
+}
+.school-hero-art figcaption {
+  margin: 8px 16px 0;
+  color: #d8d8de;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.school-home-photo { margin: -18px -16px 14px; width: calc(100% + 32px); }
 .school-place {
   margin: 0 0 12px;
   color: var(--acid);

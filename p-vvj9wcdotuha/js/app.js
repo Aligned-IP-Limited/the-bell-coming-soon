@@ -1728,6 +1728,7 @@
 
   function schoolHomeCard() {
     return `<a class="school-home-card" href="/school" data-link>
+      <img class="school-home-photo" src="assets/school-profile.jpg" alt="Paisley Grammar School, external view of the main entrance.">
       <p class="home-support-label">School profile</p>
       <h2>Paisley Grammar School</h2>
       <p>Paisley. Stories, clubs and interview requests for this private test.</p>
@@ -2918,15 +2919,10 @@
       <div class="page school-page">
         <section class="school-hero">
           <div class="school-mark">${wordmark("md")}</div>
-          <div class="school-hero-art" aria-hidden="true">
-            <svg viewBox="0 0 220 140">
-              <rect x="18" y="46" width="184" height="78" fill="#15151a" stroke="#E6FF00" stroke-width="4"/>
-              <rect x="92" y="78" width="36" height="46" fill="#E6FF00"/>
-              <rect x="36" y="64" width="28" height="22" fill="#ffffff"/>
-              <rect x="156" y="64" width="28" height="22" fill="#ffffff"/>
-              <polygon points="110,16 196,50 24,50" fill="#E6FF00"/>
-            </svg>
-          </div>
+          <figure class="school-hero-art">
+            <img src="assets/school-profile.jpg" alt="Paisley Grammar School, external view of the main entrance.">
+            <figcaption>External view of the main entrance</figcaption>
+          </figure>
           <p class="support-kicker">School profile</p>
           <h1 class="support-title">Paisley Grammar School</h1>
           <p class="school-place">Paisley</p>
