@@ -2210,6 +2210,10 @@ html.reduce-motion *::after {
 .support-seemis input[type="file"] {
   padding: 8px;
 }
+.support-seemis input[type="date"] {
+  color-scheme: dark;
+  min-height: 44px;
+}
 .correction-files {
   list-style: none;
   margin: 10px 0 0;

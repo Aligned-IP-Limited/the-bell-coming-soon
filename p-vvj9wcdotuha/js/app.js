@@ -3714,6 +3714,22 @@
   ];
   const SEEMIS_TO = "dataprotection@renfrewshire.gov.uk";
   const SEEMIS_SUBJECT = "Request for school records – subject access request";
+  const BIRTH_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  function formatBirthDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!match) return "";
+    const month = BIRTH_MONTHS[Number(match[2]) - 1];
+    if (!month) return "";
+    return Number(match[3]) + " " + month + " " + match[1];
+  }
+
+  function pupilDetailLines(draft) {
+    return [
+      "Pupil's date of birth: " + formatBirthDate(draft.dateOfBirth),
+      "Pupil's address: " + draft.address,
+    ];
+  }
 
   function seemisMessage(draft) {
     const name = draft.name;
@@ -3761,6 +3777,7 @@
     );
     if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
     bodyLines.push(
+      ...pupilDetailLines(draft),
       "School: Paisley Grammar School",
       "Year group: " + (yearGroup || "Not given"),
       "Contact email: " + email,
@@ -3800,6 +3817,8 @@
       name: draft.name || "",
       role: draft.role || "",
       pupilName: draft.pupilName || "",
+      dateOfBirth: draft.dateOfBirth || "",
+      address: draft.address || "",
       yearGroup: draft.yearGroup || "",
       email: draft.email || "",
       want: Array.isArray(draft.want) ? draft.want : [],
@@ -3838,6 +3857,8 @@
       name: draft.name || "",
       role: draft.role || "",
       pupilName: draft.pupilName || "",
+      dateOfBirth: draft.dateOfBirth || "",
+      address: draft.address || "",
       yearGroup: draft.yearGroup || "",
       email: draft.email || "",
       inaccurate: draft.inaccurate || "",
@@ -3855,6 +3876,8 @@
       name: safeText(data.get("name"), 80),
       role: safeText(data.get("role"), 20),
       pupilName: safeText(data.get("pupilName"), 80),
+      dateOfBirth: safeText(data.get("dateOfBirth"), 10),
+      address: safeText(data.get("address"), 300),
       yearGroup: safeText(data.get("yearGroup"), 20),
       email: safeText(data.get("email"), 120),
       want: data.getAll("want").map((value) => safeText(value, 20)).filter((value) => SEEMIS_WANT.some(([id]) => id === value)),
@@ -3869,6 +3892,8 @@
       name: safeText(data.get("name"), 80),
       role: safeText(data.get("role"), 20),
       pupilName: safeText(data.get("pupilName"), 80),
+      dateOfBirth: safeText(data.get("dateOfBirth"), 10),
+      address: safeText(data.get("address"), 300),
       yearGroup: safeText(data.get("yearGroup"), 20),
       email: safeText(data.get("email"), 120),
       inaccurate: safeText(data.get("inaccurate"), 2000),
@@ -3934,6 +3959,7 @@
     );
     if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
     bodyLines.push(
+      ...pupilDetailLines(draft),
       "School: Paisley Grammar School",
       "Year group: " + (yearGroup || "Not given"),
       "Contact email: " + email,
@@ -4080,6 +4106,10 @@
             </fieldset>
             <label>Pupil's name (if you are a parent or carer)</label>
             <input name="pupilName" maxlength="80" value="${esc(draft.pupilName || "")}">
+            <label>Pupil's date of birth</label>
+            <input name="dateOfBirth" type="date" value="${esc(draft.dateOfBirth || "")}">
+            <label>Pupil's address</label>
+            <textarea name="address" maxlength="300">${esc(draft.address || "")}</textarea>
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(draft.yearGroup || "")}">
             <label>Your email</label>
@@ -4117,6 +4147,10 @@
             </fieldset>
             <label>Pupil's name (if you are a parent or carer)</label>
             <input name="pupilName" maxlength="80" value="${esc(correction.pupilName)}">
+            <label>Pupil's date of birth</label>
+            <input name="dateOfBirth" type="date" value="${esc(correction.dateOfBirth)}">
+            <label>Pupil's address</label>
+            <textarea name="address" maxlength="300">${esc(correction.address)}</textarea>
             <label>Year group (optional)</label>
             <input name="yearGroup" maxlength="20" value="${esc(correction.yearGroup)}">
             <label>Your email</label>
@@ -4921,17 +4955,21 @@
       const name = safeText(form.get("name"), 80);
       const role = safeText(form.get("role"), 20);
       const pupilName = safeText(form.get("pupilName"), 80);
+      const dateOfBirth = safeText(form.get("dateOfBirth"), 10);
+      const address = safeText(form.get("address"), 300);
       const yearGroup = safeText(form.get("yearGroup"), 20);
       const email = safeText(form.get("email"), 120);
       const want = form.getAll("want").map((value) => safeText(value, 20)).filter((value) => SEEMIS_WANT.some(([id]) => id === value));
       let how = form.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
       if (how.includes("noEmail") && how.includes("byEmail")) how = how.filter((value) => value !== "noEmail");
       const otherText = safeText(form.get("otherText"), 500);
-      state.seemisDraft = { name, role, pupilName, yearGroup, email, want, how, otherText };
+      state.seemisDraft = { name, role, pupilName, dateOfBirth, address, yearGroup, email, want, how, otherText };
       const missing = [];
       if (!name) missing.push("your name");
       if (!["pupil", "parent"].includes(role)) missing.push("whether you are a pupil or a parent or carer");
       if (role === "parent" && !pupilName) missing.push("the pupil's name");
+      if (!formatBirthDate(dateOfBirth)) missing.push("the pupil's date of birth");
+      if (!address) missing.push("the pupil's address");
       if (!email) missing.push("your email");
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("a valid email");
       if (!want.length) missing.push("what you would like");
@@ -4959,6 +4997,8 @@
       if (!draft.name) missing.push("your name");
       if (!["pupil", "parent"].includes(draft.role)) missing.push("whether you are a pupil or a parent or carer");
       if (draft.role === "parent" && !draft.pupilName) missing.push("the pupil's name");
+      if (!formatBirthDate(draft.dateOfBirth)) missing.push("the pupil's date of birth");
+      if (!draft.address) missing.push("the pupil's address");
       if (!draft.email) missing.push("your email");
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) missing.push("a valid email");
       if (!draft.inaccurate) missing.push("what information is inaccurate");
