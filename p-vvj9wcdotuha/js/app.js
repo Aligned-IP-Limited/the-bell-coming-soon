@@ -342,19 +342,21 @@
 
   function socialIcon(name, path) {
     return `<span class="social-icon" role="img" aria-label="${name}, coming soon">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>
+      <span class="social-icon-mark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg></span>
+      <span class="social-icon-name">${name}</span>
     </span>`;
   }
 
   function socialRow() {
     return `<div class="social-row">
+      <p class="social-follow">Follow us:</p>
       <div class="social-icons">
-        ${socialIcon("TikTok", `<path d="M14 4v9.2a3.4 3.4 0 1 1-2.4-3.25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 7.2c1.1 1.5 2.6 2.4 4.4 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`)}
-        ${socialIcon("Facebook", `<path d="M14 8h2.2V5.2H14c-2.2 0-3.6 1.5-3.6 3.8V11H8.2v2.8h2.2V20h3V13.8h2.3L16.2 11H13.4V9.2c0-.7.3-1.2.6-1.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`)}
-        ${socialIcon("Instagram", `<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.6" cy="7.4" r="0.9" fill="currentColor"/>`)}
-        ${socialIcon("YouTube", `<rect x="3.2" y="6.4" width="17.6" height="11.2" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 9.4v5.2L15.2 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`)}
+        ${socialIcon("Facebook", `<path d="M14.2 8.2h2.1V5.4h-2.1c-2.3 0-3.8 1.6-3.8 4v1.8H8.2v2.9h2.2V20h3.1v-5.9h2.4l.5-2.9h-2.9V9.6c0-.8.3-1.4.7-1.4z" fill="currentColor"/>`)}
+        ${socialIcon("Instagram", `<rect x="4" y="4" width="16" height="16" rx="4.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16.7" cy="7.3" r="1" fill="currentColor"/>`)}
+        ${socialIcon("YouTube", `<rect x="3" y="6.2" width="18" height="11.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 9.2v5.6L15.4 12z" fill="currentColor"/>`)}
+        ${socialIcon("TikTok", `<path d="M14.2 4.2v9.4a3.5 3.5 0 1 1-2.5-3.35" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14.2 7.4c1.15 1.55 2.7 2.45 4.5 2.65" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`)}
       </div>
-      <span class="social-soon">Coming soon</span>
+      <p class="social-soon">Coming soon</p>
     </div>`;
   }
 
