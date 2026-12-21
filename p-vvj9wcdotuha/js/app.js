@@ -3611,6 +3611,23 @@
             "youngminds.org.uk"
           )}
         </div>
+        <section class="support-mental">
+          <h2>Mental health support and dealing with stress</h2>
+          <p>It is normal to feel stressed at times, for example before exams, with schoolwork, friendships or things at home. Looking after your mental health matters, and asking for help is a strong thing to do.</p>
+          <h3>Tips for dealing with stress</h3>
+          <ul>
+            <li>Talk to someone you trust, such as a parent, carer, teacher, friend or school counsellor.</li>
+            <li>Take breaks. Step away from screens and schoolwork for a few minutes.</li>
+            <li>Try slow breathing: breathe in for four counts, hold for four, and breathe out for six.</li>
+            <li>Keep a routine with regular sleep, meals and some time outdoors.</li>
+            <li>Move your body, even a short walk can help.</li>
+            <li>Break big tasks into smaller steps and start with the easiest one.</li>
+            <li>Write down what is worrying you, or what you are grateful for.</li>
+            <li>Be kind to yourself. You do not have to manage everything at once.</li>
+          </ul>
+          <h3>Where to get support</h3>
+          <p>If stress or low mood is not going away, or it is affecting your sleep, eating or daily life, speak to a trusted adult or your GP. You can also contact the support services listed above. If you or someone else is in immediate danger, call <a href="tel:999">999</a>.</p>
+        </section>
         <p class="support-note">This page does not collect messages. THE BELL. is a school magazine, not a counselling service.</p>
       </div>${footer()}`;
   }

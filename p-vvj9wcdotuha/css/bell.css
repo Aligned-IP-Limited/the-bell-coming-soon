@@ -1505,6 +1505,7 @@ html.reduce-motion *::after {
   .page-title { font-size: 32px; }
   .support-title { font-size: 36px; }
   .support-service h2 { font-size: 24px; }
+  .support-mental h2 { font-size: 24px; }
   .home-support h2 { font-size: 24px; }
   .tip-box h3 { font-size: 22px; }
   .watch-stage, .watch-thumb-art, .watch-frame { min-height: 188px; }
@@ -2050,6 +2051,47 @@ html.reduce-motion *::after {
   color: var(--white);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.support-mental {
+  border: 1px solid rgba(230, 255, 0, 0.45);
+  border-top: 4px solid var(--acid);
+  border-left: 4px solid var(--acid);
+  background: #0a0a0c;
+  padding: 18px 16px 8px;
+  margin: 18px 0 0;
+  color: #ffffff;
+}
+.support-mental h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.05;
+  margin: 0 0 12px;
+  color: #ffffff;
+}
+.support-mental h3 {
+  margin: 16px 0 8px;
+  color: var(--acid);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.support-mental p,
+.support-mental li {
+  margin: 0 0 10px;
+  color: #ececf1;
+  line-height: 1.45;
+}
+.support-mental ul {
+  margin: 0;
+  padding: 0 0 0 1.15em;
+}
+.support-mental li::marker { color: var(--acid); }
+.support-mental a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .support-note {
   margin: 18px 0 0;
