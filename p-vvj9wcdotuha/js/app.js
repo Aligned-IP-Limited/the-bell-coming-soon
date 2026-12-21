@@ -13,6 +13,7 @@
     reelPaused: false,
     articleVideoPlaying: false,
     publishNotice: "",
+    signupDraft: null,
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
@@ -1243,31 +1244,57 @@
     </section>`;
   }
 
+  function signupNameParts(saved) {
+    if (!saved) return { firstName: "", surname: "" };
+    if (saved.firstName || saved.surname) return { firstName: saved.firstName || "", surname: saved.surname || "" };
+    const parts = String(saved.name || "").trim().split(/\s+/);
+    return { firstName: parts[0] || "", surname: parts.slice(1).join(" ") };
+  }
+
   function renderSignup() {
     const saved = readSignup();
-    const role = saved && saved.role ? saved.role : "";
+    const draft = state.signupDraft || saved || {};
+    const names = signupNameParts(draft);
+    const role = draft.role || "";
+    const yearGroup = draft.yearGroup || "";
     return `${privacy()}${desktopChrome("signup")}${mobileChrome()}
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Sign up / Register</h1>
         <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only. No password is collected.</p>
         <form class="form-card" data-signup>
-          <label>Name</label>
-          <input name="name" maxlength="60" required placeholder="Sample name" value="${esc(saved && saved.name ? saved.name : "")}">
+          <label>First name</label>
+          <input name="firstName" maxlength="40" required placeholder="First name" value="${esc(names.firstName)}">
+          <label>Surname</label>
+          <input name="surname" maxlength="40" required placeholder="Surname" value="${esc(names.surname)}">
           <label>Email</label>
-          <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(saved && saved.email ? saved.email : "")}">
+          <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
+          <label>School</label>
+          <input name="school" maxlength="80" required placeholder="Paisley Grammar School" value="${esc(draft.school || "")}">
           <fieldset class="role-set">
             <legend>I am a</legend>
-            <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required> Pupil</label>
-            <label class="role-option"><input type="radio" name="role" value="parent" ${role === "parent" ? "checked" : ""}> Parent</label>
-            <label class="role-option"><input type="radio" name="role" value="staff" ${role === "staff" ? "checked" : ""}> Staff</label>
+            <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required data-signup-role> Pupil</label>
+            <label class="role-option"><input type="radio" name="role" value="parent" ${role === "parent" ? "checked" : ""} data-signup-role> Parent / guardian / caregiver</label>
+            <label class="role-option"><input type="radio" name="role" value="staff" ${role === "staff" ? "checked" : ""} data-signup-role> Staff</label>
+            <label class="role-option"><input type="radio" name="role" value="other" ${role === "other" ? "checked" : ""} data-signup-role> Other</label>
           </fieldset>
+          <div data-year-group ${role === "pupil" ? "" : "hidden"}>
+            <label>Year group</label>
+            <select name="yearGroup">
+              <option value="">Choose a year group</option>
+              ${["S1", "S2", "S3", "S4", "S5", "S6"].map((year) => `<option value="${year}" ${yearGroup === year ? "selected" : ""}>${year}</option>`).join("")}
+            </select>
+          </div>
+          <div data-role-other ${role === "other" ? "" : "hidden"}>
+            <label>Please specify</label>
+            <input name="roleOther" maxlength="80" placeholder="Please specify" value="${esc(draft.roleOther || "")}">
+          </div>
           <p><button class="btn-acid" type="submit">Save on this device</button></p>
           <p class="notice" data-signup-notice>${esc(state.signupNotice)}</p>
         </form>
         ${
           saved
-            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(saved.role)}</p><p class="meta">This test registration was not sent anywhere. No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
+            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(roleLabel(saved.role))}</p><p class="meta">This test registration was not sent anywhere. No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
             : ""
         }
         <p><a href="/apps" data-link>Download the apps</a></p>
@@ -1685,11 +1712,24 @@
     return Array.isArray(list) ? list : [];
   }
 
-  function roleLabel(role) {
+  function roleLabel(role, roleOther) {
     if (role === "pupil") return "Pupil";
-    if (role === "parent") return "Parent";
+    if (role === "parent") return "Parent / guardian / caregiver";
     if (role === "staff") return "Staff";
+    if (role === "other") return roleOther ? "Other · " + roleOther : "Other";
     return role || "";
+  }
+
+  function accountDetails(account) {
+    const names = signupNameParts(account);
+    return `
+      <p><strong>${esc(account.name || (names.firstName + " " + names.surname).trim())}</strong></p>
+      <p>First name: ${esc(names.firstName || "Not given")}</p>
+      <p>Surname: ${esc(names.surname || "Not given")}</p>
+      <p>Email: ${esc(account.email || "")}</p>
+      <p>School: ${esc(account.school || "Not given")}</p>
+      <p>I am a: ${esc(roleLabel(account.role, account.roleOther))}</p>
+      ${account.role === "pupil" ? `<p>Year group: ${esc(account.yearGroup || "Not given")}</p>` : ""}`;
   }
 
   function statusLabel(status) {
@@ -1729,8 +1769,7 @@
         <p class="dek">This is a private test. Your portal stays on this device only. Nothing is sent anywhere, and no password is collected.</p>
         <div class="rule-box">
           <h3>YOUR ACCOUNT</h3>
-          <p><strong>${esc(account.name)}</strong></p>
-          <p>${esc(roleLabel(account.role))}</p>
+          ${accountDetails(account)}
           <p class="meta">Harris still approves every story, comment and tip before anything is treated as approved.</p>
         </div>
         <section class="portal-block">
@@ -1994,7 +2033,7 @@
               (signup) => `<div class="queue-item">
                 <div class="status-pending">${signup.example ? "EXAMPLE" : "SIGN-UP"}</div>
                 <p><strong>${esc(signup.name)}</strong></p>
-                <p class="meta">${esc(signup.email)} · ${esc(signup.role)} · ${esc(formatWhen(signup.savedAt))}</p>
+                <p class="meta">${esc(signup.email)} · ${esc(roleLabel(signup.role, signup.roleOther))}${signup.school ? " · " + esc(signup.school) : ""}${signup.yearGroup ? " · " + esc(signup.yearGroup) : ""} · ${esc(formatWhen(signup.savedAt))}</p>
               </div>`
             )
             .join("")
@@ -2361,19 +2400,47 @@
     if (signupForm) {
       event.preventDefault();
       const form = new FormData(signupForm);
-      const name = safeText(form.get("name"), 60);
+      const firstName = safeText(form.get("firstName"), 40);
+      const surname = safeText(form.get("surname"), 40);
       const email = safeText(form.get("email"), 120);
+      const school = safeText(form.get("school"), 80);
       const role = safeText(form.get("role"), 20);
-      if (!name || !email || !["pupil", "parent", "staff"].includes(role)) {
-        state.signupNotice = "Add a name, an email, and whether you are a pupil, parent or staff.";
+      const yearGroup = safeText(form.get("yearGroup"), 4);
+      const roleOther = safeText(form.get("roleOther"), 80);
+      const name = (firstName + " " + surname).trim();
+      state.signupDraft = { firstName, surname, email, school, role, yearGroup, roleOther, name };
+      if (!firstName || !surname || !email || !school || !["pupil", "parent", "staff", "other"].includes(role)) {
+        state.signupNotice = "Add a first name, surname, email, school, and whether you are a pupil, parent / guardian / caregiver, staff, or other.";
+        render();
+        return;
+      }
+      if (role === "pupil" && !["S1", "S2", "S3", "S4", "S5", "S6"].includes(yearGroup)) {
+        state.signupNotice = "Choose a year group.";
+        render();
+        return;
+      }
+      if (role === "other" && !roleOther) {
+        state.signupNotice = "Please specify.";
         render();
         return;
       }
       const savedAt = new Date().toISOString();
-      localStorage.setItem(SIGNUP_KEY, JSON.stringify({ name, email, role, savedAt }));
+      const record = {
+        firstName,
+        surname,
+        name,
+        email,
+        school,
+        role,
+        yearGroup: role === "pupil" ? yearGroup : "",
+        roleOther: role === "other" ? roleOther : "",
+        savedAt,
+      };
+      localStorage.setItem(SIGNUP_KEY, JSON.stringify(record));
       const signups = readSignups();
-      signups.unshift({ name, email, role, savedAt, example: false });
+      signups.unshift({ ...record, example: false });
       writeJson(SIGNUPS_KEY, signups.slice(0, 40));
+      state.signupDraft = null;
       go("/account");
       return;
     }
@@ -2535,9 +2602,17 @@
 
   app.addEventListener("change", (event) => {
     const photoInput = event.target.closest("[data-publish-photo]");
-    if (!photoInput) return;
-    const note = document.querySelector("[data-photo-consent]");
-    if (note) note.hidden = !(photoInput.files && photoInput.files[0]);
+    if (photoInput) {
+      const note = document.querySelector("[data-photo-consent]");
+      if (note) note.hidden = !(photoInput.files && photoInput.files[0]);
+      return;
+    }
+    const roleInput = event.target.closest("[data-signup-role]");
+    if (!roleInput) return;
+    const yearBox = document.querySelector("[data-year-group]");
+    const otherBox = document.querySelector("[data-role-other]");
+    if (yearBox) yearBox.hidden = roleInput.value !== "pupil";
+    if (otherBox) otherBox.hidden = roleInput.value !== "other";
   });
 
   load()
