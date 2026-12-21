@@ -2567,3 +2567,15 @@ input:focus, textarea:focus, select:focus {
 .harris-tips li { margin: 0 0 10px; line-height: 1.45; }
 .harris-story .magazine-hero figcaption { padding-left: 28px; }
 .harris-story .label-chip { display: inline-block; }
+.harris-classroom {
+  margin: 8px 0 18px;
+  padding: 4px 0 4px 16px;
+  border-left: 4px solid var(--acid);
+}
+.harris-classroom h2 { margin-top: 8px; }
+.harris-classroom p {
+  margin: 0 0 12px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #ececf1;
+}

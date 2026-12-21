@@ -973,6 +973,10 @@
   function renderHarrisStory(article) {
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
     const tips = article.tips || [];
+    const body = article.body || [];
+    const closing = body.length ? body[body.length - 1] : "";
+    const opening = body.slice(0, -1);
+    const classroom = article.classroom || null;
     return `
       ${privacy()}
       ${desktopChrome()}
@@ -989,8 +993,18 @@
           <p class="standfirst">${esc(article.dek)}</p>
           <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)}</p>
           <div class="article-body">
-            ${(article.body || []).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+            ${opening.map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
           </div>
+          ${
+            classroom
+              ? `<section class="harris-classroom">
+            <h2>${esc(classroom.heading)}</h2>
+            <p>${esc(classroom.intro)}</p>
+            ${(classroom.points || []).map((point) => `<p>${esc(point)}</p>`).join("")}
+          </section>`
+              : ""
+          }
+          ${closing ? `<div class="article-body"><p>${esc(closing)}</p></div>` : ""}
           <section class="harris-tips">
             <p class="home-support-label">Draft tips</p>
             <h2>Harris's 3 top tips</h2>

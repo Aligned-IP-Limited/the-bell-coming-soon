@@ -40,6 +40,15 @@ window.BELL_SEED = {
         "There is plenty to juggle. With his National 5s just round the corner, Harris is balancing his studies with editing and building THE BELL. He says the two can help each other, with the magazine giving him real practice in English and Business Management.",
         "These are exciting times ahead, and this is only the beginning."
       ],
+      "classroom": {
+        "heading": "From classroom to business",
+        "intro": "THE BELL. gives Harris a chance to apply what he learns in class to real skills.",
+        "points": [
+          "Business Management: planning each weekly issue, thinking about readers and advertisers, setting prices, keeping track of income and costs, and learning how a small business grows.",
+          "Maths: working out budgets, advertising income and VAT, reading poll results and percentages, and using data to decide what readers want.",
+          "English: writing clear articles and headlines, interviewing pupils and staff, editing, checking facts, and giving people a right of reply."
+        ]
+      },
       "tips": [
         "Start with an idea you believe in, and work at it every day.",
         "Listen to people, ask good questions, and always give a right of reply.",
