@@ -129,7 +129,7 @@ window.BELL_SEED = {
       "example": true,
       "date": "20 December 2026",
       "title": "EXAMPLE: First issue date set for 25 January 2027",
-      "body": "Sample update. Issue 01 is planned for 25 January 2027. These pages are for review before launch."
+      "body": "Sample update. Issue 01 is planned for 25 January 2027."
     },
     {
       "id": "u2",

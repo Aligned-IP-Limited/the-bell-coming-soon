@@ -1117,7 +1117,6 @@
         </figure>
         <div class="magazine-column">
           <p class="issue-folio">Issue 01 · week of 25 January 2027 · Cover story</p>
-          <p class="draft-banner">DRAFT · Harris to review and amend</p>
           <div class="label-chip">SCHOOL REPORT · COVER STORY</div>
           <h1 class="page-title">${esc(article.title)}</h1>
           <p class="standfirst">${esc(article.dek)}</p>
@@ -1795,7 +1794,6 @@
           </div>
         </aside>
         <section class="cover-feature">
-          <p class="draft-banner">DRAFT · Harris to review and amend</p>
           <a class="cover-feature-link" href="/article/harris-juniorpreneur" data-link>
             <div class="cover-feature-grid">
               <div class="cover-feature-copy">
@@ -2064,7 +2062,6 @@
   function renderAspirations() {
     return `${privacy()}${desktopChrome()}${mobileChrome()}
       <div class="page aspirations-page">
-        <p class="draft-banner">DRAFT · Harris to review and amend</p>
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Editorial aspirations</h1>
         <div class="article-body aspirations-copy">
@@ -2253,9 +2250,9 @@
       <div class="page">
         ${wordmark("lg")}
         <p class="dek">${esc(state.data.settings.tagline)}</p>
-        <h1 class="page-title">Review for John Wyllie</h1>
+        <h1 class="page-title">THE BELL. website and apps</h1>
         ${adSlot("banner")}
-        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address is thebell.school.</p>
+        <p>This is the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address is thebell.school.</p>
         <div class="review-grid">
           <a class="review-card" href="/" data-link><div class="label-chip">WEBSITE</div><h3>Desktop, tablet and mobile web</h3><p class="meta">Resize the window, or open on a phone.</p></a>
           <a class="review-card" href="/ios" data-link><div class="label-chip">iOS</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
@@ -2318,7 +2315,7 @@
           </div>
           ${adSlot("banner")}
           <div class="device-label">iOS APP · IPHONE</div>
-          <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
+          <p class="meta" style="text-align:center"><a href="/review" data-link>Back</a></p>
         </div>
       </div>
       ${footer()}`;
@@ -2360,7 +2357,7 @@
           </div>
           ${adSlot("banner")}
           <div class="device-label">ANDROID APP · SAMSUNG</div>
-          <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
+          <p class="meta" style="text-align:center"><a href="/review" data-link>Back</a></p>
         </div>
       </div>
       ${footer()}`;
@@ -4238,8 +4235,7 @@
       },
       terms: {
         title: "Terms of use",
-        body: `<p>These pages are for review. They are not a launch.</p>
-          <p>Stories and comments appear only after Harris approves them.</p>
+        body: `<p>Stories and comments appear only after Harris approves them.</p>
           <p>A right of reply is always offered, with a clear deadline.</p>
           <p>Harassment and disturbing comments are not published.</p>
           <p>Names or photos are used only with consent.</p>
@@ -4263,10 +4259,8 @@
     const page = pages[kind];
     return `${privacy()}${desktopChrome()}${mobileChrome()}
       <div class="page">
-        <div class="draft-banner">DRAFT WORDING FOR REVIEW · NOT FINAL LEGAL TEXT</div>
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">${esc(page.title)}</h1>
-        <p class="dek">Draft wording for review. Please review it. It is not final legal text.</p>
         <div class="rule-box">${page.body}</div>
       </div>${footer()}`;
   }
