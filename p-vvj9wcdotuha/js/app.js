@@ -715,8 +715,6 @@
           ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
           ${menuLink("/apps", "Apps")}
-          ${menuLink("/ios", "iOS test")}
-          ${menuLink("/android", "Android test")}
         </div>
       </div>`;
   }
