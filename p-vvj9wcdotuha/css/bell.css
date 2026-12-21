@@ -2148,6 +2148,11 @@ html.reduce-motion *::after {
 .support-seemis .form-card h3 {
   margin: 0 0 8px;
 }
+.support-seemis .form-card .meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .support-seemis .notice a {
   color: var(--acid);
 }

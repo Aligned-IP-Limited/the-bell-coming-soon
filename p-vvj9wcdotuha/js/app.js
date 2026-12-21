@@ -3700,9 +3700,11 @@
           <p>SEEMiS is the system used by schools and councils across Scotland, including Renfrewshire, to hold pupil records. These records can include attendance, progress and assessment information, and notes recorded by teachers and the school.</p>
           <p>Pupils and parents or carers have the right to ask to see the personal information held about them. This is called a subject access request, under the UK General Data Protection Regulation and the Data Protection Act 2018. You can ask what information is held, who it has been shared with, and for a copy of it.</p>
           <p>In Scotland, a young person aged 12 or over is generally presumed able to make a request for their own information. A parent or carer can also make a request on behalf of a younger child.</p>
+          <p>Parents and carers also have a right to see their child's educational records under the Pupils' Educational Records (Scotland) Regulations 2003. Under those regulations, the council must make the records available to inspect, free of charge, within 15 school days of a parent's request, or provide a copy within the same time. A fee may be charged for a copy, but it must not be more than the cost of supplying it.</p>
           <p>To make a request, contact Renfrewshire Council's data protection team at <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a>. You can also use the form below to prepare your request.</p>
           <form class="form-card" data-seemis>
             <h3>Request access to school records</h3>
+            <p class="meta">Aligned with the Pupils' Educational Records (Scotland) Regulations 2003, the UK General Data Protection Regulation and the Data Protection Act 2018.</p>
             <label>Your name</label>
             <input name="name" maxlength="80" required value="${esc(draft.name || "")}">
             <fieldset class="role-set">
@@ -4350,6 +4352,9 @@
         "Dear Data Protection Team,",
         "",
         "I would like to request a copy of the personal information held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
+        role === "parent"
+          ? "This request is made under the Pupils' Educational Records (Scotland) Regulations 2003 and the UK General Data Protection Regulation and the Data Protection Act 2018."
+          : "This request is made under the UK General Data Protection Regulation and the Data Protection Act 2018.",
         "",
         "My name: " + name,
         "I am: " + roleLabel,
