@@ -659,6 +659,7 @@
     const path = currentPath();
     const sections = [
       ["/cover", "Front cover"],
+      ["/news", "News"],
       ["/polls", "Polls"],
       ["/watch", "Watch"],
       ["/listen", "Listen"],
@@ -700,6 +701,7 @@
           <div class="drawer-rule" aria-hidden="true"></div>
           ${menuLink("/", "Home")}
           ${menuLink("/school", "Paisley Grammar School")}
+          ${menuLink("/news", "News")}
           ${menuLink("/polls", "Polls")}
           ${menuLink("/watch", "Watch")}
           ${menuLink("/listen", "Listen")}
@@ -1206,6 +1208,18 @@
         ${adSlot("banner")}
         ${inner}
       </div>${footer()}`;
+  }
+
+  function renderNews() {
+    const articles = state.data.articles || [];
+    const cover = articles.find((article) => article.coverStory || article.id === "harris-juniorpreneur");
+    const rest = articles.filter((article) => article !== cover);
+    const ordered = cover ? [cover].concat(rest) : articles;
+    return renderListPage(
+      "News",
+      "School report stories and the cover story in this private test.",
+      `<div class="news-list">${ordered.map(storyCard).join("")}</div>`
+    );
   }
 
   function renderPolls() {
@@ -3599,6 +3613,7 @@
       return;
     }
     if (path.startsWith("/article/")) app.innerHTML = renderArticle(path.split("/")[2]);
+    else if (path === "/news") app.innerHTML = renderNews();
     else if (path === "/polls") app.innerHTML = renderPolls();
     else if (path === "/updates") app.innerHTML = renderUpdates();
     else if (path === "/watch") app.innerHTML = renderWatch();
