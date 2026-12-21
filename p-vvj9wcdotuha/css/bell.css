@@ -2059,6 +2059,7 @@ html.reduce-motion *::after {
   margin: 8px 0;
 }
 .school-card a { color: var(--acid); }
+.school-card a.btn-acid { color: var(--acid-ink); }
 .school-awards { margin-top: 18px; }
 .school-awards .example-chip { margin-bottom: 10px; }
 .school-awards h2 { margin-top: 0; }
