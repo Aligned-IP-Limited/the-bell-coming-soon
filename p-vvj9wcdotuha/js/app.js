@@ -10,6 +10,8 @@
     phoneTab: "home",
     tipNotice: "",
     signupNotice: "",
+    reelPaused: false,
+    articleVideoPlaying: false,
   };
 
   const ICONS = {
@@ -301,19 +303,31 @@
     </footer>`;
   }
 
+  function tickerBar(extraClass) {
+    const items = [
+      "EXAMPLE · Clubs pupils want to start",
+      "LIVE POLL · Which new club would you most like to see?",
+      "EXAMPLE · Fundraising ideas and how to get involved",
+      "EXAMPLE · Constructive questions, with a right of reply",
+      "EXAMPLE · Short updates between issues",
+    ];
+    const group = items.map((item) => `<span>${item}</span>`).join("");
+    return `<div class="ticker ${extraClass || ""}">
+      <span class="breaking-chip">BREAKING</span>
+      <div class="ticker-track">
+        <div class="ticker-move">
+          <div class="ticker-group">${group}</div>
+          <div class="ticker-group" aria-hidden="true">${group}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function desktopChrome(active) {
     const s = state.data.settings;
     return `
       <div class="site-chrome-desktop">
-        <div class="ticker">
-          <span class="breaking-chip">BREAKING</span>
-          <div class="ticker-track">
-            <span>EXAMPLE · Clubs pupils want to start</span>
-            <span>LIVE POLL · Which new club would you most like to see?</span>
-            <span>EXAMPLE · Fundraising ideas and how to get involved</span>
-            <span>EXAMPLE · Constructive questions, with a right of reply</span>
-          </div>
-        </div>
+        ${tickerBar("")}
         <div class="masthead">
           <a href="/" data-link>${wordmark("md")}</a>
           <div class="masthead-right">
@@ -330,6 +344,7 @@
             <a href="/watch" data-link class="${active === "watch" ? "active" : ""}">WATCH</a>
             <a href="/listen" data-link class="${active === "listen" ? "active" : ""}">LISTEN</a>
             <a href="/updates" data-link class="${active === "updates" ? "active" : ""}">UPDATES</a>
+            <a href="/reels" data-link class="${active === "reels" ? "active" : ""}">REELS</a>
             <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
             <a href="/signup" data-link class="${active === "signup" ? "active" : ""}">SIGN UP</a>
           </nav>
@@ -341,14 +356,7 @@
   function mobileChrome() {
     return `
       <div class="mobile-only">
-        <div class="ticker mobile-ticker">
-          <span class="breaking-chip">BREAKING</span>
-          <div class="ticker-track">
-            <span>EXAMPLE · Clubs pupils want to start</span>
-            <span>LIVE POLL · Which new club would you most like to see?</span>
-            <span>EXAMPLE · Fundraising ideas</span>
-          </div>
-        </div>
+        ${tickerBar("mobile-ticker")}
         <div class="masthead">
           <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
           <a href="/" data-link>${wordmark("sm")}</a>
@@ -369,6 +377,7 @@
           <a href="/watch" data-link>Watch</a>
           <a href="/listen" data-link>Listen</a>
           <a href="/updates" data-link>Updates</a>
+          <a href="/reels" data-link>Reels</a>
           <a href="/cover" data-link>Issue cover</a>
           <a href="/signup" data-link>Sign up / Register</a>
           <a href="/apps" data-link>Download the apps</a>
@@ -438,6 +447,12 @@
             <h3>Short updates</h3>
             <p class="meta">Issue date, editing rules, and how readers can send ideas.</p>
           </a>
+          <a class="story-card" href="/reels" data-link>
+            ${icon("watch")}
+            <div class="example-chip">EXAMPLE</div>
+            <h3>Reels</h3>
+            <p class="meta">Short graphic reels on clubs, fundraising, questions and updates.</p>
+          </a>
           <a class="story-card" href="/cover" data-link>
             ${icon("questions")}
             <div class="example-chip">ISSUE 01</div>
@@ -458,6 +473,7 @@
           <a href="/updates" data-link>Latest stories <span>${articles.length}</span></a>
           <a href="/polls" data-link>Live polls <span>›</span></a>
           <a href="/watch" data-link>Watch & listen <span>›</span></a>
+          <a href="/reels" data-link>Reels <span>›</span></a>
           <div style="margin-top:16px">${pollBlock(poll, true)}</div>
         </aside>
         <section class="tablet-main">
@@ -495,10 +511,99 @@
         </a>
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
+        <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
       </div>
       ${footer()}`;
+  }
+
+  const ARTICLE_MEDIA = {
+    clubs: {
+      hero: "media/example-school-building.jpg",
+      heroAlt: "EXAMPLE photo of a school building. No people are shown.",
+      heroCaption: "EXAMPLE photo · School building. No pupils are shown. Photos of pupils are only used with consent.",
+      photo: "media/example-club-equipment.jpg",
+      photoAlt: "EXAMPLE photo of club equipment, including a chess set. No people are shown.",
+      photoCaption: "EXAMPLE photo · Club equipment. No pupils are shown. Photos of pupils are only used with consent.",
+      subhead: "How club ideas will be collected",
+      pull: "Ideas can be sent in without a name.",
+      audioId: "a-clubs",
+      audioTitle: "Club ideas this month",
+      videoCaption: "EXAMPLE video · A graphic sequence about collecting club ideas. No film of people.",
+    },
+    fundraising: {
+      hero: "media/example-sports-kit.jpg",
+      heroAlt: "EXAMPLE photo of sports kit. No people are shown.",
+      heroCaption: "EXAMPLE photo · Sports kit. No pupils are shown. Photos of pupils are only used with consent.",
+      photo: "media/example-art-materials.jpg",
+      photoAlt: "EXAMPLE photo of art materials. No people are shown.",
+      photoCaption: "EXAMPLE photo · Art materials. No pupils are shown. Photos of pupils are only used with consent.",
+      subhead: "How people can get involved",
+      pull: "Until then, THE BELL. will use graphic icons.",
+      audioId: "a-fund",
+      audioTitle: "Fundraising ideas",
+      videoCaption: "EXAMPLE video · A graphic sequence about a fundraising idea. No film of people.",
+    },
+    questions: {
+      hero: "media/example-school-building.jpg",
+      heroAlt: "EXAMPLE photo of a school building. No people are shown.",
+      heroCaption: "EXAMPLE photo · School building. No pupils are shown. Photos of pupils are only used with consent.",
+      photo: "media/example-art-materials.jpg",
+      photoAlt: "EXAMPLE photo of art materials. No people are shown.",
+      photoCaption: "EXAMPLE photo · Objects only. No pupils are shown. Photos of pupils are only used with consent.",
+      subhead: "Questions for this test",
+      pull: "A right of reply is always offered, with a clear deadline.",
+      audioId: "a-questions",
+      audioTitle: "Questions and a right of reply",
+      videoCaption: "EXAMPLE video · A graphic sequence about a constructive question and a reply deadline. No film of people.",
+    },
+  };
+
+  const ARTICLE_CLIPS = [
+    { id: "a-clubs", title: "Club ideas this month", duration: 12, description: "A short sample listen clip. Generated tones only." },
+    { id: "a-fund", title: "Fundraising ideas", duration: 12, description: "A short sample listen clip. Generated tones only." },
+    { id: "a-questions", title: "Questions and a right of reply", duration: 12, description: "A short sample listen clip. Generated tones only." },
+  ];
+
+  function listenEpisode(id) {
+    return LISTEN_EPISODES.find((item) => item.id === id) || ARTICLE_CLIPS.find((item) => item.id === id);
+  }
+
+  function photoFigure(src, alt, caption) {
+    return `<figure class="photo-block">
+      <img src="${src}" alt="${esc(alt)}">
+      <figcaption><span class="example-chip">EXAMPLE</span> ${esc(caption)}</figcaption>
+    </figure>`;
+  }
+
+  function articleAudio(media) {
+    return `<section class="listen-card article-audio" data-listen-card="${media.audioId}">
+      <div class="listen-top">
+        <button class="play" type="button" data-listen="${media.audioId}" aria-label="Play ${esc(media.audioTitle)}">▶</button>
+        <div>
+          <div class="example-chip">EXAMPLE</div>
+          <div class="label-chip">THE BELL. LISTEN</div>
+          <h3>${esc(media.audioTitle)}</h3>
+          <p class="dek">A short sample listen clip with generated tones. No recording of a person is used.</p>
+        </div>
+      </div>
+      ${listenWave()}
+      <div class="listen-time"><span data-listen-elapsed="${media.audioId}">0:00</span><span>0:12</span></div>
+    </section>`;
+  }
+
+  function articleVideo(article, media) {
+    return `<figure class="article-video">
+      <div class="article-video-stage ${state.articleVideoPlaying ? "is-playing" : ""}" data-article-video>
+        <div class="watch-grid-bg"></div>
+        <div class="example-chip">EXAMPLE</div>
+        <div class="article-video-art">${ICONS[article.icon] || ICONS.watch}</div>
+        <p>${esc(media.subhead)}</p>
+        <button class="play" type="button" data-article-video-play aria-label="${state.articleVideoPlaying ? "Pause" : "Play"} video">${state.articleVideoPlaying ? "❚❚" : "▶"}</button>
+      </div>
+      <figcaption>${esc(media.videoCaption)}</figcaption>
+    </figure>`;
   }
 
   function renderArticle(id) {
@@ -506,55 +611,87 @@
     if (!article) return `${privacy()}${desktopChrome()}${mobileChrome()}<div class="page"><h1 class="page-title">Story not found</h1></div>`;
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
     const replies = state.data.rightOfReply.filter((r) => r.articleId === article.id);
+    const media = ARTICLE_MEDIA[article.id] || ARTICLE_MEDIA.clubs;
+    const related = state.data.articles.filter((item) => item.id !== article.id);
+    const [first, second, ...rest] = article.body;
     return `
       ${privacy()}
       ${desktopChrome()}
       ${mobileChrome()}
-      <article class="page">
-        <div class="example-chip">${article.example ? "EXAMPLE STORY · NOT A REAL REPORT" : "SCHOOL REPORT"}</div>
-        <div class="label-chip">SCHOOL REPORT · ${esc(article.type)}</div>
-        <h1 class="page-title">${esc(article.title)}</h1>
-        <p class="dek">${esc(article.dek)}</p>
-        <p class="byline">By <strong>${esc(state.data.settings.editor)}</strong> · Editor · ${esc(article.date)}</p>
-        ${icon(article.icon)}
-        <div class="article-body">${article.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-        <div class="rule-box">
-          <h3>PRIVACY</h3>
-          <p>No names or photos of pupils are used in this test. Consent is required before anyone’s name or photo is used. Graphic icons are used instead of photos of people.</p>
-        </div>
-        ${
-          article.rightOfReply || replies.length
-            ? `<div class="rule-box">
-                <h3>RIGHT OF REPLY</h3>
-                <p>A right of reply is always offered, with a clear deadline.</p>
-                ${replies
-                  .map(
-                    (r) => `<p><strong>${esc(r.offeredTo)}</strong><br>Deadline: ${esc(r.deadline)}<br>Status: ${esc(r.status)}<br>${esc(r.notes)}</p>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
-        <section class="comment-box">
-          <h3>COMMENTS</h3>
-          <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
+      <article class="magazine">
+        <figure class="magazine-hero">
+          <img src="${media.hero}" alt="${esc(media.heroAlt)}">
+          <figcaption><span class="example-chip">EXAMPLE</span> ${esc(media.heroCaption)}</figcaption>
+        </figure>
+        <div class="magazine-column">
+          <div class="example-chip">${article.example ? "EXAMPLE STORY · NOT A REAL REPORT" : "SCHOOL REPORT"}</div>
+          <div class="label-chip">SCHOOL REPORT · ${esc(article.type)}</div>
+          <h1 class="page-title">${esc(article.title)}</h1>
+          <p class="standfirst">${esc(article.dek)}</p>
+          <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)} · ${esc(article.readMins)} min read</p>
+          <div class="article-body">
+            <p>${esc(first || "")}</p>
+            <h2>${esc(media.subhead)}</h2>
+            <p>${esc(second || "")}</p>
+          </div>
+          <blockquote class="pull-quote">${esc(media.pull)}</blockquote>
+          <div class="photo-split">
+            ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}
+            <div class="article-body">
+              ${rest.map((p) => `<p>${esc(p)}</p>`).join("")}
+            </div>
+          </div>
+          ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}
+          ${articleAudio(media)}
+          ${articleVideo(article, media)}
+          <section class="related-row">
+            <h2>Related stories</h2>
+            <div class="related-grid">
+              ${related.map((item) => `<a class="story-card" href="/article/${item.slug}" data-link>
+                <div class="example-chip">EXAMPLE</div>
+                <h3>${esc(item.title)}</h3>
+                <p class="meta">${esc(item.dek)}</p>
+              </a>`).join("")}
+            </div>
+          </section>
+          <div class="rule-box">
+            <h3>PRIVACY</h3>
+            <p>No names or photos of pupils are used in this test. Photos of pupils are only used with consent. The EXAMPLE photos here show places and objects only. Consent is required before anyone’s name or photo is used.</p>
+          </div>
           ${
-            comments.length
-              ? comments.map((c) => `<div class="comment-item">
-                  <div class="comment-head"><strong>${esc(c.name)}</strong>${c.example ? `<span class="example-chip">EXAMPLE</span>` : ""}<span class="meta">Approved</span></div>
-                  <p>${esc(c.body)}</p>
-                </div>`).join("")
-              : `<p class="muted">No approved comments yet.</p>`
+            article.rightOfReply || replies.length
+              ? `<div class="rule-box">
+                  <h3>RIGHT OF REPLY</h3>
+                  <p>A right of reply is always offered, with a clear deadline.</p>
+                  ${replies
+                    .map(
+                      (r) => `<p><strong>${esc(r.offeredTo)}</strong><br>Deadline: ${esc(r.deadline)}<br>Status: ${esc(r.status)}<br>${esc(r.notes)}</p>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
           }
-          <form data-comment="${article.id}">
-            <label>Name for this test</label>
-            <input name="name" maxlength="60" placeholder="Sample reader">
-            <label>Comment</label>
-            <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
-            <p><button class="btn-acid" type="submit">Send for approval</button></p>
-            <p class="notice" data-comment-notice>${esc(state.notice)}</p>
-          </form>
-        </section>
+          <section class="comment-box">
+            <h3>COMMENTS</h3>
+            <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
+            ${
+              comments.length
+                ? comments.map((c) => `<div class="comment-item">
+                    <div class="comment-head"><strong>${esc(c.name)}</strong>${c.example ? `<span class="example-chip">EXAMPLE</span>` : ""}<span class="meta">Approved</span></div>
+                    <p>${esc(c.body)}</p>
+                  </div>`).join("")
+                : `<p class="muted">No approved comments yet.</p>`
+            }
+            <form data-comment="${article.id}">
+              <label>Name for this test</label>
+              <input name="name" maxlength="60" placeholder="Sample reader">
+              <label>Comment</label>
+              <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
+              <p><button class="btn-acid" type="submit">Send for approval</button></p>
+              <p class="notice" data-comment-notice>${esc(state.notice)}</p>
+            </form>
+          </section>
+        </div>
       </article>
       ${footer()}`;
   }
@@ -760,14 +897,14 @@
   }
 
   function paintListen() {
-    LISTEN_EPISODES.forEach((episode) => {
-      const card = document.querySelector(`[data-listen-card="${episode.id}"]`);
-      const elapsed = document.querySelector(`[data-listen-elapsed="${episode.id}"]`);
-      const button = document.querySelector(`[data-listen="${episode.id}"]`);
-      const active = player.listenId === episode.id;
+    document.querySelectorAll("[data-listen]").forEach((button) => {
+      const id = button.dataset.listen;
+      const card = document.querySelector(`[data-listen-card="${id}"]`);
+      const elapsed = document.querySelector(`[data-listen-elapsed="${id}"]`);
+      const active = player.listenId === id;
       const shown = active ? player.listenElapsed : 0;
       if (elapsed) elapsed.textContent = formatTime(shown);
-      if (button) button.textContent = active && player.listenPlaying ? "❚❚" : "▶";
+      button.textContent = active && player.listenPlaying ? "❚❚" : "▶";
       if (card) card.classList.toggle("is-playing", active && player.listenPlaying);
     });
   }
@@ -780,7 +917,7 @@
       if (player.audio.state === "suspended") player.audio.resume();
       const osc = player.audio.createOscillator();
       const gain = player.audio.createGain();
-      const episodeIndex = Math.max(0, LISTEN_EPISODES.findIndex((item) => item.id === player.listenId));
+      const episodeIndex = Math.max(0, [...LISTEN_EPISODES, ...ARTICLE_CLIPS].findIndex((item) => item.id === player.listenId));
       osc.type = "square";
       osc.frequency.value = 196 + episodeIndex * 36 + (Math.floor(player.listenElapsed) % 4) * 18;
       gain.gain.value = 0.035;
@@ -792,7 +929,7 @@
   }
 
   function startListen(id) {
-    const episode = LISTEN_EPISODES.find((item) => item.id === id);
+    const episode = listenEpisode(id);
     if (!episode) return;
     stopWatch();
     if (player.listenId === id && player.listenPlaying) {
@@ -976,6 +1113,55 @@
       </div>${footer()}`;
   }
 
+  const REELS = [
+    { id: "r-clubs", motion: "clubs", caption: "Club ideas pupils want to start. A sample reel, not a film of people." },
+    { id: "r-fund", motion: "fund", caption: "Fundraising ideas, and a clear way to get involved." },
+    { id: "r-ask", motion: "questions", caption: "Constructive questions, with a right of reply and a deadline." },
+    { id: "r-updates", motion: "updates", caption: "Short updates between monthly issues." },
+    { id: "r-issue", motion: "issue", caption: "Issue 01 is planned for 25 January 2027. This is a private test." },
+  ];
+
+  function reelMotion(kind) {
+    if (kind === "fund") {
+      return `<div class="motion-stage motion-fund" aria-hidden="true"><span class="coin"></span><span class="coin delay"></span><span class="bar-rise"></span></div>`;
+    }
+    if (kind === "questions") {
+      return `<div class="motion-stage motion-questions" aria-hidden="true"><span class="q-card"></span><span class="reply-card"></span></div>`;
+    }
+    if (kind === "updates") {
+      return `<div class="motion-stage motion-updates" aria-hidden="true"><span class="note"></span><span class="note delay"></span><span class="note delay-2"></span></div>`;
+    }
+    if (kind === "issue") {
+      return `<div class="motion-stage motion-issue" aria-hidden="true"><span class="issue-square"></span><span class="issue-line"></span></div>`;
+    }
+    return `<div class="motion-stage motion-clubs" aria-hidden="true"><span class="tile"></span><span class="tile delay"></span><span class="lens"></span></div>`;
+  }
+
+  function renderReels() {
+    const cards = REELS.map((reel, index) => `
+      <article class="reel-card">
+        ${reelMotion(reel.motion)}
+        <div class="reel-copy">
+          <div class="example-chip">EXAMPLE</div>
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h2>${esc(reel.caption)}</h2>
+          <p class="meta">Silent graphic reel · ${index + 1} of ${REELS.length} · Swipe up for the next reel</p>
+        </div>
+      </article>`).join("");
+    return `${privacy()}${desktopChrome("reels")}${mobileChrome()}
+      <div class="reels-page ${state.reelPaused ? "is-paused" : ""}">
+        <div class="reels-toolbar">
+          <div>
+            <div class="label-chip">SCHOOL REPORT</div>
+            <h1>Reels</h1>
+          </div>
+          <button class="btn-acid" type="button" data-reel-toggle>${state.reelPaused ? "Play" : "Pause"}</button>
+        </div>
+        <div class="reels-feed">${cards}</div>
+      </div>
+      ${footer()}`;
+  }
+
   function renderApps() {
     return `${privacy()}${desktopChrome("apps")}${mobileChrome()}
       <div class="page">
@@ -1068,9 +1254,9 @@
       body = `
         <div class="phone-cat">■ SCHOOL REPORT</div>
         <div class="reel-row">
-          ${["CLUBS", "FUNDS", "ASK", "POLL", "NOTE"].map((label) => `<div class="reel"><div class="circle">${label.slice(0, 1)}</div>${label}</div>`).join("")}
+          ${["CLUBS", "FUNDS", "ASK", "POLL", "NOTE"].map((label) => `<a class="reel" href="/reels" data-link><div class="circle">${label.slice(0, 1)}</div>${label}</a>`).join("")}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Video Reels</strong><span class="meta">See all ›</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Video Reels</strong><a class="meta" href="/reels" data-link>See all ›</a></div>
         <div class="story-pair" style="margin-top:8px">
           <div class="story-card">${icon("clubs")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Club ideas pupils want to start</h3></div>
           <div class="story-card">${icon("questions")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Constructive questions, with reply</h3></div>
@@ -1227,6 +1413,7 @@
     else if (path === "/android") app.innerHTML = renderAndroid();
     else if (path === "/signup") app.innerHTML = renderSignup();
     else if (path === "/apps") app.innerHTML = renderApps();
+    else if (path === "/reels") app.innerHTML = renderReels();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -1305,6 +1492,25 @@
     const listenBtn = event.target.closest("[data-listen]");
     if (listenBtn) {
       startListen(listenBtn.dataset.listen);
+      return;
+    }
+    if (event.target.closest("[data-reel-toggle]")) {
+      state.reelPaused = !state.reelPaused;
+      const page = document.querySelector(".reels-page");
+      const button = document.querySelector("[data-reel-toggle]");
+      if (page) page.classList.toggle("is-paused", state.reelPaused);
+      if (button) button.textContent = state.reelPaused ? "Play" : "Pause";
+      return;
+    }
+    if (event.target.closest("[data-article-video-play]")) {
+      state.articleVideoPlaying = !state.articleVideoPlaying;
+      const stage = document.querySelector("[data-article-video]");
+      const button = document.querySelector("[data-article-video-play]");
+      if (stage) stage.classList.toggle("is-playing", state.articleVideoPlaying);
+      if (button) {
+        button.textContent = state.articleVideoPlaying ? "❚❚" : "▶";
+        button.setAttribute("aria-label", state.articleVideoPlaying ? "Pause video" : "Play video");
+      }
     }
   });
 
