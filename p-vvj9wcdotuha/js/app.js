@@ -647,12 +647,21 @@
         </div>
         <div class="cat-row">
           <div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div>
-          <nav class="tabs" aria-label="Sections">
-            ${sectionTabs()}
-          </nav>
+          <div class="section-scroll section-scroll-desktop">
+            <nav class="tabs" aria-label="Sections">
+              ${sectionTabs()}
+            </nav>
+            ${sectionScrollCue()}
+          </div>
         </div>
         <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly · All stories on this test are examples.</p>
       </div>`;
+  }
+
+  function sectionScrollCue() {
+    return `<span class="section-fade section-fade-left" aria-hidden="true"></span>
+            <span class="section-fade section-fade-right" aria-hidden="true"></span>
+            <button class="section-more" type="button" data-section-more aria-label="Show more sections">›</button>`;
   }
 
   function sectionTabs() {
@@ -687,9 +696,12 @@
           <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
-        <nav class="mobile-sections" aria-label="Sections">
-          ${sectionTabs()}
-        </nav>
+        <div class="section-scroll section-scroll-mobile">
+          <nav class="mobile-sections" aria-label="Sections">
+            ${sectionTabs()}
+          </nav>
+          ${sectionScrollCue()}
+        </div>
       </div>
       <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
         <div class="drawer-panel">
@@ -3646,10 +3658,53 @@
     showAwardPlaceholders();
     showHarrisPortrait();
     bindCoverViewer();
+    bindSectionScroll();
     if (path === "/publish") growPublishStory();
   }
 
+  function sectionNav(wrap) {
+    return wrap && wrap.querySelector(".mobile-sections, .tabs");
+  }
+
+  function updateSectionScroll(nav) {
+    const wrap = nav && nav.closest(".section-scroll");
+    if (!wrap) return;
+    const max = nav.scrollWidth - nav.clientWidth;
+    const overflow = nav.clientWidth > 0 && max > 2;
+    const atStart = nav.scrollLeft <= 2;
+    const atEnd = !overflow || nav.scrollLeft >= max - 2;
+    wrap.classList.toggle("is-overflow", overflow);
+    wrap.classList.toggle("is-start", atStart);
+    wrap.classList.toggle("is-scrolled", overflow && !atStart);
+    wrap.classList.toggle("is-end", atEnd);
+    const more = wrap.querySelector("[data-section-more]");
+    if (more) more.hidden = !overflow || atEnd;
+  }
+
+  function bindSectionScroll() {
+    document.querySelectorAll(".section-scroll").forEach((wrap) => {
+      const nav = sectionNav(wrap);
+      if (!nav) return;
+      updateSectionScroll(nav);
+      nav.addEventListener("scroll", () => updateSectionScroll(nav), { passive: true });
+    });
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".section-scroll").forEach((wrap) => updateSectionScroll(sectionNav(wrap)));
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".section-scroll").forEach((wrap) => updateSectionScroll(sectionNav(wrap)));
+  });
+
   app.addEventListener("click", async (event) => {
+    const sectionMore = event.target.closest("[data-section-more]");
+    if (sectionMore) {
+      event.preventDefault();
+      const nav = sectionNav(sectionMore.closest(".section-scroll"));
+      if (nav) nav.scrollBy({ left: Math.max(120, Math.round(nav.clientWidth * 0.55)), behavior: "smooth" });
+      return;
+    }
     const link = event.target.closest("[data-link]");
     if (link) {
       event.preventDefault();

@@ -528,6 +528,62 @@ input[type="file"] { padding: 8px; }
   padding: 8px 14px 10px;
   border-bottom: 2px solid var(--acid);
 }
+.section-scroll {
+  position: relative;
+  min-width: 0;
+}
+.section-scroll-desktop {
+  flex: 1 1 auto;
+}
+.section-scroll-desktop .tabs {
+  width: 100%;
+}
+.section-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  pointer-events: none;
+  z-index: 2;
+}
+.section-fade-right {
+  right: 0;
+  background: linear-gradient(to right, rgba(10, 10, 12, 0) 0%, rgba(10, 10, 12, 0.45) 58%, #0A0A0C 100%);
+}
+.section-fade-left {
+  left: 0;
+  background: linear-gradient(to left, rgba(10, 10, 12, 0) 0%, rgba(10, 10, 12, 0.45) 58%, #0A0A0C 100%);
+}
+.section-more {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #E6FF00;
+  font-family: Archivo, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.section-scroll:not(.is-overflow) .section-fade,
+.section-scroll:not(.is-overflow) .section-more,
+.section-scroll.is-end .section-fade-right,
+.section-scroll.is-end .section-more,
+.section-scroll.is-start .section-fade-left,
+.section-more[hidden] {
+  display: none;
+}
 .mobile-actions {
   display: flex;
   flex-wrap: wrap;
