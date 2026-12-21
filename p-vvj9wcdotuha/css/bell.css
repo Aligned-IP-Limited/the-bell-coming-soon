@@ -1692,6 +1692,8 @@ input[readonly] { color: #d7d7de; }
 .pay-google { background: #fff; color: #111; }
 .pay-card { background: #1a1a1e; color: #fff; }
 .pay-btn.active { outline: 2px solid var(--acid); outline-offset: 2px; }
+.sample-invoice { margin-top: 14px; }
+.sample-invoice p { margin: 0 0 6px; }
 .advert-price { margin: 10px 0 4px; }
 .advert-price p { margin: 0 0 4px; }
 .advert-total { margin: 8px 0 4px; color: var(--white); }

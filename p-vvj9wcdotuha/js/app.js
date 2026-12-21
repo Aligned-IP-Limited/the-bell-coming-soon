@@ -416,6 +416,30 @@
     return `<p class="meta">VAT is charged by Your News (Trading) Limited, VAT number 529 0792 69.</p>`;
   }
 
+  function advertInvoiceEmail(draft) {
+    const invoice = (draft && draft.invoiceEmail) || "";
+    return invoice || (draft && draft.email) || "";
+  }
+
+  function sampleInvoice(draft, days) {
+    const price = advertMoney(days);
+    return `<div class="rule-box sample-invoice">
+      <p class="ad-label">SAMPLE INVOICE</p>
+      <h3>VAT invoice</h3>
+      <p>Your News (Trading) Limited</p>
+      <p>VAT number 529 0792 69</p>
+      <p>c/o THE BELL.</p>
+      <p>2nd Floor, 48 West George Street</p>
+      <p>Glasgow G2 1BP</p>
+      <p>Invoice email: ${esc(advertInvoiceEmail(draft))}</p>
+      <p>${esc(String(price.days))} day${price.days === 1 ? "" : "s"}</p>
+      <p>Price excluding VAT: £${esc(price.net)}</p>
+      <p>VAT at 20%: £${esc(price.vat)}</p>
+      <p>Total including VAT: £${esc(price.total)}</p>
+      <p class="meta">This is a sample only. No email was sent, and Xero was not connected.</p>
+    </div>`;
+  }
+
   function advertPriceBreakdown(days, live) {
     const price = advertMoney(days);
     const netAttr = live ? " data-advert-net" : "";
@@ -2503,7 +2527,10 @@
             <p>${esc(draft.name || "")} · ${esc(String(days))} day${days === 1 ? "" : "s"}</p>
             ${advertPriceBreakdown(days, false)}
             ${advertVatNote()}
+            <p>A VAT invoice will be emailed to you automatically and recorded in Xero.</p>
+            <p>This demonstration does not send an email and does not connect to Xero.</p>
           </div>
+          ${sampleInvoice(draft, days)}
           <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
         </div>${footer()}`;
     }
@@ -2518,6 +2545,7 @@
             <h3>YOUR BOOKING</h3>
             <p>${esc(draft.name || "")}</p>
             <p>${esc(draft.email || "")}</p>
+            <p>Invoice email: ${esc(advertInvoiceEmail(draft))}</p>
             <p>${esc(draft.text || "Image advert")}</p>
             <p>Start date: ${esc(draft.start || "")}</p>
             <p>${esc(String(days))} day${days === 1 ? "" : "s"}</p>
@@ -2560,6 +2588,9 @@
           <input name="name" maxlength="80" required placeholder="Advertiser name" value="${esc(draft.name || "")}">
           <label>Contact email</label>
           <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
+          <label>Email for invoice, optional</label>
+          <input name="invoiceEmail" type="email" maxlength="120" placeholder="Invoice email" value="${esc(draft.invoiceEmail || "")}">
+          <p class="meta">If this is blank, the contact email is used as the invoice email. A VAT invoice will be emailed automatically and recorded in Xero. This private test does not send an email.</p>
           <label>Advert text</label>
           <textarea name="text" maxlength="400" placeholder="What the advert should say">${esc(draft.text || "")}</textarea>
           <label>Advert image, optional</label>
@@ -2775,6 +2806,7 @@
       list.unshift({
         name: draft.name || "",
         email: draft.email || "",
+        invoiceEmail: advertInvoiceEmail(draft),
         text: draft.text || "",
         image: draft.image || "",
         imageName: draft.imageName || "",
@@ -3098,11 +3130,12 @@
       const form = new FormData(advertiseForm);
       const name = safeText(form.get("name"), 80);
       const email = safeText(form.get("email"), 120);
+      const invoiceEmail = safeText(form.get("invoiceEmail"), 120);
       const text = safeText(form.get("text"), 400);
       const start = safeText(form.get("start"), 20);
       const days = advertDays(form.get("days"));
       const imageFile = advertiseForm.querySelector("[data-advert-image]")?.files?.[0] || null;
-      state.advertiseDraft = { ...(state.advertiseDraft || {}), name, email, text, start, days };
+      state.advertiseDraft = { ...(state.advertiseDraft || {}), name, email, invoiceEmail, text, start, days };
       if (!name || !email || !start || (!text && !imageFile && !(state.advertiseDraft && state.advertiseDraft.image))) {
         state.advertiseNotice = "Add an advertiser name, contact email, start date, and advert text or an image.";
         render();
@@ -3113,6 +3146,7 @@
         state.advertiseDraft = {
           name,
           email,
+          invoiceEmail,
           text,
           start,
           days,
