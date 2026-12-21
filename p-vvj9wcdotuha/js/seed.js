@@ -8,8 +8,8 @@ window.BELL_SEED = {
     "issueLabel": "Issue 01",
     "issueDate": "25 January 2027",
     "category": "SCHOOL REPORT",
-    "proposedAddress": "thebell.scot",
-    "addressNote": "Proposed address, not yet registered",
+    "proposedAddress": "thebell.school",
+    "addressNote": "thebell.school",
     "privacyBanner": "PRIVATE TEST \u00b7 NOT A LAUNCH",
     "social": {
       "instagram": "Planned Instagram \u2014 ideas and recommendations by message. Not live in this test.",
@@ -208,6 +208,36 @@ window.BELL_SEED = {
       "status": "pending",
       "flagged": false,
       "createdAt": "2026-12-20T10:10:00.000Z"
+    },
+    {
+      "id": "c4",
+      "articleId": "clubs",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: A chess club after school would be a clear idea to collect. This sample comment has been approved for the test.",
+      "status": "approved",
+      "flagged": false,
+      "createdAt": "2026-12-20T11:00:00.000Z"
+    },
+    {
+      "id": "c5",
+      "articleId": "fundraising",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: A quiz night could be a simple way to get involved. This sample comment has been approved for the test.",
+      "status": "approved",
+      "flagged": false,
+      "createdAt": "2026-12-20T11:05:00.000Z"
+    },
+    {
+      "id": "c6",
+      "articleId": "questions",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: Please keep the questions constructive and give a clear reply deadline. This sample comment has been approved for the test.",
+      "status": "approved",
+      "flagged": false,
+      "createdAt": "2026-12-20T11:10:00.000Z"
     }
   ],
   "rightOfReply": [
@@ -237,7 +267,7 @@ window.BELL_SEED = {
   "subscribers": [],
   "nextIds": {
     "article": 1,
-    "comment": 4,
+    "comment": 7,
     "reply": 2,
     "consent": 2,
     "update": 6

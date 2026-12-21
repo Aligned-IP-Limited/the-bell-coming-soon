@@ -8,6 +8,7 @@
     editorTab: "comments",
     drawer: false,
     phoneTab: "home",
+    tipNotice: "",
   };
 
   const ICONS = {
@@ -35,7 +36,19 @@
       .replace(/"/g, "&quot;");
   }
 
-  const STORE_KEY = "the-bell-static-v1";
+  const STORE_KEY = "the-bell-static-v2";
+  const TIP_KEY = "the-bell-tips-v1";
+  const player = {
+    watchId: null,
+    watchTimer: null,
+    listenId: null,
+    listenTimer: null,
+    listenStarted: 0,
+    listenElapsed: 0,
+    listenPlaying: false,
+    audio: null,
+    toneTimer: null,
+  };
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -282,7 +295,7 @@
     return `<footer class="footer">
       <span>${wordmark("sm")}</span>
       <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
-      <span>${esc(s.proposedAddress)} · ${esc(s.addressNote)}</span>
+      <span>thebell.school</span>
     </footer>`;
   }
 
@@ -323,6 +336,14 @@
   function mobileChrome() {
     return `
       <div class="mobile-only">
+        <div class="ticker mobile-ticker">
+          <span class="breaking-chip">BREAKING</span>
+          <div class="ticker-track">
+            <span>EXAMPLE · Clubs pupils want to start</span>
+            <span>LIVE POLL · Which new club would you most like to see?</span>
+            <span>EXAMPLE · Fundraising ideas</span>
+          </div>
+        </div>
         <div class="masthead">
           <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
           <a href="/" data-link>${wordmark("sm")}</a>
@@ -414,6 +435,7 @@
           </a>
           ${pollBlock(poll, true)}
         </div>
+        ${tipBox()}
       </div>
       <div class="tablet-shell">
         <aside class="tablet-side">
@@ -444,6 +466,7 @@
           <div class="tablet-cards" style="margin-top:12px">
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
+          <div style="margin-top:14px">${tipBox()}</div>
         </section>
       </div>
       <div class="mobile-only">
@@ -459,6 +482,7 @@
         </a>
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
+        <div class="wrap">${tipBox()}</div>
       </div>
       ${footer()}`;
   }
@@ -499,12 +523,14 @@
         }
         <section class="comment-box">
           <h3>COMMENTS</h3>
-          <p>Harris checks and approves every comment. Harassment and disturbing comments are not published. New comments stay in an awaiting-approval state.</p>
-          <p class="notice">${state.data.pendingCommentCount} sample or reader comment(s) are awaiting approval in the editor.</p>
+          <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
           ${
             comments.length
-              ? comments.map((c) => `<div class="comment-item"><strong>${esc(c.name)}</strong><p>${esc(c.body)}</p></div>`).join("")
-              : `<p class="muted">No approved comments yet. Submitted comments wait for Harris.</p>`
+              ? comments.map((c) => `<div class="comment-item">
+                  <div class="comment-head"><strong>${esc(c.name)}</strong>${c.example ? `<span class="example-chip">EXAMPLE</span>` : ""}<span class="meta">Approved</span></div>
+                  <p>${esc(c.body)}</p>
+                </div>`).join("")
+              : `<p class="muted">No approved comments yet.</p>`
           }
           <form data-comment="${article.id}">
             <label>Name for this test</label>
@@ -541,34 +567,283 @@
     return renderListPage(
       "Short updates",
       "Quicker notes between monthly issues. Every item below is sample content.",
-      state.data.updates
-        .map(
-          (u) => `<article class="panel" style="margin:12px 0">
+      tipBox() +
+        state.data.updates
+          .map(
+            (u) => `<article class="panel" style="margin:12px 0">
             <div class="example-chip">EXAMPLE</div>
             <h3>${esc(u.title)}</h3>
             <p class="meta">${esc(u.date)}</p>
             <p>${esc(u.body)}</p>
           </article>`
-        )
-        .join("")
+          )
+          .join("")
     );
+  }
+
+  function tipBox() {
+    return `<section class="tip-box">
+      <div class="example-chip">TEST · STAYS ON THIS DEVICE</div>
+      <h3>Send a tip or idea</h3>
+      <p class="dek">Harris reads every idea. This box is a test. Nothing is sent anywhere. The note stays on this device only.</p>
+      <form data-tip>
+        <label>Name, if you want to add one</label>
+        <input name="name" maxlength="60" placeholder="Optional">
+        <label>Tip or idea</label>
+        <textarea name="idea" maxlength="800" required placeholder="A club, a fundraising idea, or a constructive question"></textarea>
+        <p><button class="btn-acid" type="submit">Save on this device</button></p>
+        <p class="notice" data-tip-notice>${esc(state.tipNotice)}</p>
+      </form>
+    </section>`;
+  }
+
+  const WATCH_EPISODES = [
+    {
+      id: "w-clubs",
+      icon: "clubs",
+      title: "Clubs pupils want to start",
+      duration: "0:42",
+      description: "A graphic sequence showing how a club idea is collected, checked, and turned into a story.",
+      frames: [
+        { kicker: "01 · IDEA", line: "A club idea arrives. No name is needed." },
+        { kicker: "02 · CHECK", line: "Harris checks the idea before anything is written." },
+        { kicker: "03 · STORY", line: "The idea becomes a SCHOOL REPORT graphic." },
+      ],
+    },
+    {
+      id: "w-fund",
+      icon: "fundraise",
+      title: "Fundraising ideas",
+      duration: "0:38",
+      description: "A graphic sequence showing how a fundraising idea is shown, with a clear way to get involved.",
+      frames: [
+        { kicker: "01 · IDEA", line: "A fundraising idea is written as a sample." },
+        { kicker: "02 · HOW", line: "The card shows a clear way to get involved." },
+        { kicker: "03 · STORY", line: "The idea stays labelled EXAMPLE in this test." },
+      ],
+    },
+    {
+      id: "w-questions",
+      icon: "questions",
+      title: "Constructive questions",
+      duration: "0:45",
+      description: "A graphic sequence showing a constructive question, a right of reply, and a clear deadline.",
+      frames: [
+        { kicker: "01 · QUESTION", line: "A constructive question is set out clearly." },
+        { kicker: "02 · REPLY", line: "A right of reply is always offered." },
+        { kicker: "03 · DEADLINE", line: "The reply has a clear deadline." },
+      ],
+    },
+  ];
+
+  const LISTEN_EPISODES = [
+    {
+      id: "l-editor",
+      title: "Editor note",
+      duration: 16,
+      description: "A short sample note from the editor. Generated tones only. No recording of a person.",
+    },
+    {
+      id: "l-clubs",
+      title: "Club ideas this month",
+      duration: 18,
+      description: "A short sample listen card about collecting club ideas. Generated tones only.",
+    },
+    {
+      id: "l-reply",
+      title: "Questions and a right of reply",
+      duration: 14,
+      description: "A short sample listen card about constructive questions. Generated tones only.",
+    },
+  ];
+
+  function formatTime(total) {
+    const seconds = Math.max(0, Math.floor(total));
+    const mins = Math.floor(seconds / 60);
+    const rest = String(seconds % 60).padStart(2, "0");
+    return `${mins}:${rest}`;
+  }
+
+  function watchThumb(episode) {
+    return `<div class="watch-thumb-art" aria-hidden="true">
+      <div class="watch-grid-bg"></div>
+      <div class="watch-mark">${wordmark("sm")}</div>
+      ${ICONS[episode.icon]}
+      <div class="watch-caption">SCHOOL REPORT</div>
+    </div>`;
   }
 
   function renderWatch() {
+    const cards = WATCH_EPISODES.map((episode) => `
+      <article class="watch-card" data-watch-card="${episode.id}">
+        <div class="watch-stage" data-watch-stage="${episode.id}">
+          ${watchThumb(episode)}
+          <button class="play watch-play" type="button" data-watch="${episode.id}" aria-label="Play ${esc(episode.title)}">▶</button>
+          <span class="watch-duration">${esc(episode.duration)}</span>
+        </div>
+        <div class="example-chip">EXAMPLE</div>
+        <div class="label-chip">THE BELL. WATCH</div>
+        <h3>${esc(episode.title)}</h3>
+        <p class="meta">${esc(episode.duration)} · Graphic sequence</p>
+        <p class="dek">${esc(episode.description)}</p>
+      </article>`).join("");
     return renderListPage(
       "Watch",
-      "Graphic watch cards for the test. No photos or videos of people are used.",
-      `<div class="story-card">${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>How a club idea becomes a story</h3><p class="meta">A sample watch card. The graphic is an icon, not a film of pupils.</p></div>`
+      "Three graphic episodes for the test. Each play control runs a short animated sequence on this page. No photos or videos of people are used.",
+      `<div class="watch-grid">${cards}</div>`
     );
   }
 
+  function listenWave() {
+    return `<div class="listen-wave" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<span style="--i:${i}"></span>`).join("")}</div>`;
+  }
+
   function renderListen() {
+    const cards = LISTEN_EPISODES.map((episode) => `
+      <article class="listen-card" data-listen-card="${episode.id}">
+        <div class="listen-top">
+          <button class="play" type="button" data-listen="${episode.id}" aria-label="Play ${esc(episode.title)}">▶</button>
+          <div>
+            <div class="example-chip">EXAMPLE</div>
+            <div class="label-chip">THE BELL. LISTEN</div>
+            <h3>${esc(episode.title)}</h3>
+            <p class="dek">${esc(episode.description)}</p>
+          </div>
+        </div>
+        ${listenWave()}
+        <div class="listen-time"><span data-listen-elapsed="${episode.id}">0:00</span><span>${formatTime(episode.duration)}</span></div>
+      </article>`).join("");
     return renderListPage(
       "Listen",
-      "A sample listen card. No recording of a real pupil or teacher is used.",
-      `<div class="listen-bar"><button class="play" data-listen>▶</button><div><div class="label-chip">THE BELL. LISTEN · EP 01</div><div>Editor note from Harris · sample graphic</div></div><div class="wave"></div></div>
-       <p class="notice" data-listen-notice></p>`
+      "Three short sample episodes. Play and pause use generated tones and a moving waveform. No recording of a person is used.",
+      `<div class="listen-list">${cards}</div>`
     );
+  }
+
+  function stopWatch() {
+    if (player.watchTimer) {
+      clearInterval(player.watchTimer);
+      player.watchTimer = null;
+    }
+    player.watchId = null;
+  }
+
+  function stopListen(reset) {
+    if (player.listenTimer) {
+      clearInterval(player.listenTimer);
+      player.listenTimer = null;
+    }
+    if (player.toneTimer) {
+      clearInterval(player.toneTimer);
+      player.toneTimer = null;
+    }
+    player.listenPlaying = false;
+    if (reset) {
+      player.listenId = null;
+      player.listenElapsed = 0;
+    }
+    document.querySelectorAll(".listen-card").forEach((card) => card.classList.remove("is-playing"));
+  }
+
+  function paintListen() {
+    LISTEN_EPISODES.forEach((episode) => {
+      const card = document.querySelector(`[data-listen-card="${episode.id}"]`);
+      const elapsed = document.querySelector(`[data-listen-elapsed="${episode.id}"]`);
+      const button = document.querySelector(`[data-listen="${episode.id}"]`);
+      const active = player.listenId === episode.id;
+      const shown = active ? player.listenElapsed : 0;
+      if (elapsed) elapsed.textContent = formatTime(shown);
+      if (button) button.textContent = active && player.listenPlaying ? "❚❚" : "▶";
+      if (card) card.classList.toggle("is-playing", active && player.listenPlaying);
+    });
+  }
+
+  function beep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!player.audio) player.audio = new Ctx();
+      if (player.audio.state === "suspended") player.audio.resume();
+      const osc = player.audio.createOscillator();
+      const gain = player.audio.createGain();
+      const episodeIndex = Math.max(0, LISTEN_EPISODES.findIndex((item) => item.id === player.listenId));
+      osc.type = "square";
+      osc.frequency.value = 196 + episodeIndex * 36 + (Math.floor(player.listenElapsed) % 4) * 18;
+      gain.gain.value = 0.035;
+      osc.connect(gain);
+      gain.connect(player.audio.destination);
+      osc.start();
+      osc.stop(player.audio.currentTime + 0.09);
+    } catch (err) {}
+  }
+
+  function startListen(id) {
+    const episode = LISTEN_EPISODES.find((item) => item.id === id);
+    if (!episode) return;
+    stopWatch();
+    if (player.listenId === id && player.listenPlaying) {
+      player.listenElapsed += (Date.now() - player.listenStarted) / 1000;
+      stopListen(false);
+      paintListen();
+      return;
+    }
+    const resumeSame = player.listenId === id && player.listenElapsed > 0;
+    stopListen(false);
+    if (!resumeSame) player.listenElapsed = 0;
+    player.listenId = id;
+    player.listenPlaying = true;
+    player.listenStarted = Date.now();
+    beep();
+    player.toneTimer = setInterval(beep, 420);
+    player.listenTimer = setInterval(() => {
+      const current = player.listenElapsed + (Date.now() - player.listenStarted) / 1000;
+      const elapsedNode = document.querySelector(`[data-listen-elapsed="${id}"]`);
+      if (elapsedNode) elapsedNode.textContent = formatTime(Math.min(current, episode.duration));
+      if (current >= episode.duration) {
+        stopListen(true);
+        paintListen();
+      }
+    }, 200);
+    paintListen();
+  }
+
+  function startWatch(id) {
+    const episode = WATCH_EPISODES.find((item) => item.id === id);
+    const stage = document.querySelector(`[data-watch-stage="${id}"]`);
+    if (!episode || !stage) return;
+    stopListen(false);
+    stopWatch();
+    document.querySelectorAll("[data-watch-stage]").forEach((node) => {
+      const other = WATCH_EPISODES.find((item) => item.id === node.dataset.watchStage);
+      if (!other) return;
+      node.innerHTML = `${watchThumb(other)}<button class="play watch-play" type="button" data-watch="${other.id}" aria-label="Play ${esc(other.title)}">▶</button><span class="watch-duration">${esc(other.duration)}</span>`;
+      node.classList.remove("is-playing");
+    });
+    player.watchId = id;
+    let frame = 0;
+    const paint = () => {
+      const current = episode.frames[frame];
+      stage.classList.add("is-playing");
+      stage.innerHTML = `<div class="watch-frame">
+        <div class="watch-grid-bg"></div>
+        <div class="example-chip">EXAMPLE</div>
+        <div class="label-chip">${esc(current.kicker)}</div>
+        <div class="watch-frame-art">${ICONS[episode.icon]}</div>
+        <p>${esc(current.line)}</p>
+        <div class="watch-progress"><span style="width:${((frame + 1) / episode.frames.length) * 100}%"></span></div>
+      </div>`;
+    };
+    paint();
+    player.watchTimer = setInterval(() => {
+      frame += 1;
+      if (frame >= episode.frames.length) {
+        stopWatch();
+        stage.classList.remove("is-playing");
+        stage.innerHTML = `${watchThumb(episode)}<button class="play watch-play" type="button" data-watch="${episode.id}" aria-label="Play ${esc(episode.title)}">▶</button><span class="watch-duration">${esc(episode.duration)}</span>`;
+        return;
+      }
+      paint();
+    }, 2200);
   }
 
   function renderCover() {
@@ -627,7 +902,7 @@
         ${wordmark("lg")}
         <p class="dek">${esc(state.data.settings.tagline)}</p>
         <h1 class="page-title">Private test for John Wyllie</h1>
-        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The proposed address thebell.scot has not been registered.</p>
+        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The address for this test is thebell.school.</p>
         <div class="review-grid">
           <a class="review-card" href="/" data-link><div class="label-chip">WEBSITE</div><h3>Desktop, tablet and mobile web</h3><p class="meta">Resize the window, or open on a phone.</p></a>
           <a class="review-card" href="/ios" data-link><div class="label-chip">iOS TEST</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
@@ -928,13 +1203,36 @@
       render();
       return;
     }
-    if (event.target.closest("[data-listen]")) {
-      const note = document.querySelector("[data-listen-notice]");
-      if (note) note.textContent = "Sample listen card. No real recording is played in this test.";
+    const watchBtn = event.target.closest("[data-watch]");
+    if (watchBtn) {
+      startWatch(watchBtn.dataset.watch);
+      return;
+    }
+    const listenBtn = event.target.closest("[data-listen]");
+    if (listenBtn) {
+      startListen(listenBtn.dataset.listen);
     }
   });
 
   app.addEventListener("submit", async (event) => {
+    const tipForm = event.target.closest("[data-tip]");
+    if (tipForm) {
+      event.preventDefault();
+      const form = new FormData(tipForm);
+      const idea = safeText(form.get("idea"), 800);
+      if (!idea) return;
+      let tips = [];
+      try { tips = JSON.parse(localStorage.getItem(TIP_KEY) || "[]"); } catch (err) { tips = []; }
+      tips.unshift({
+        name: safeText(form.get("name"), 60),
+        idea,
+        savedAt: new Date().toISOString(),
+      });
+      localStorage.setItem(TIP_KEY, JSON.stringify(tips.slice(0, 12)));
+      state.tipNotice = "Saved on this device only. This is a test. Harris reads every idea. Nothing was sent.";
+      render();
+      return;
+    }
     const commentForm = event.target.closest("[data-comment]");
     if (commentForm) {
       event.preventDefault();
