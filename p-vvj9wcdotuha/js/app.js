@@ -398,9 +398,9 @@
           "Legal",
           `<p>These pages are draft wording for review, not final legal text.</p>
            <p><a href="/privacy" data-link>Privacy</a></p>
+           <p><a href="/safeguarding" data-link>Safeguarding and consent</a></p>
            <p><a href="/terms" data-link>Terms of use</a></p>
-           <p><a href="/cookies" data-link>Cookies</a></p>
-           <p><a href="/safeguarding" data-link>Safeguarding and consent</a></p>`
+           <p><a href="/cookies" data-link>Cookies</a></p>`
         )}
         ${footerFold(
           "editorial",
@@ -2100,6 +2100,7 @@
         title: "Privacy",
         body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
           <p>Sign-up details, tips, story submissions, comments and saved stories stay on this device only. No password is collected.</p>
+          <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>`,
       },
@@ -2113,8 +2114,8 @@
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores a few items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories and your settings.</p>
-          <p>Nothing is sent anywhere. This test does not use advertising cookies.</p>
+        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments and saved stories.</p>
+          <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
           <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
       },
       safeguarding: {
