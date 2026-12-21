@@ -1652,7 +1652,48 @@ input[readonly] { color: #d7d7de; }
   font-size: 10px;
   letter-spacing: 0.12em;
 }
-.ad-slot p:last-child { margin: 0; font-size: 13px; line-height: 1.4; }
+.ad-house {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ad-house .wordmark { font-size: 18px; }
+.ad-copy { flex: 1 1 140px; }
+.ad-line, .ad-price { margin: 0; }
+.ad-line {
+  color: var(--white);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+}
+.ad-price { color: #d7d7de; font-size: 12px; }
+.ad-cta { min-height: 44px; padding: 10px 12px; }
+.demo-banner {
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+}
+.pay-choices { display: grid; gap: 10px; margin: 16px 0; }
+.pay-btn {
+  min-height: 48px;
+  border: 1px solid #3d3d46;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.pay-apple { background: #000; color: #fff; }
+.pay-google { background: #fff; color: #111; }
+.pay-card { background: #1a1a1e; color: #fff; }
+.pay-btn.active { outline: 2px solid var(--acid); outline-offset: 2px; }
+.advert-total { margin: 12px 0 4px; color: var(--white); }
+.card-demo input:disabled { opacity: 0.7; }
 .ad-banner { margin-top: 12px; }
 .ad-footer { margin: 14px 0 12px; }
 .footer .ad-slot { background: #101014; }

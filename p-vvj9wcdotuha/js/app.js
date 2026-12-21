@@ -17,6 +17,10 @@
     interviewDraft: null,
     interviewNotice: "",
     followNotice: "",
+    advertiseDraft: null,
+    advertiseStep: "form",
+    advertiseNotice: "",
+    payMethod: "",
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
@@ -56,6 +60,7 @@
   const SAVED_KEY = "the-bell-saved-v1";
   const INTERVIEWS_KEY = "the-bell-interviews-v1";
   const FOLLOW_KEY = "the-bell-follow-school-v1";
+  const ADVERTS_KEY = "the-bell-adverts-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -377,13 +382,31 @@
   }
 
   function adSlot(place) {
-    const line = place === "article"
-      ? "Example space in this story. No real advertiser, price or offer is shown."
-      : "Example space for a school-friendly notice. No real advertiser, price or offer is shown.";
-    return `<aside class="ad-slot ad-${place}" aria-label="Advertisement, example">
-      <p class="ad-label">ADVERTISEMENT · EXAMPLE</p>
-      <p>${line}</p>
+    return `<aside class="ad-slot ad-${place}" aria-label="Advertisement">
+      <p class="ad-label">ADVERTISEMENT</p>
+      <div class="ad-house">
+        ${wordmark("sm")}
+        <div class="ad-copy">
+          <p class="ad-line">Advertise here</p>
+          <p class="ad-price">£2.00 per advert per day</p>
+        </div>
+        <a class="btn-acid ad-cta" href="/advertise" data-link>Advertise here</a>
+      </div>
     </aside>`;
+  }
+
+  function advertDays(value) {
+    const days = Math.floor(Number(value));
+    return Number.isFinite(days) && days >= 1 ? days : 1;
+  }
+
+  function advertTotal(days) {
+    return (advertDays(days) * 2).toFixed(2);
+  }
+
+  function readAdverts() {
+    const list = readJson(ADVERTS_KEY, []);
+    return Array.isArray(list) ? list : [];
   }
 
   function publicPage() {
@@ -416,7 +439,8 @@
           `<p><a href="/publish" data-link>Publish Your News®</a> for contributors.</p>
            <p><a href="/#tip-box" data-link>Send a tip or idea</a>.</p>
            <p><a href="/polls" data-link>Vote in the sample polls</a>.</p>
-           <p><a href="/signup" data-link>Sign up / Register</a>.</p>`
+           <p><a href="/signup" data-link>Sign up / Register</a>.</p>
+           <p><a href="/advertise" data-link>Advertise here</a>.</p>`
         )}
         ${footerFold(
           "help",
@@ -2438,6 +2462,92 @@
       </div>${footer()}`;
   }
 
+  function renderAdvertise() {
+    const draft = state.advertiseDraft || {};
+    const days = advertDays(draft.days || 1);
+    const total = advertTotal(days);
+    if (state.advertiseStep === "done") {
+      return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
+        <div class="page">
+          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WAS TAKEN</div>
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h1 class="page-title">Advertise here</h1>
+          <div class="rule-box">
+            <h3>BOOKING SAVED ON THIS DEVICE</h3>
+            <p>This is a demonstration. No payment was taken, and no card details were collected.</p>
+            <p>The booking stays on this device for review. Adverts are checked before they appear.</p>
+            <p>${esc(draft.name || "")} · ${esc(String(days))} day${days === 1 ? "" : "s"} · £${esc(total)}</p>
+          </div>
+          <p><a class="btn-acid" href="/" data-link>Back to THE BELL.</a></p>
+        </div>${footer()}`;
+    }
+    if (state.advertiseStep === "pay") {
+      return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
+        <div class="page">
+          <div class="demo-banner">DEMONSTRATION CHECKOUT · NO PAYMENT WILL BE TAKEN</div>
+          <div class="label-chip">SCHOOL REPORT</div>
+          <h1 class="page-title">Advertise here</h1>
+          <p class="dek">All adverts are £2.00 per day. This checkout is a demonstration only. It does not connect to a payment provider, and it does not charge anything.</p>
+          <div class="rule-box">
+            <h3>YOUR BOOKING</h3>
+            <p>${esc(draft.name || "")}</p>
+            <p>${esc(draft.email || "")}</p>
+            <p>${esc(draft.text || "Image advert")}</p>
+            <p>Start date: ${esc(draft.start || "")}</p>
+            <p>${esc(String(days))} day${days === 1 ? "" : "s"} · Total £${esc(total)}</p>
+          </div>
+          <div class="pay-choices">
+            <button class="pay-btn pay-apple ${state.payMethod === "apple" ? "active" : ""}" type="button" data-pay-method="apple">Apple Pay</button>
+            <button class="pay-btn pay-google ${state.payMethod === "google" ? "active" : ""}" type="button" data-pay-method="google">Google Pay</button>
+            <button class="pay-btn pay-card ${state.payMethod === "card" ? "active" : ""}" type="button" data-pay-method="card">Credit / debit card</button>
+          </div>
+          ${
+            state.payMethod === "card"
+              ? `<div class="form-card card-demo">
+                  <p class="notice">Demonstration only. These card fields are disabled and do not collect a card number.</p>
+                  <label>Card number</label>
+                  <input disabled placeholder="Demonstration only" value="">
+                  <label>Expiry</label>
+                  <input disabled placeholder="MM / YY" value="">
+                  <label>Security code</label>
+                  <input disabled placeholder="CVC" value="">
+                </div>`
+              : ""
+          }
+          <p><button class="btn-acid" type="button" data-pay-demo>Pay £${esc(total)}</button></p>
+          <p class="notice">${esc(state.advertiseNotice)}</p>
+          <p><button class="btn-ghost" type="button" data-advert-back>Back to the advert details</button></p>
+        </div>${footer()}`;
+    }
+    return `${privacy()}${desktopChrome("advertise")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Advertise here</h1>
+        <p class="dek">All adverts are £2.00 per day. Adverts are checked before they appear.</p>
+        <p class="dek">This is a private test. Details stay on this device only. The checkout is a demonstration and does not take a payment.</p>
+        ${adSlot("banner")}
+        <form class="form-card" data-advertise>
+          <label>Advertiser name</label>
+          <input name="name" maxlength="80" required placeholder="Advertiser name" value="${esc(draft.name || "")}">
+          <label>Contact email</label>
+          <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
+          <label>Advert text</label>
+          <textarea name="text" maxlength="400" placeholder="What the advert should say">${esc(draft.text || "")}</textarea>
+          <label>Advert image, optional</label>
+          <input name="image" type="file" accept="image/*" data-advert-image>
+          <p class="meta">The image stays on this device only.</p>
+          <label>Start date</label>
+          <input name="start" type="date" required value="${esc(draft.start || "")}">
+          <label>Number of days</label>
+          <input name="days" type="number" min="1" step="1" required value="${esc(String(days))}" data-advert-days>
+          <p class="advert-total">Total: <strong data-advert-total>£${esc(total)}</strong></p>
+          <p class="meta">£2.00 x number of days. All adverts are £2.00 per day.</p>
+          <p><button class="btn-acid" type="submit">Continue to demonstration checkout</button></p>
+          <p class="notice">${esc(state.advertiseNotice)}</p>
+        </form>
+      </div>${footer()}`;
+  }
+
   function renderSupport() {
     return `${privacy()}${desktopChrome("support")}${mobileChrome()}
       <div class="page support-page">
@@ -2498,7 +2608,7 @@
       privacy: {
         title: "Privacy",
         body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
-          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests and a school follow stay on this device only. No password is collected.</p>
+          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow and advert bookings stay on this device only. No password is collected. The advert checkout is a demonstration and does not take a payment.</p>
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
@@ -2514,7 +2624,7 @@
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests and a school follow.</p>
+        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests, a school follow and advert bookings.</p>
           <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
           <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
       },
@@ -2569,6 +2679,7 @@
     else if (path === "/support") app.innerHTML = renderSupport();
     else if (path === "/school") app.innerHTML = renderSchool();
     else if (path === "/interview") app.innerHTML = renderInterview();
+    else if (path === "/advertise") app.innerHTML = renderAdvertise();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -2606,6 +2717,48 @@
       prefs.reduceMotion = !prefs.reduceMotion;
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
       applyPrefs();
+      render();
+      return;
+    }
+    const payMethod = event.target.closest("[data-pay-method]");
+    if (payMethod) {
+      state.payMethod = payMethod.dataset.payMethod;
+      state.advertiseNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-advert-back]")) {
+      state.advertiseStep = "form";
+      state.advertiseNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-pay-demo]")) {
+      if (!state.payMethod) {
+        state.advertiseNotice = "Choose Apple Pay, Google Pay, or credit / debit card.";
+        render();
+        return;
+      }
+      const draft = state.advertiseDraft || {};
+      const days = advertDays(draft.days);
+      const list = readAdverts();
+      list.unshift({
+        name: draft.name || "",
+        email: draft.email || "",
+        text: draft.text || "",
+        image: draft.image || "",
+        imageName: draft.imageName || "",
+        start: draft.start || "",
+        days,
+        total: advertTotal(days),
+        method: state.payMethod,
+        demonstration: true,
+        paid: false,
+        savedAt: new Date().toISOString(),
+      });
+      writeJson(ADVERTS_KEY, list.slice(0, 20));
+      state.advertiseStep = "done";
+      state.advertiseNotice = "";
       render();
       return;
     }
@@ -2907,6 +3060,42 @@
       render();
       return;
     }
+    const advertiseForm = event.target.closest("[data-advertise]");
+    if (advertiseForm) {
+      event.preventDefault();
+      const form = new FormData(advertiseForm);
+      const name = safeText(form.get("name"), 80);
+      const email = safeText(form.get("email"), 120);
+      const text = safeText(form.get("text"), 400);
+      const start = safeText(form.get("start"), 20);
+      const days = advertDays(form.get("days"));
+      const imageFile = advertiseForm.querySelector("[data-advert-image]")?.files?.[0] || null;
+      state.advertiseDraft = { ...(state.advertiseDraft || {}), name, email, text, start, days };
+      if (!name || !email || !start || (!text && !imageFile && !(state.advertiseDraft && state.advertiseDraft.image))) {
+        state.advertiseNotice = "Add an advertiser name, contact email, start date, and advert text or an image.";
+        render();
+        return;
+      }
+      try {
+        const image = imageFile ? await readFileData(imageFile, 400000) : null;
+        state.advertiseDraft = {
+          name,
+          email,
+          text,
+          start,
+          days,
+          image: image ? image.data : (state.advertiseDraft.image || ""),
+          imageName: image ? image.name : (state.advertiseDraft.imageName || ""),
+        };
+        state.advertiseStep = "pay";
+        state.payMethod = "";
+        state.advertiseNotice = "";
+      } catch (err) {
+        state.advertiseNotice = err.message || "The image could not be kept on this device.";
+      }
+      render();
+      return;
+    }
     const interviewForm = event.target.closest("[data-interview]");
     if (interviewForm) {
       event.preventDefault();
@@ -3063,6 +3252,13 @@
       state.notice = "Consent record saved.";
       render();
     }
+  });
+
+  app.addEventListener("input", (event) => {
+    if (!event.target.matches("[data-advert-days]")) return;
+    const days = advertDays(event.target.value);
+    const total = document.querySelector("[data-advert-total]");
+    if (total) total.textContent = "£" + advertTotal(days);
   });
 
   app.addEventListener("change", (event) => {
