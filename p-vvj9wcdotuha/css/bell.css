@@ -418,6 +418,43 @@ input[type="file"] { padding: 8px; }
   margin-top: 8px;
 }
 
+.mobile-tools,
+.mobile-sections {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 14px;
+  scrollbar-width: none;
+}
+.mobile-tools::-webkit-scrollbar,
+.mobile-sections::-webkit-scrollbar { display: none; }
+.mobile-tools a,
+.mobile-sections a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  text-align: center;
+  border: 1px solid rgba(230, 255, 0, 0.55);
+  padding: 9px 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mobile-tools a.is-primary,
+.mobile-sections a.active {
+  background: var(--acid);
+  color: var(--acid-ink);
+  border-color: var(--acid);
+}
 .mobile-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1260,6 +1297,7 @@ html.reduce-motion *::after {
   .mobile-only { display: block; }
   .privacy-bar { font-size: 10px; letter-spacing: 0.08em; padding: 7px 10px; }
   .masthead { padding: 12px 14px 8px; gap: 8px; }
+  .mobile-only .masthead { justify-content: flex-start; }
   .masthead .btn-acid { padding: 8px 10px; }
   .cat-row { padding: 0 14px 10px; }
   .wrap { padding: 12px 14px 28px; }

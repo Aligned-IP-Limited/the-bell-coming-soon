@@ -664,20 +664,36 @@
   }
 
   function mobileChrome() {
+    const path = currentPath();
+    const sections = [
+      ["/polls", "Polls"],
+      ["/watch", "Watch"],
+      ["/listen", "Listen"],
+      ["/updates", "Updates"],
+      ["/reels", "Reels"],
+      ["/apps", "Apps"],
+      ["/signup", "Sign up"],
+      ["/school", "Paisley Grammar"],
+      ["/awards", "Awards"],
+    ];
     return `
       <div class="mobile-only">
         ${tickerBar("mobile-ticker")}
         <div class="masthead">
           <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
           <a href="/" data-link>${wordmark("sm")}</a>
-          <a class="btn-acid" href="${readSignup() ? "/account" : "/signup"}" data-link>${readSignup() ? "My THE BELL." : "Sign up"}</a>
+        </div>
+        <div class="mobile-tools">
+          <a href="/review" data-link>Review</a>
+          <a href="/editor" data-link>Editor</a>
+          <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
-        <div class="mobile-actions">
-          <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
-          <a href="/signup" data-link>Sign up / Register</a>
-          <a href="/apps" data-link>Download the apps</a>
-        </div>
+        <nav class="mobile-sections" aria-label="Sections">
+          ${sections
+            .map(([href, label]) => `<a href="${href}" data-link class="${path === href ? "active" : ""}">${label}</a>`)
+            .join("")}
+        </nav>
       </div>
       <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
         <div class="drawer-panel">
@@ -697,12 +713,12 @@
           ${menuLink("/cover", "This week's cover")}
           ${menuLink("/covers", "Covers archive")}
           ${menuLink("/awards", "Editor's awards")}
-          ${menuLink("/signup", "Sign up / Register")}
+          ${menuLink("/signup", "Sign up")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
           ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
-          ${menuLink("/apps", "Download the apps")}
+          ${menuLink("/apps", "Apps")}
           ${menuLink("/ios", "iOS test")}
           ${menuLink("/android", "Android test")}
           ${menuLink("/editor", "Editor")}
