@@ -1031,7 +1031,7 @@
   }
 
   function storyArt(article) {
-    if (article && (article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur")) {
+    if (article && (article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur" || article.id === "write-for-the-bell")) {
       const media = mediaFor(article);
       if (media && media.hero) {
         return `<div class="art art-photo"><img src="${esc(media.hero)}" alt="${esc(media.heroAlt || article.title)}"></div>`;
@@ -1209,6 +1209,16 @@
       audioTitle: "School podcast studio",
       videoSrc: "media/harris-interviews-ms-levens.mp4",
       videoCaption: "Harris Wyllie interviews Ms Levens, head teacher. SI video, for demo purposes only.",
+    },
+    "write-for-the-bell": {
+      hero: "assets/school-profile.jpg",
+      heroAlt: "Paisley Grammar School, external view of the main entrance.",
+      heroCaption: "Paisley Grammar School. Everyone in the school community is invited to write for THE BELL.",
+      photo: "",
+      photoAlt: "",
+      photoCaption: "",
+      subhead: "Who we're inviting",
+      pull: "THE BELL. is more than just school news, and it's better with you in it.",
     },
     questions: {
       hero: "media/constructive-questions-hero.jpg",
@@ -1426,7 +1436,7 @@
       <article class="magazine">
         <figure class="magazine-hero">
           <img src="${esc(media.hero)}" alt="${esc(media.heroAlt)}">
-          <figcaption>${(article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur") ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
+          <figcaption>${(article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur" || article.id === "write-for-the-bell") ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
           <p class="issue-folio">Issue 01 · week of 25 January 2027 · ${esc(article.type)}</p>

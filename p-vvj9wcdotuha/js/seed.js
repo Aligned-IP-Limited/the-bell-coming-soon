@@ -133,6 +133,47 @@ window.BELL_SEED = {
           "THE BELL. will put constructive questions to teachers and the school, and will always offer a right of reply with a clear deadline. Replies will be reported fairly. If no reply arrives by the deadline, the story will say so. Nobody will be named or shown in a photo without their consent.",
           "Have a constructive question you'd like THE BELL. to ask? Send it in. Questions can be sent without a name."
         ]
+    },
+    {
+      "id": "write-for-the-bell",
+      "slug": "your-story-belongs-in-the-bell",
+      "example": false,
+      "seedRev": 105,
+      "featured": false,
+      "kicker": "GET INVOLVED",
+      "type": "Invitation",
+      "title": "Your story belongs in THE BELL.",
+      "dek": "The head teacher, teachers, heads of department, deputy heads, pupils, staff and parents are all invited to write for THE BELL.",
+      "icon": "updates",
+      "date": "25 January 2027",
+      "readMins": 2,
+      "rightOfReply": false,
+      "body": [
+        "The head teacher, teachers, heads of department, deputy heads, pupils, staff and parents are all invited to write for THE BELL.",
+        "THE BELL. is our digital school magazine, written by pupils, for pupils. It covers the stories, ideas and people that make Paisley Grammar School what it is. A great school magazine needs every voice in the school community, and that includes yours.",
+        "Who we're inviting",
+        "Head teacher: share your vision for the school, celebrate its achievements, and speak directly to pupils, families and staff about the year ahead.",
+        "Teachers and heads of department: tell us about what's happening in your subject, a project your classes are proud of, a competition, a trip, or something pupils might not know about your department.",
+        "Deputy heads: share news about school life, upcoming events, achievements and plans for the year ahead.",
+        "Pupils: write about your clubs, your sport, your music, your art, your ideas for making school better, or something you've achieved that deserves to be celebrated.",
+        "Staff: from the office to the library, the dining hall and the grounds, you keep the school running. We'd love to hear your stories too.",
+        "Parents and carers: tell us about fundraising, community events, volunteering, or a moment you're proud of.",
+        "What you can send",
+        "Articles, short updates, interviews, opinion pieces, club news, event reports, book or film reviews, poems, creative writing, photographs taken with consent, and ideas for future stories.",
+        "How it works",
+        "1. Write your article. It can be short or long, polished or rough. We'll help with editing.",
+        "2. Send it in through Publish Your News® on THE BELL.",
+        "3. Harris Wyllie, founder and editor, reviews every submission. Nothing appears on the site until he approves it.",
+        "4. Approved articles are published in THE BELL. and credited to you.",
+        "Our promises to you",
+        "Every article is read fairly and carefully.",
+        "Anyone named in a story is always offered a right of reply, with a clear deadline.",
+        "Photos of people are only used with clear consent.",
+        "You can send an idea without giving your name.",
+        "Send us your article",
+        "Have something to say, something to share, or something to celebrate? Send it in. THE BELL. is more than just school news, and it's better with you in it.",
+        "Issue 01 is out the week of 25 January 2027."
+      ]
     }
   ],
   "updates": [
