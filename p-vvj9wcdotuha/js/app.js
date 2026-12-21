@@ -515,7 +515,7 @@
       <div class="footer-brand">
         ${wordmark("md")}
         <p class="footer-tagline">${esc(s.tagline)}</p>
-        <p class="footer-blurb">THE BELL. is a digital school magazine for Paisley Grammar School, edited by ${esc(s.editor)}. It covers clubs, ideas, interviews and school life.</p>
+        <p class="footer-blurb">THE BELL. is a digital school magazine for Paisley Grammar School, founded and edited by ${esc(s.editor)}. It covers clubs, ideas, interviews and school life.</p>
         <p class="footer-issue">${esc(s.issueLabel)} · ${esc(s.issueWeek || ("week of " + s.issueDate))} · Digital weekly</p>
       </div>
       <a class="footer-support" href="/support" data-link>
@@ -762,7 +762,7 @@
               <div class="label-chip" style="color:#111">EDITOR'S PICK · THIS WEEK</div>
               <h2>${esc(questions.title)}</h2>
               <p class="dek">${esc(questions.dek)}</p>
-              <p class="byline"><strong>${esc(state.data.settings.editor)}</strong><br>Editor · writes Issue 01</p>
+              <p class="byline"><strong>${esc(state.data.settings.editor)}</strong><br>Founder and editor · writes Issue 01</p>
               <div class="listen-bar">
                 <span class="play">▶</span>
                 <div>
@@ -999,15 +999,15 @@
       ${mobileChrome()}
       <article class="magazine harris-story">
         <figure class="magazine-hero harris-portrait" data-harris-portrait>
-          <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
-          <figcaption>Harris Wyllie, editor of THE BELL.</figcaption>
+          <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL." data-harris-photo>
+          <figcaption>Harris Wyllie, founder and editor of THE BELL.</figcaption>
         </figure>
         <div class="magazine-column">
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
           <div class="label-chip">SCHOOL REPORT · COVER STORY</div>
           <h1 class="page-title">${esc(article.title)}</h1>
           <p class="standfirst">${esc(article.dek)}</p>
-          <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)}</p>
+          <p class="byline"><strong>Harris Wyllie · Founder and editor</strong> · ${esc(article.date)}</p>
           <div class="article-body">
             ${opening
               .map((paragraph) => {
@@ -1047,7 +1047,7 @@
           ${adSlot("article")}
           <div class="rule-box">
             <h3>PRIVACY</h3>
-            <p>Harris Wyllie is named as the editor. No other pupil is named. The group photograph is from the Malcolm Braveheart Challenge.</p>
+            <p>Harris Wyllie is named as the founder and editor. No other pupil is named. The group photograph is from the Malcolm Braveheart Challenge.</p>
           </div>
           <div class="save-story">
             ${
@@ -1095,8 +1095,8 @@
     const second = paragraphs[1] || "";
     const rest = paragraphs.slice(2);
     const byline = article.contributor
-      ? `<strong>${esc(article.contributorName || "Contributor")}</strong> · Edited by Harris Wyllie`
-      : `<strong>Harris Wyllie · Editor</strong>`;
+      ? `<strong>${esc(article.contributorName || "Contributor")}</strong> · Founded and edited by Harris Wyllie`
+      : `<strong>Harris Wyllie · Founder and editor</strong>`;
     return `
       ${privacy()}
       ${desktopChrome()}
@@ -1298,7 +1298,7 @@
       id: "l-editor",
       title: "Editor note",
       duration: 16,
-      description: "A short sample note from the editor. Generated tones only. No recording of a person.",
+      description: "A short sample note from the founder and editor. Generated tones only. No recording of a person.",
     },
     {
       id: "l-clubs",
@@ -1538,7 +1538,7 @@
         <div style="margin:22px 0 8px">${wordmark("xl")}</div>
         <p class="cover-issue">${esc(cover.issueLabel)} · ${esc(cover.week)}</p>
         <div class="cover-rule"></div>
-        <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
+        <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>FOUNDED AND EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
         <section class="cover-feature">
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
@@ -1549,7 +1549,7 @@
               <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
             </div>
             <figure class="cover-portrait" data-cover-portrait>
-              <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
+              <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL." data-harris-photo>
               <figcaption>Harris Wyllie</figcaption>
             </figure>
           </div>
@@ -1714,7 +1714,7 @@
         <p>Tagline: More than just school news.</p>
         <p>The front cover is digital weekly. Issue 01 is the week of 25 January 2027.</p>
         <p>First stories: clubs and after-school activities; fundraising ideas; constructive questions with a right of reply; short updates.</p>
-        <p>Harris writes everything at the start and is the editor.</p>
+        <p>Harris writes everything at the start and is the founder and editor.</p>
         <p>Photos only with clear consent. This test uses graphic icons.</p>
         <p>Teachers will be told early. This test does not contact anyone.</p>
         <p>Social: Instagram and TikTok, for ideas and recommendations. Accounts are not live here.</p>
@@ -1762,12 +1762,12 @@
   function awardsSection(compact) {
     return `<section class="awards-section">
       <div class="awards-intro">
-        ${awardPhoto("assets/harris-portrait.jpg", "Harris Wyllie, editor of THE BELL.", "Harris Wyllie, editor of THE BELL.")}
+        ${awardPhoto("assets/harris-portrait.jpg", "Harris Wyllie, founder and editor of THE BELL.", "Harris Wyllie, founder and editor of THE BELL.")}
         <div class="awards-intro-copy">
           <p class="home-support-label">Editor's awards</p>
           <h2>Harris Wyllie</h2>
           <p class="awards-line">An aspiring entrepreneur with a vision to achieve goals.</p>
-          <p class="awards-note">Harris Wyllie is the editor of THE BELL. No other pupil is named here.</p>
+          <p class="awards-note">Harris Wyllie is the founder and editor of THE BELL. No other pupil is named here.</p>
         </div>
       </div>
       <ol class="awards-list">
@@ -1779,7 +1779,7 @@
       <div class="awards-heat">
         <h3>Malcolm Braveheart leadership award 2026</h3>
         <div class="awards-photos awards-photos-single">
-          ${awardPhoto("assets/braveheart-group.jpg", "Malcolm Braveheart leadership award 2026 group photograph.", "Malcolm Braveheart leadership award 2026. Harris Wyllie is the editor. No other pupil is named.")}
+          ${awardPhoto("assets/braveheart-group.jpg", "Malcolm Braveheart leadership award 2026 group photograph.", "Malcolm Braveheart leadership award 2026. Harris Wyllie is the founder and editor. No other pupil is named.")}
         </div>
       </div>
       <div class="awards-heat">
@@ -1797,7 +1797,7 @@
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Editor's awards</h1>
-        <p class="dek">Awards for Harris Wyllie, editor of THE BELL.</p>
+        <p class="dek">Awards for Harris Wyllie, founder and editor of THE BELL.</p>
         ${adSlot("banner")}
         ${awardsSection(false)}
       </div>${footer()}`;
@@ -1810,7 +1810,7 @@
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Editorial aspirations</h1>
         <div class="article-body aspirations-copy">
-          <p>Harris Wyllie is the editor of THE BELL. He is an aspiring entrepreneur with a vision to achieve goals.</p>
+          <p>Harris Wyllie is the founder and editor of THE BELL. He is an aspiring entrepreneur with a vision to achieve goals.</p>
           <p>THE BELL. is a digital school magazine made by pupils, for pupils. He wants it to be professional, with a bit of edge.</p>
           <p>Paisley Grammar School is the launchpad and pilot, with a plan to roll out to schools across Scotland and beyond.</p>
           <p>National 5s are just round the corner.</p>
@@ -3245,7 +3245,7 @@
         <section class="concern-private">
           <h2>Taken seriously, and never published</h2>
           <p>You can raise a concern about a pupil's safety or wellbeing, including abuse, about teachers or other school staff, or about the police.</p>
-          <p>Every concern is recorded with the date and time it was raised. Every concern is taken seriously and reviewed by the editor.</p>
+          <p>Every concern is recorded with the date and time it was raised. Every concern is taken seriously and reviewed by the founder and editor.</p>
           <p>A young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
           <p>Concerns are private. They are never published in THE BELL. You can raise a concern anonymously, without giving a name.</p>
           <p>This is a private test. The concern stays on this device only. Nothing is emailed or sent anywhere.</p>
@@ -3861,7 +3861,7 @@
       });
       writeJson(CONCERNS_KEY, concerns.slice(0, 40));
       state.concernDraft = null;
-      state.concernNotice = "Recorded " + formatWhen(savedAt) + ". Saved on this device only. This concern is private, will never be published in THE BELL., and will be reviewed by the editor. Nothing was emailed or sent anywhere.";
+      state.concernNotice = "Recorded " + formatWhen(savedAt) + ". Saved on this device only. This concern is private, will never be published in THE BELL., and will be reviewed by the founder and editor. Nothing was emailed or sent anywhere.";
       render();
       return;
     }
