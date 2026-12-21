@@ -181,35 +181,35 @@ window.BELL_SEED = {
       "id": "u1",
       "example": true,
       "date": "20 December 2026",
-      "title": "EXAMPLE: First issue date set for 25 January 2027",
+      "title": "First issue date set for 25 January 2027",
       "body": "Sample update. Issue 01 is planned for 25 January 2027."
     },
     {
       "id": "u2",
       "example": true,
       "date": "20 December 2026",
-      "title": "EXAMPLE: Harris is writing Issue 01 and is the founder and editor",
+      "title": "Harris is writing Issue 01 and is the founder and editor",
       "body": "Sample update. At the start, Harris Wyllie writes everything and has the final say on what THE BELL. publishes."
     },
     {
       "id": "u3",
       "example": true,
       "date": "20 December 2026",
-      "title": "EXAMPLE: Teachers will be told early",
+      "title": "Teachers will be told early",
       "body": "Sample update. Harris\u2019s decision is to tell teachers early, before launch. Teachers have not been contacted yet."
     },
     {
       "id": "u4",
       "example": true,
       "date": "20 December 2026",
-      "title": "EXAMPLE: Instagram and TikTok planned for ideas",
+      "title": "Instagram and TikTok planned for ideas",
       "body": "Sample update. Planned social accounts are Instagram and TikTok, where people can message ideas and recommendations. No accounts are created yet."
     },
     {
       "id": "u5",
       "example": true,
       "date": "20 December 2026",
-      "title": "EXAMPLE: Comments wait for Harris\u2019s approval",
+      "title": "Comments wait for Harris\u2019s approval",
       "body": "Sample update. Harris checks and approves every comment. Harassment and disturbing comments will not be published."
     }
   ],

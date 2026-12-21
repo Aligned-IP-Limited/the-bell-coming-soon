@@ -1582,7 +1582,6 @@
         state.data.updates
           .map(
             (u) => `<article class="panel" style="margin:12px 0">
-            <div class="example-chip">EXAMPLE</div>
             <h3>${esc(u.title)}</h3>
             <p class="meta">${esc(u.date)}</p>
             <p>${esc(u.body)}</p>
