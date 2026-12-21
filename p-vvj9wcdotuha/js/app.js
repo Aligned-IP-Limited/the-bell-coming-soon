@@ -1309,11 +1309,27 @@
     </figure>`;
   }
 
+  function introRepeatsDek(paragraph, dek) {
+    const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    const a = norm(paragraph);
+    const b = norm(dek);
+    if (!a || !b) return false;
+    if (b.includes(a) || a.includes(b)) return true;
+    const words = (t) => new Set(t.split(" ").filter((w) => w.length > 3));
+    const wa = words(a);
+    const wb = words(b);
+    if (!wa.size) return false;
+    let shared = 0;
+    wa.forEach((w) => { if (wb.has(w)) shared += 1; });
+    return shared / wa.size >= 0.7;
+  }
+
   function renderHarrisStory(article) {
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
     const body = article.body || [];
     const closing = body.length ? body[body.length - 1] : "";
-    const opening = body.slice(0, -1);
+    const openingAll = body.slice(0, -1);
+    const opening = openingAll.length > 1 && introRepeatsDek(openingAll[0], article.dek) ? openingAll.slice(1) : openingAll;
     const classroom = article.classroom || null;
     return `
       ${privacy()}
@@ -1423,9 +1439,11 @@
     const media = mediaFor(article);
     const related = state.data.articles.filter((item) => item.id !== article.id);
     const paragraphs = article.body || [];
-    const first = paragraphs[0] || "";
-    const second = paragraphs[1] || "";
-    const rest = paragraphs.slice(2);
+    const skipIntro = paragraphs.length > 1 && (introRepeatsDek(paragraphs[0], article.dek) || ["clubs", "fundraising", "questions", "write-for-the-bell"].includes(article.id));
+    const shown = skipIntro ? paragraphs.slice(1) : paragraphs;
+    const first = shown[0] || "";
+    const second = shown[1] || "";
+    const rest = shown.slice(2);
     const byline = article.contributor
       ? `<strong>${esc(article.contributorName || "Contributor")}</strong> · Founded and edited by Harris Wyllie`
       : `<strong>Harris Wyllie · Founder and editor</strong>`;
@@ -1447,7 +1465,7 @@
           <p class="byline">${byline} · ${esc(article.date)} · ${esc(article.readMins)} min read</p>
           <div class="article-body lead-body">
             <p>${esc(first || "")}</p>
-            ${second ? `<h2>${esc(media.subhead)}</h2><p>${esc(second)}</p>` : ""}
+            ${second ? `${String(second).trim() === String(media.subhead || "").trim() ? "" : `<h2>${esc(media.subhead)}</h2>`}<p>${esc(second)}</p>` : ""}
           </div>
           <blockquote class="pull-quote">${esc(media.pull)}</blockquote>
           ${adSlot("article")}
