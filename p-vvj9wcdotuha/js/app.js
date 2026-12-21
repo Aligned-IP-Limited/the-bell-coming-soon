@@ -362,7 +362,6 @@
 
   function footer() {
     const s = state.data.settings;
-    const prefs = readPrefs();
     return `<footer class="footer">
       <div class="footer-brand">
         <span>${wordmark("sm")}</span>
@@ -375,6 +374,7 @@
           `<p>THE BELL. is a digital school magazine. More than just school news.</p>
            <p>Edited by Harris Wyllie. Issue 01 is planned for 25 January 2027.</p>
            <p>This site is a private test, not a launch.</p>
+           <p>This business venture is funded by the Your News® Juniorpreneur programme.</p>
            <p><a href="/about" data-link>How THE BELL. will run</a></p>`
         )}
         ${footerFold(
@@ -410,28 +410,8 @@
            <p>Harris approves every comment before it appears.</p>
            <p>Harassment and disturbing comments are not published.</p>`
         )}
-        ${footerFold(
-          "press",
-          "Press and media",
-          `<p>This private test is not issuing press releases.</p>
-           <p>Press and media details will be added later. No press contact is listed here yet.</p>`
-        )}
-        ${footerFold(
-          "settings",
-          "Your settings",
-          `<p>These settings stay on this device only.</p>
-           <p class="settings-label">Text size</p>
-           <div class="settings-row">
-             <button class="btn-ghost ${prefs.textSize === "default" ? "active" : ""}" type="button" data-text-size="default">Default</button>
-             <button class="btn-ghost ${prefs.textSize === "large" ? "active" : ""}" type="button" data-text-size="large">Large</button>
-             <button class="btn-ghost ${prefs.textSize === "larger" ? "active" : ""}" type="button" data-text-size="larger">Larger</button>
-           </div>
-           <p class="settings-label">Motion</p>
-           <div class="settings-row">
-             <button class="btn-ghost ${prefs.reduceMotion ? "active" : ""}" type="button" data-reduce-motion>${prefs.reduceMotion ? "Reduced motion on" : "Reduce motion"}</button>
-           </div>`
-        )}
       </div>
+      <p class="footer-funding">This business venture is funded by the Your News® Juniorpreneur programme.</p>
       ${socialRow()}
       <p class="footer-address">thebell.school</p>
     </footer>`;
@@ -1239,6 +1219,7 @@
         <p>Comments: Harris approves every comment. No harassment or disturbing comments.</p>
         <p>Right of reply: always offered, with a clear deadline.</p>
         <p>Privacy: consent before using anyone’s name or photo.</p>
+        <p>This business venture is funded by the Your News® Juniorpreneur programme.</p>
       </div>`
     );
   }

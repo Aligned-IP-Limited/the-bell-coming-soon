@@ -678,6 +678,12 @@ input[type="file"] { padding: 8px; }
 .footer-fold.open .footer-fold-panel { display: block; }
 .footer-fold-panel p { margin: 0 0 8px; }
 .footer-fold-panel a { color: var(--white); text-decoration: underline; }
+.footer-funding {
+  margin: 14px 0 12px;
+  color: var(--white);
+  font-size: 13px;
+  line-height: 1.45;
+}
 .footer-address { margin: 14px 0 0; color: var(--muted); }
 .settings-label {
   color: var(--white);
