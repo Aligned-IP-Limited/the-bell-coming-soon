@@ -419,6 +419,17 @@
     </section>`;
   }
 
+  function footerInner(id, title, body) {
+    const open = Boolean(state.footerOpen[id]);
+    return `<section class="footer-inner ${open ? "open" : ""}">
+      <button class="footer-inner-btn" type="button" data-footer-inner="${id}" aria-expanded="${open ? "true" : "false"}">
+        <span>${title}</span>
+        <span class="fold-mark" aria-hidden="true">${open ? "−" : "+"}</span>
+      </button>
+      <div class="footer-inner-panel">${body}</div>
+    </section>`;
+  }
+
   function footerLinks(items) {
     return `<ul class="footer-links">${items
       .map(([href, label]) => `<li><a href="${href}" data-link>${label}</a></li>`)
@@ -555,7 +566,10 @@
         ${footerFold(
           "about",
           "About THE BELL.",
-          `<p class="footer-lead">How the magazine will run, the first issue, and the school it serves.</p>
+          `<p class="footer-lead">THE BELL. is a digital school magazine for Paisley Grammar School, founded and edited by Harris Wyllie. Its tagline is "More than just school news". It is published weekly, in digital form only, and Issue 01 is the weekly cover for the week of 25 January 2027.</p>
+           ${footerInner("about-magazine", "The magazine", `<p>THE BELL. is written by pupils, for pupils. It covers clubs and after-school activities, interviews, ideas, fundraising and school life. Harris writes and edits the magazine and approves everything before it is published.</p>`)}
+           ${footerInner("about-school", "The school", `<p>THE BELL. serves the pupils, families and staff of Paisley Grammar School in Paisley.</p>`)}
+           ${footerInner("about-publisher", "Publisher", `<p>THE BELL. is a business venture funded by the Your News® Juniorpreneur programme. It is published by Your News (Trading) Limited, registered in Scotland, company number SC834985, 2nd Floor, 48 West George Street, Glasgow G2 1BP.</p>`)}
            ${footerLinks([
              ["/about", "How THE BELL. will run"],
              ["/cover", "This week's cover"],
@@ -568,7 +582,12 @@
         ${footerFold(
           "involved",
           "Get involved",
-          `<p class="footer-lead">Share a story, send an idea, ask to be interviewed, advertise, or make a donation.</p>
+          `<p class="footer-lead">THE BELL. welcomes contributions from pupils, families, staff and the wider community.</p>
+           ${footerInner("involved-story", "Share a story or idea", `<p>You may submit a story, photograph, tip or idea for consideration. Every submission is reviewed by the editor before publication, and submission does not guarantee publication.</p>`)}
+           ${footerInner("involved-interview", "Be interviewed", `<p>You may ask to be interviewed for the magazine. Interviews are arranged with the agreement of the person concerned and, where that person is under 16, with the consent of a parent or guardian.</p>`)}
+           ${footerInner("involved-register", "Register", `<p>Register to follow THE BELL. and receive updates. Please provide only the information requested.</p>`)}
+           ${footerInner("involved-advertise", "Advertise", `<p>Businesses and organisations may advertise in THE BELL. All advertising is subject to editorial approval and must be lawful, decent, honest and truthful, in line with the UK Code of Non-broadcast Advertising (the CAP Code). Advertising aimed at children must not exploit their inexperience or encourage unsafe behaviour.</p>`)}
+           ${footerInner("involved-donate", "Donate", `<p>Donations help support the magazine. Any donation is voluntary and is not a payment for editorial coverage.</p>`)}
            ${footerLinks([
              ["/publish", "Publish Your News®"],
              ["/#tip-box", "Send a tip or idea"],
@@ -581,7 +600,10 @@
         ${footerFold(
           "help",
           "Help",
-          `<p class="footer-lead">Advice, the apps, and your own page.</p>
+          `<p class="footer-lead">This section explains where to find support and how to use THE BELL.</p>
+           ${footerInner("help-advice", "Advice and support", `<p>The Advice and support page lists independent services that can help if you need someone to talk to, including support for mental health and dealing with stress. If you or someone else is in immediate danger, call 999.</p>`)}
+           ${footerInner("help-concern", "Raise a concern", `<p>You may raise a concern privately with THE BELL. Concerns are reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options. Concerns are never published. Complaints about the police can be made to the police. We can help you with guidance and signposting.</p>`)}
+           ${footerInner("help-apps", "The apps and your page", `<p>THE BELL. will be available as apps for iPhone and Android. My THE BELL. is your own page, where you can find your saved stories and details.</p>`)}
            ${footerLinks([
              ["/support", "Advice and support"],
              ["/concerns", "Raise a concern"],
@@ -592,46 +614,59 @@
         ${footerFold(
           "legal",
           "Legal",
-          `<p class="footer-lead">Draft pages, kept here for review.</p>
+          `<p class="footer-lead">This section explains how THE BELL. handles personal information, protects pupils and uses cookies. These pages are governed by Scots law.</p>
+           ${footerInner("legal-privacy", "Privacy", `<p>Your News (Trading) Limited is the data controller for personal information collected through THE BELL. and is registered with the Information Commissioner's Office under registration number ZC240651. Personal information is processed in accordance with the UK General Data Protection Regulation and the Data Protection Act 2018. We collect only the information needed for the purpose given, use it only for that purpose, keep it secure and do not sell it. You have the right to ask for access to your personal information, to have it corrected or erased, and to object to or restrict its use. You may also complain to the Information Commissioner's Office. For privacy questions, email <a href="mailto:privacy@thebell.school">privacy@thebell.school</a>.</p>`)}
+           ${footerInner("legal-safeguarding", "Safeguarding and consent", `<p>The safety and wellbeing of pupils comes first. No pupil's name or photograph is published without consent. Where a pupil is under 16, consent should be given by a parent or guardian, in keeping with the Age of Legal Capacity (Scotland) Act 1991. Concerns about a pupil's safety are treated seriously and may be passed to the appropriate authorities where the law requires it.</p>`)}
+           ${footerInner("legal-cookies", "Cookies and stored information", `<p>THE BELL. stores some information in your browser, such as sign-up details, saved stories and submissions, so that the site works for you. We do not use advertising cookies. Under the Privacy and Electronic Communications Regulations 2003, you can clear this stored information at any time in your browser settings.</p>`)}
+           ${footerInner("legal-law", "Governing law", `<p>These pages, and your use of THE BELL., are governed by the law of Scotland, and the Scottish courts have jurisdiction.</p>`)}
            ${footerLinks([
              ["/privacy", "Privacy"],
              ["/safeguarding", "Safeguarding and consent"],
              ["/terms", "Terms of use"],
              ["/cookies", "Cookies"],
-           ])}<p class="footer-note">Draft wording for review, not final legal text.</p>`
+           ])}`
         )}
         ${footerFold(
           "terms",
           "Terms & Conditions",
-          `<p class="footer-lead">For review. Not a launch.</p>
-           <ul class="footer-rules">
-             <li>Stories and comments appear only after Harris approves them.</li>
-             <li>A right of reply is always offered, with a clear deadline.</li>
-             <li>Harassment and disturbing comments are not published.</li>
-             <li>Names or photos are used only with consent.</li>
-           </ul>
+          `<p class="footer-lead">By accessing or using THE BELL., you agree to these terms and conditions. If you do not agree, please do not use the site.</p>
+           ${footerInner("terms-use", "Use of the site", `<p>You may use THE BELL. for lawful, personal and non-commercial purposes. You must not use it to harass, threaten or harm anyone, to upload unlawful or offensive material, or to interfere with the security of the site.</p>`)}
+           ${footerInner("terms-submissions", "Submissions and comments", `<p>By submitting a story, photograph, tip or comment, you confirm that you have the right to share it and that it does not infringe anyone's rights. Stories and comments are published only after the editor approves them. We may edit, decline or remove any submission.</p>`)}
+           ${footerInner("terms-consent", "Consent and right of reply", `<p>Names and photographs are used only with consent. Any person named or identifiable in a story is offered a fair opportunity to reply before publication, with a clear deadline.</p>`)}
+           ${footerInner("terms-conduct", "Acceptable conduct", `<p>Harassment, bullying, discriminatory and disturbing comments are not published. Content that is defamatory under the Defamation and Malicious Publication (Scotland) Act 2021 will not be published.</p>`)}
+           ${footerInner("terms-ip", "Intellectual property", `<p>The content of THE BELL., including its name, logo and design, is protected by copyright and other intellectual property rights under the Copyright, Designs and Patents Act 1988. You may not copy, reproduce or distribute it without written permission, except for personal use.</p>`)}
+           ${footerInner("terms-ads", "Advertising and donations", `<p>Advertising and donations are subject to these terms and to any specific terms shown at the time. Nothing in these terms affects your statutory rights under the Consumer Rights Act 2015.</p>`)}
+           ${footerInner("terms-liability", "Liability", `<p>THE BELL. takes reasonable care to ensure its content is accurate, but does not accept liability for loss arising from reliance on content, except where liability cannot be excluded by law.</p>`)}
+           ${footerInner("terms-changes", "Changes and governing law", `<p>We may update these terms from time to time. These terms are governed by the law of Scotland, and the Scottish courts have jurisdiction. For questions about these terms, email <a href="mailto:legal@thebell.school">legal@thebell.school</a>.</p>`)}
            ${footerLinks([["/terms", "Terms of use"]])}`
         )}
         ${footerFold(
           "contact",
           "Contact",
-          `<p class="footer-lead">Email THE BELL. about the magazine, a story idea, or advertising.</p>
-           <ul class="footer-links footer-contact">
-             <li><span>General enquiries</span><a href="mailto:hello@thebell.school">hello@thebell.school</a></li>
-             <li><span>Story tips and ideas</span><a href="mailto:tips@thebell.school">tips@thebell.school</a></li>
-             <li><span>Advertising</span><a href="mailto:advertising@thebell.school">advertising@thebell.school</a></li>
-           </ul>`
+          `<p class="footer-lead">You can contact THE BELL. by email. We will acknowledge your email as soon as possible.</p>
+           ${footerInner(
+             "contact-email",
+             "Email",
+             `<ul class="footer-links footer-contact">
+               <li><span>General enquiries</span><a href="mailto:hello@thebell.school">hello@thebell.school</a></li>
+               <li><span>Story tips and ideas</span><a href="mailto:tips@thebell.school">tips@thebell.school</a></li>
+               <li><span>Advertising</span><a href="mailto:advertising@thebell.school">advertising@thebell.school</a></li>
+               <li><span>Legal enquiries</span><a href="mailto:legal@thebell.school">legal@thebell.school</a></li>
+               <li><span>Privacy and data protection</span><a href="mailto:privacy@thebell.school">privacy@thebell.school</a></li>
+             </ul>`
+           )}
+           ${footerInner("contact-post", "Post", `<p>c/o THE BELL.</p><p>2nd Floor, 48 West George Street</p><p>Glasgow G2 1BP</p>`)}`
         )}
         ${footerFold(
           "editorial",
           "Editorial rules",
-          `<p class="footer-lead">These rules apply to every story, photograph and comment.</p>
-           <ul class="footer-rules">
-             <li>Consent is required before anyone’s name or photo is used.</li>
-             <li>A right of reply is always offered, with a clear deadline.</li>
-             <li>Harris approves every comment before it appears.</li>
-             <li>Harassment and disturbing comments are not published.</li>
-           </ul>`
+          `<p class="footer-lead">These editorial rules apply to every story, photograph, interview and comment published in THE BELL.</p>
+           ${footerInner("editorial-accuracy", "Accuracy and fairness", `<p>THE BELL. aims to report accurately, fairly and constructively. Facts are checked before publication, and opinion is clearly distinguished from fact.</p>`)}
+           ${footerInner("editorial-consent", "Consent", `<p>Consent is required before anyone's name or photograph is used. Where the person is under 16, consent should be given by a parent or guardian.</p>`)}
+           ${footerInner("editorial-reply", "Right of reply", `<p>Anyone named or criticised in a story is always offered a right of reply, with a clear deadline, before publication.</p>`)}
+           ${footerInner("editorial-comments", "Comments", `<p>The editor approves every comment before it appears. Harassment, bullying and disturbing comments are not published.</p>`)}
+           ${footerInner("editorial-corrections", "Corrections", `<p>If THE BELL. publishes something that is inaccurate, we will correct it promptly and clearly once the error is brought to our attention.</p>`)}
+           ${footerInner("editorial-independence", "Independence", `<p>Advertising and donations do not influence editorial decisions.</p>`)}`
         )}
       </div>
       ${publicPage() ? adSlot("footer") : ""}
@@ -3799,6 +3834,18 @@
       if (section) section.classList.toggle("open", open);
       footerFoldBtn.setAttribute("aria-expanded", open ? "true" : "false");
       const mark = footerFoldBtn.querySelector(".fold-mark");
+      if (mark) mark.textContent = open ? "−" : "+";
+      return;
+    }
+    const footerInnerBtn = event.target.closest("[data-footer-inner]");
+    if (footerInnerBtn) {
+      const id = footerInnerBtn.dataset.footerInner;
+      state.footerOpen[id] = !state.footerOpen[id];
+      const section = footerInnerBtn.closest(".footer-inner");
+      const open = Boolean(state.footerOpen[id]);
+      if (section) section.classList.toggle("open", open);
+      footerInnerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      const mark = footerInnerBtn.querySelector(".fold-mark");
       if (mark) mark.textContent = open ? "−" : "+";
       return;
     }
