@@ -442,6 +442,18 @@ input[type="file"] { padding: 8px; }
   line-height: 0.98;
 }
 .apps-box h2 { font-size: 28px; margin: 10px 0 8px; }
+.apps-download {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.apps-download-btn {
+  display: block;
+  text-align: center;
+  padding: 16px 14px;
+  font-size: 14px;
+}
 .apps-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -981,6 +993,7 @@ input[type="file"] { padding: 8px; }
     padding: 12px;
   }
   .apps-grid { grid-template-columns: 1fr; }
+  .apps-download { grid-template-columns: 1fr; }
   .apps-box h2 { font-size: 24px; }
   .story-card + .story-card, .watch-card + .watch-card, .listen-card + .listen-card { margin-top: 0; }
   .page-title { font-size: 32px; }

@@ -1129,26 +1129,10 @@
 
   function downloadAppsSection(hideTitle) {
     return `<section class="apps-box" id="download-apps">
-      <div class="example-chip">TEST APP SCREENS</div>
       ${hideTitle ? "" : "<h2>Download the apps</h2>"}
-      <p class="dek">These are test app screens, not store downloads. Nothing is listed on the App Store or Google Play.</p>
-      <div class="apps-grid">
-        <a class="apps-card" href="/ios" data-link>
-          <div class="label-chip">iOS TEST</div>
-          <h3>iPhone test screen</h3>
-          <p class="meta">Open the iOS test screen in this private folder.</p>
-        </a>
-        <a class="apps-card" href="/android" data-link>
-          <div class="label-chip">ANDROID TEST</div>
-          <h3>Android test screen</h3>
-          <p class="meta">Open the Android test screen in this private folder.</p>
-        </a>
-      </div>
-      <div class="rule-box">
-        <h3>ADD THIS TEST TO THE HOME SCREEN</h3>
-        <p>iPhone: open this test in Safari, tap Share, then tap Add to Home Screen.</p>
-        <p>Android: open this test in Chrome, tap the menu, then tap Add to Home screen or Install app.</p>
-        <p>This adds the private test to the home screen. It is not a store download.</p>
+      <div class="apps-download">
+        <a class="btn-acid apps-download-btn" href="/ios" data-link>Download iOS</a>
+        <a class="btn-acid apps-download-btn" href="/android" data-link>Download Android</a>
       </div>
     </section>`;
   }
@@ -1258,7 +1242,7 @@
           <a class="review-card" href="/editor" data-link><div class="label-chip">EDITOR</div><h3>Add stories and approve comments</h3><p class="meta">Also records right of reply and consent.</p></a>
           <a class="review-card" href="/about" data-link><div class="label-chip">RULES</div><h3>Harris’s decisions</h3><p class="meta">Comments, privacy, consent, right of reply.</p></a>
           <a class="review-card" href="/signup" data-link><div class="label-chip">SIGN UP</div><h3>Register for this test</h3><p class="meta">Name, email, and role. Saved on this device only.</p></a>
-          <a class="review-card" href="/apps" data-link><div class="label-chip">APPS</div><h3>Download the apps</h3><p class="meta">Test app screens, not store downloads.</p></a>
+          <a class="review-card" href="/apps" data-link><div class="label-chip">APPS</div><h3>Download the apps</h3><p class="meta">Download iOS and Download Android.</p></a>
         </div>
       </div>${footer()}`;
   }
