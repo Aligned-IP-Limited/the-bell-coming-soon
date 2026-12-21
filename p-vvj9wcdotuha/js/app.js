@@ -2137,6 +2137,7 @@
           <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
           <label>School</label>
           <input name="school" maxlength="80" required value="${esc(school)}">
+          <p class="meta signup-pilot-note">Paisley Grammar School is a pilot. All other schools will be rolled out in due course.</p>
           <fieldset class="role-set">
             <legend>I am a</legend>
             <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required data-signup-role> Pupil</label>

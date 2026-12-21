@@ -371,6 +371,7 @@ img, svg { max-width: 100%; display: block; }
 }
 .story-card .art, .mini-art { min-height: 110px; margin-bottom: 10px; }
 .meta { color: var(--muted); font-size: 12px; }
+.signup-pilot-note { margin: 8px 0 0; }
 
 .poll-option {
   display: grid;
