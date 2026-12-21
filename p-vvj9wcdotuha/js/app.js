@@ -1,0 +1,1023 @@
+(() => {
+  const app = document.getElementById("app");
+  const state = {
+    data: null,
+    path: "/",
+    voted: {},
+    notice: "",
+    editorTab: "comments",
+    drawer: false,
+    phoneTab: "home",
+  };
+
+  const ICONS = {
+    clubs: `<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="18" y="28" width="120" height="104" rx="6" fill="#f4f4f0"/><rect x="34" y="46" width="88" height="8" fill="#111"/><rect x="34" y="64" width="70" height="6" fill="#b9b9c0"/><rect x="34" y="78" width="80" height="6" fill="#b9b9c0"/><rect x="34" y="92" width="60" height="6" fill="#b9b9c0"/><circle cx="156" cy="96" r="38" fill="none" stroke="#E6FF00" stroke-width="10"/><rect x="184" y="124" width="28" height="10" rx="4" transform="rotate(40 184 124)" fill="#E6FF00"/><rect x="148" y="88" width="16" height="16" fill="#E6FF00"/></svg>`,
+    fundraise: `<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="36" y="48" width="70" height="78" rx="8" fill="#E6FF00"/><rect x="86" y="36" width="70" height="90" rx="8" fill="#f4f4f0"/><circle cx="121" cy="78" r="18" fill="none" stroke="#111" stroke-width="6"/><text x="114" y="86" font-size="22" font-family="Archivo Black, sans-serif" fill="#111">£</text><rect x="48" y="68" width="46" height="8" fill="#111"/><rect x="48" y="86" width="34" height="8" fill="#111"/></svg>`,
+    questions: `<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="28" y="30" width="110" height="100" rx="8" fill="#f4f4f0"/><circle cx="83" cy="72" r="22" fill="none" stroke="#111" stroke-width="7"/><rect x="78" y="98" width="10" height="10" fill="#111"/><path d="M150 46h42v68h-42z" fill="#E6FF00"/><path d="M160 70h22M160 84h22M160 98h14" stroke="#111" stroke-width="5"/></svg>`,
+    updates: `<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="40" y="34" width="140" height="92" rx="8" fill="#15151a" stroke="#E6FF00" stroke-width="4"/><rect x="58" y="54" width="70" height="8" fill="#E6FF00"/><rect x="58" y="72" width="104" height="6" fill="#fff"/><rect x="58" y="88" width="88" height="6" fill="#8d8d96"/><rect x="58" y="104" width="60" height="6" fill="#8d8d96"/></svg>`,
+    listen: `<svg viewBox="0 0 220 160" aria-hidden="true"><circle cx="110" cy="80" r="46" fill="none" stroke="#E6FF00" stroke-width="8"/><rect x="78" y="62" width="10" height="36" fill="#fff"/><rect x="96" y="50" width="10" height="60" fill="#E6FF00"/><rect x="114" y="58" width="10" height="44" fill="#fff"/><rect x="132" y="46" width="10" height="68" fill="#E6FF00"/></svg>`,
+    watch: `<svg viewBox="0 0 220 160" aria-hidden="true"><rect x="30" y="34" width="160" height="92" rx="8" fill="#15151a" stroke="#fff" stroke-width="3"/><polygon points="96,58 96,102 138,80" fill="#E6FF00"/></svg>`,
+  };
+
+  function wordmark(size = "md") {
+    return `<span class="wordmark wordmark-${size}" aria-label="THE BELL.">THE BEL<span class="final-l">L</span><span class="bell-square" aria-hidden="true"></span></span>`;
+  }
+
+  function icon(name) {
+    return `<div class="art">${ICONS[name] || ICONS.updates}</div>`;
+  }
+
+  function esc(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const STORE_KEY = "the-bell-static-v1";
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function readStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (err) {}
+    const fresh = clone(window.BELL_SEED);
+    writeStore(fresh);
+    return fresh;
+  }
+
+  function writeStore(store) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  }
+
+  function publicState(store) {
+    return {
+      settings: store.settings,
+      articles: store.articles,
+      updates: store.updates,
+      polls: store.polls,
+      comments: store.comments.filter((c) => c.status === "approved"),
+      pendingCommentCount: store.comments.filter((c) => c.status === "pending").length,
+      rightOfReply: store.rightOfReply,
+    };
+  }
+
+  function looksDisturbing(text) {
+    const hay = String(text || "").toLowerCase();
+    return ["kill yourself", "kys", "go die", "i will hurt", "rape", "nazi"].some((word) => hay.includes(word));
+  }
+
+  function safeText(value, max) {
+    return String(value || "").trim().slice(0, max);
+  }
+
+  function pageHref(path) {
+    if (!path || path === "/") return "index.html";
+    if (path.startsWith("/article/")) return "article.html?id=" + encodeURIComponent(path.slice(9));
+    return path.replace(/^\//, "") + ".html";
+  }
+
+  function currentPath() {
+    const page = document.body.dataset.page || "home";
+    if (page === "home") return "/";
+    if (page === "article") {
+      const id = new URLSearchParams(location.search).get("id") || "";
+      return "/article/" + id;
+    }
+    return "/" + page;
+  }
+
+  function rewriteLinks() {
+    document.querySelectorAll("a[data-link]").forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      if (href.startsWith("/")) link.setAttribute("href", pageHref(href));
+    });
+  }
+
+  async function api(path, options) {
+    const store = readStore();
+    const method = ((options && options.method) || "GET").toUpperCase();
+    const body = options && options.body ? JSON.parse(options.body) : {};
+
+    if (method === "GET" && path === "/api/state") return publicState(store);
+    if (method === "GET" && path === "/api/editor") return store;
+    if (method === "POST" && path === "/api/reset") {
+      writeStore(clone(window.BELL_SEED));
+      return { ok: true };
+    }
+    if (method === "POST" && path === "/api/comments") {
+      const articleId = safeText(body.articleId, 80);
+      const name = safeText(body.name, 60) || "Reader";
+      const text = safeText(body.body, 800);
+      if (!articleId || !text) throw new Error("A comment and story are required.");
+      if (!store.articles.some((a) => a.id === articleId)) throw new Error("Story not found.");
+      const comment = {
+        id: "c" + store.nextIds.comment++,
+        articleId,
+        example: false,
+        name,
+        body: text,
+        status: "pending",
+        flagged: looksDisturbing(text),
+        createdAt: new Date().toISOString(),
+      };
+      store.comments.unshift(comment);
+      writeStore(store);
+      return {
+        ok: true,
+        status: "pending",
+        message: "Thanks. Your comment is awaiting approval by Harris. It will not appear until he checks it.",
+        comment,
+      };
+    }
+    const voteMatch = path.match(/^\/api\/polls\/([^/]+)\/vote$/);
+    if (method === "POST" && voteMatch) {
+      const poll = store.polls.find((p) => p.id === voteMatch[1]);
+      if (!poll) throw new Error("Poll not found.");
+      const option = poll.options.find((o) => o.id === body.optionId);
+      if (!option) throw new Error("Choose an option.");
+      option.votes += 1;
+      writeStore(store);
+      return { ok: true, poll };
+    }
+    if (method === "POST" && path === "/api/subscribe") {
+      const email = safeText(body.email, 120);
+      if (!email || !email.includes("@")) throw new Error("Enter a test email address.");
+      store.subscribers = store.subscribers || [];
+      store.subscribers.push({ email, at: new Date().toISOString(), note: "Local test only. Nothing was sent." });
+      writeStore(store);
+      return { ok: true, message: "Saved on this machine for the test. Nothing was emailed." };
+    }
+    if (method === "POST" && path === "/api/editor/articles") {
+      const title = safeText(body.title, 160);
+      const dek = safeText(body.dek, 240);
+      const articleBody = safeText(body.body, 4000);
+      if (!title || !articleBody) throw new Error("Title and story text are required.");
+      const id = "story-" + store.nextIds.article++;
+      const article = {
+        id,
+        slug: id,
+        example: body.example !== false,
+        featured: false,
+        kicker: body.example === false ? "SCHOOL REPORT" : "EXAMPLE STORY",
+        type: safeText(body.type, 40) || "Feature",
+        title,
+        dek: dek || "Added in the editor test.",
+        icon: safeText(body.icon, 40) || "clubs",
+        date: store.settings.issueDate,
+        readMins: 3,
+        rightOfReply: Boolean(body.rightOfReply),
+        replyDeadline: safeText(body.replyDeadline, 40),
+        body: articleBody.split(/\n+/).map((p) => p.trim()).filter(Boolean),
+      };
+      store.articles.unshift(article);
+      writeStore(store);
+      return { ok: true, article };
+    }
+    const commentMatch = path.match(/^\/api\/editor\/comments\/([^/]+)$/);
+    if (method === "POST" && commentMatch) {
+      const comment = store.comments.find((c) => c.id === commentMatch[1]);
+      if (!comment) throw new Error("Comment not found.");
+      if (body.action === "approve") comment.status = "approved";
+      else if (body.action === "reject") comment.status = "rejected";
+      else throw new Error("Use approve or reject.");
+      comment.reviewedAt = new Date().toISOString();
+      writeStore(store);
+      return { ok: true, comment };
+    }
+    if (method === "POST" && path === "/api/editor/reply") {
+      const offeredTo = safeText(body.offeredTo, 160);
+      const deadline = safeText(body.deadline, 40);
+      if (!offeredTo || !deadline) throw new Error("Who was offered a reply, and the deadline, are required.");
+      const record = {
+        id: "ror" + store.nextIds.reply++,
+        example: body.example !== false,
+        articleId: safeText(body.articleId, 80) || "questions",
+        offeredTo,
+        deadline,
+        status: safeText(body.status, 40) || "offered",
+        notes: safeText(body.notes, 600),
+        replyText: safeText(body.replyText, 1200),
+        createdAt: new Date().toISOString(),
+      };
+      store.rightOfReply.unshift(record);
+      writeStore(store);
+      return { ok: true, record };
+    }
+    if (method === "POST" && path === "/api/editor/consent") {
+      const subject = safeText(body.subject, 160);
+      if (!subject) throw new Error("Say who or what the consent record is for.");
+      const record = {
+        id: "con" + store.nextIds.consent++,
+        example: body.example !== false,
+        subject,
+        kind: safeText(body.kind, 40) || "name",
+        decision: safeText(body.decision, 40) || "pending",
+        notes: safeText(body.notes, 600),
+        recordedAt: new Date().toISOString(),
+      };
+      store.consents.unshift(record);
+      writeStore(store);
+      return { ok: true, record };
+    }
+    throw new Error("Not found.");
+  }
+
+  async function load() {
+    state.data = await api("/api/state");
+  }
+
+  function go(path) {
+    const href = path.startsWith("/") ? pageHref(path) : path;
+    location.href = href;
+  }
+
+  function articleById(id) {
+    return state.data.articles.find((a) => a.id === id || a.slug === id);
+  }
+
+  function pollTotal(poll) {
+    return poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+  }
+
+  function pollBlock(poll, compact) {
+    const total = pollTotal(poll);
+    const voted = state.voted[poll.id];
+    return `
+      <article class="poll-card">
+        <div class="live-chip">LIVE · ${poll.example ? "EXAMPLE POLL" : "POLL"} · ${total} VOTES</div>
+        <h3>${esc(poll.question)}</h3>
+        <p class="meta">${esc(poll.note)}</p>
+        ${poll.options
+          .map((o, i) => {
+            const pct = Math.round((o.votes / total) * 100);
+            return `<div class="poll-option ${i === 0 ? "lead" : ""}">
+              <span>${esc(o.label)}</span><strong>${pct}%</strong>
+              <div class="bar ${i === 0 ? "yes" : ""}"><span style="width:${pct}%"></span></div>
+            </div>`;
+          })
+          .join("")}
+        ${
+          voted
+            ? `<p class="notice">Sample vote recorded on this machine.</p>`
+            : `<div class="poll-actions">${poll.options
+                .map((o) => `<button class="btn-acid" data-vote="${poll.id}" data-option="${o.id}">${esc(o.label)}</button>`)
+                .join("")}</div>`
+        }
+        ${compact ? "" : `<p class="meta">One category: SCHOOL REPORT. Results are sample figures for the test.</p>`}
+      </article>`;
+  }
+
+  function privacy() {
+    return `<div class="privacy-bar">${esc(state.data.settings.privacyBanner)}</div>`;
+  }
+
+  function footer() {
+    const s = state.data.settings;
+    return `<footer class="footer">
+      <span>${wordmark("sm")}</span>
+      <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
+      <span>${esc(s.proposedAddress)} · ${esc(s.addressNote)}</span>
+    </footer>`;
+  }
+
+  function desktopChrome(active) {
+    const s = state.data.settings;
+    return `
+      <div class="site-chrome-desktop">
+        <div class="ticker">
+          <span class="breaking-chip">BREAKING</span>
+          <div class="ticker-track">
+            <span>EXAMPLE · Clubs pupils want to start</span>
+            <span>LIVE POLL · Which new club would you most like to see?</span>
+            <span>EXAMPLE · Fundraising ideas and how to get involved</span>
+            <span>EXAMPLE · Constructive questions, with a right of reply</span>
+          </div>
+        </div>
+        <div class="masthead">
+          <a href="/" data-link>${wordmark("md")}</a>
+          <div class="masthead-right">
+            <a class="btn-ghost" href="/review" data-link>Review</a>
+            <a class="btn-ghost" href="/editor" data-link>Editor</a>
+            <button class="btn-acid" data-subscribe>Subscribe</button>
+          </div>
+        </div>
+        <div class="cat-row">
+          <div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div>
+          <nav class="tabs">
+            <a href="/polls" data-link class="${active === "polls" ? "active" : ""}">POLLS</a>
+            <a href="/watch" data-link class="${active === "watch" ? "active" : ""}">WATCH</a>
+            <a href="/listen" data-link class="${active === "listen" ? "active" : ""}">LISTEN</a>
+            <a href="/updates" data-link class="${active === "updates" ? "active" : ""}">UPDATES</a>
+          </nav>
+        </div>
+        <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)} · All stories on this test are examples.</p>
+      </div>`;
+  }
+
+  function mobileChrome() {
+    return `
+      <div class="mobile-only">
+        <div class="masthead">
+          <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
+          <a href="/" data-link>${wordmark("sm")}</a>
+          <a class="btn-acid" href="/polls" data-link>Polls</a>
+        </div>
+        <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
+      </div>
+      <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
+        <div class="drawer-panel">
+          ${wordmark("sm")}
+          <p class="meta">${esc(state.data.settings.tagline)}</p>
+          <a href="/" data-link>Home</a>
+          <a href="/polls" data-link>Polls</a>
+          <a href="/watch" data-link>Watch</a>
+          <a href="/listen" data-link>Listen</a>
+          <a href="/updates" data-link>Updates</a>
+          <a href="/cover" data-link>Issue cover</a>
+          <a href="/ios" data-link>iOS test</a>
+          <a href="/android" data-link>Android test</a>
+          <a href="/editor" data-link>Editor</a>
+          <a href="/review" data-link>Review hub</a>
+        </div>
+      </div>`;
+  }
+
+  function storyCard(article) {
+    return `<a class="story-card" href="/article/${article.slug}" data-link>
+      ${icon(article.icon)}
+      <div class="example-chip">${article.example ? "EXAMPLE" : "SCHOOL REPORT"}</div>
+      <div class="label-chip">SCHOOL REPORT</div>
+      <h3>${esc(article.title)}</h3>
+      <p class="meta">${esc(article.dek)}</p>
+    </a>`;
+  }
+
+  function renderHome() {
+    const articles = state.data.articles;
+    const lead = articles.find((a) => a.featured) || articles[0];
+    const questions = articles.find((a) => a.id === "questions") || articles[1];
+    const rest = articles.filter((a) => a.id !== lead.id && a.id !== questions.id);
+    const poll = state.data.polls[0];
+    return `
+      ${privacy()}
+      ${desktopChrome("home")}
+      ${mobileChrome()}
+      <div class="desktop-home wrap">
+        <div class="home-grid">
+          <a class="lead-card" href="/article/${lead.slug}" data-link>
+            <div>
+              <div class="example-chip">EXAMPLE</div>
+              <div class="label-chip">SCHOOL REPORT</div>
+              <h1>${esc(lead.title)}</h1>
+              <p class="dek">${esc(lead.dek)}</p>
+              <p class="byline">By <strong>${esc(state.data.settings.editor)}</strong> · ${esc(lead.readMins)} min read · ${esc(lead.date)}</p>
+            </div>
+            ${icon(lead.icon)}
+          </a>
+          <div class="side-stack">
+            <a class="paper-card" href="/article/${questions.slug}" data-link>
+              <div class="example-chip">EXAMPLE</div>
+              <div class="label-chip" style="color:#111">EDITOR'S PICK · THIS WEEK</div>
+              <h2>${esc(questions.title)}</h2>
+              <p class="dek">${esc(questions.dek)}</p>
+              <p class="byline"><strong>${esc(state.data.settings.editor)}</strong><br>Editor · writes Issue 01</p>
+              <div class="listen-bar">
+                <span class="play">▶</span>
+                <div>
+                  <div class="label-chip">THE BELL. LISTEN · EP 01</div>
+                  <div>Editor note · sample audio graphic</div>
+                </div>
+                <div class="wave" aria-hidden="true"></div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="bottom-grid">
+          ${rest.map(storyCard).join("")}
+          <a class="story-card" href="/updates" data-link>
+            ${icon("updates")}
+            <div class="example-chip">EXAMPLE</div>
+            <h3>Short updates</h3>
+            <p class="meta">Issue date, editing rules, and how readers can send ideas.</p>
+          </a>
+          <a class="story-card" href="/cover" data-link>
+            ${icon("questions")}
+            <div class="example-chip">ISSUE 01</div>
+            <h3>Digital front cover · 25 January 2027</h3>
+            <p class="meta">More than just school news. Edited by Harris Wyllie.</p>
+          </a>
+          ${pollBlock(poll, true)}
+        </div>
+      </div>
+      <div class="tablet-shell">
+        <aside class="tablet-side">
+          ${wordmark("sm")}
+          <p class="meta">${esc(state.data.settings.tagline)}</p>
+          <div class="cat-pill" style="margin:12px 0"><span class="sq"></span> SCHOOL REPORT</div>
+          <a href="/" data-link>This Week <span>›</span></a>
+          <a href="/updates" data-link>Latest stories <span>${articles.length}</span></a>
+          <a href="/polls" data-link>Live polls <span>›</span></a>
+          <a href="/watch" data-link>Watch & listen <span>›</span></a>
+          <div style="margin-top:16px">${pollBlock(poll, true)}</div>
+        </aside>
+        <section class="tablet-main">
+          <div class="tablet-search">
+            <div><span class="cat-pill"><span class="sq"></span> SCHOOL REPORT</span> <strong>This Week</strong></div>
+            <input placeholder="Search The Bell" aria-label="Search">
+          </div>
+          <a class="tablet-lead" href="/article/${lead.slug}" data-link>
+            ${icon(lead.icon)}
+            <div>
+              <div class="example-chip">EXAMPLE</div>
+              <h1>${esc(lead.title)}</h1>
+              <p class="dek">${esc(lead.dek)}</p>
+              <p class="meta">By ${esc(state.data.settings.editor)} · ${esc(lead.date)}</p>
+            </div>
+          </a>
+          ${pollBlock(state.data.polls[1], true)}
+          <div class="tablet-cards" style="margin-top:12px">
+            ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
+          </div>
+        </section>
+      </div>
+      <div class="mobile-only">
+        <div class="mobile-alert">
+          <div class="breaking-chip">EXAMPLE ALERT</div>
+          <strong> Short updates are live in this test. Issue 01 is planned for 25 January 2027.</strong>
+        </div>
+        <a class="mobile-hero" href="/article/${lead.slug}" data-link>
+          <div class="breaking-chip">SCHOOL REPORT</div>
+          <h1>${esc(lead.title)}</h1>
+          <p class="dek">${esc(lead.dek)}</p>
+          ${icon(lead.icon)}
+        </a>
+        <div class="wrap">${pollBlock(poll, true)}</div>
+        <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
+      </div>
+      ${footer()}`;
+  }
+
+  function renderArticle(id) {
+    const article = articleById(id);
+    if (!article) return `${privacy()}${desktopChrome()}${mobileChrome()}<div class="page"><h1 class="page-title">Story not found</h1></div>`;
+    const comments = state.data.comments.filter((c) => c.articleId === article.id);
+    const replies = state.data.rightOfReply.filter((r) => r.articleId === article.id);
+    return `
+      ${privacy()}
+      ${desktopChrome()}
+      ${mobileChrome()}
+      <article class="page">
+        <div class="example-chip">${article.example ? "EXAMPLE STORY · NOT A REAL REPORT" : "SCHOOL REPORT"}</div>
+        <div class="label-chip">SCHOOL REPORT · ${esc(article.type)}</div>
+        <h1 class="page-title">${esc(article.title)}</h1>
+        <p class="dek">${esc(article.dek)}</p>
+        <p class="byline">By <strong>${esc(state.data.settings.editor)}</strong> · Editor · ${esc(article.date)}</p>
+        ${icon(article.icon)}
+        <div class="article-body">${article.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="rule-box">
+          <h3>PRIVACY</h3>
+          <p>No names or photos of pupils are used in this test. Consent is required before anyone’s name or photo is used. Graphic icons are used instead of photos of people.</p>
+        </div>
+        ${
+          article.rightOfReply || replies.length
+            ? `<div class="rule-box">
+                <h3>RIGHT OF REPLY</h3>
+                <p>A right of reply is always offered, with a clear deadline.</p>
+                ${replies
+                  .map(
+                    (r) => `<p><strong>${esc(r.offeredTo)}</strong><br>Deadline: ${esc(r.deadline)}<br>Status: ${esc(r.status)}<br>${esc(r.notes)}</p>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+        <section class="comment-box">
+          <h3>COMMENTS</h3>
+          <p>Harris checks and approves every comment. Harassment and disturbing comments are not published. New comments stay in an awaiting-approval state.</p>
+          <p class="notice">${state.data.pendingCommentCount} sample or reader comment(s) are awaiting approval in the editor.</p>
+          ${
+            comments.length
+              ? comments.map((c) => `<div class="comment-item"><strong>${esc(c.name)}</strong><p>${esc(c.body)}</p></div>`).join("")
+              : `<p class="muted">No approved comments yet. Submitted comments wait for Harris.</p>`
+          }
+          <form data-comment="${article.id}">
+            <label>Name for this test</label>
+            <input name="name" maxlength="60" placeholder="Sample reader">
+            <label>Comment</label>
+            <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
+            <p><button class="btn-acid" type="submit">Send for approval</button></p>
+            <p class="notice" data-comment-notice>${esc(state.notice)}</p>
+          </form>
+        </section>
+      </article>
+      ${footer()}`;
+  }
+
+  function renderListPage(title, intro, inner) {
+    return `${privacy()}${desktopChrome(title.toLowerCase())}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">${esc(title)}</h1>
+        <p class="dek">${esc(intro)}</p>
+        ${inner}
+      </div>${footer()}`;
+  }
+
+  function renderPolls() {
+    return renderListPage(
+      "Polls",
+      "Sample live polls for the private test. These are not real school votes.",
+      state.data.polls.map((p) => pollBlock(p)).join("")
+    );
+  }
+
+  function renderUpdates() {
+    return renderListPage(
+      "Short updates",
+      "Quicker notes between monthly issues. Every item below is sample content.",
+      state.data.updates
+        .map(
+          (u) => `<article class="panel" style="margin:12px 0">
+            <div class="example-chip">EXAMPLE</div>
+            <h3>${esc(u.title)}</h3>
+            <p class="meta">${esc(u.date)}</p>
+            <p>${esc(u.body)}</p>
+          </article>`
+        )
+        .join("")
+    );
+  }
+
+  function renderWatch() {
+    return renderListPage(
+      "Watch",
+      "Graphic watch cards for the test. No photos or videos of people are used.",
+      `<div class="story-card">${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>How a club idea becomes a story</h3><p class="meta">A sample watch card. The graphic is an icon, not a film of pupils.</p></div>`
+    );
+  }
+
+  function renderListen() {
+    return renderListPage(
+      "Listen",
+      "A sample listen card. No recording of a real pupil or teacher is used.",
+      `<div class="listen-bar"><button class="play" data-listen>▶</button><div><div class="label-chip">THE BELL. LISTEN · EP 01</div><div>Editor note from Harris · sample graphic</div></div><div class="wave"></div></div>
+       <p class="notice" data-listen-notice></p>`
+    );
+  }
+
+  function renderCover() {
+    const s = state.data.settings;
+    const [a, b, c] = state.data.articles;
+    return `${privacy()}
+      <div class="cover-page">
+        <div class="cover-top"><span>DIGITAL MONTHLY · 25 JANUARY 2027</span><span class="btn-acid">DIGITAL ONLY</span></div>
+        <div style="margin:22px 0 8px">${wordmark("xl")}</div>
+        <div class="cover-rule"></div>
+        <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
+        <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
+        <div class="cover-stories">
+          <div>
+            <div class="cover-item"><div class="cover-num">01</div><div class="cover-head">${esc(a.title).toUpperCase()}</div></div>
+            <div class="cover-item"><div class="cover-num">02</div><div class="cover-head">${esc(b.title).toUpperCase()}</div></div>
+            <div class="cover-item"><div class="cover-num">03</div><div class="cover-head">${esc(c.title).toUpperCase()}</div></div>
+          </div>
+          <div>${icon("clubs")}<p class="meta">Graphic cover art for the test. No photos of people.</p></div>
+        </div>
+        <div class="also-grid">
+          <div><div class="label-chip">SCHOOL REPORT</div><h3>SHORT UPDATES BETWEEN ISSUES</h3></div>
+          <div><div class="label-chip">SCHOOL REPORT</div><h3>LIVE POLLS ON CLUBS AND FUNDRAISING</h3></div>
+          <div><div class="label-chip">SCHOOL REPORT</div><h3>RIGHT OF REPLY, WITH A CLEAR DEADLINE</h3></div>
+        </div>
+        <div class="cover-foot" style="margin-top:28px">
+          <span>WEBSITE · iOS APP · ANDROID APP</span>
+          <span>PRIVATE TEST — FOR JOHN WYLLIE</span>
+        </div>
+        <p style="margin-top:16px"><a class="btn-ghost" href="/" data-link>Back to the test site</a></p>
+      </div>`;
+  }
+
+  function renderAbout() {
+    return renderListPage(
+      "How THE BELL. will run",
+      "Harris’s decisions, shown in this private test.",
+      `<div class="rule-box"><h3>DECISIONS IN THIS TEST</h3>
+        <p>Tagline: More than just school news.</p>
+        <p>First issue date: 25 January 2027.</p>
+        <p>First stories: clubs and after-school activities; fundraising ideas; constructive questions with a right of reply; short updates.</p>
+        <p>Harris writes everything at the start and is the editor.</p>
+        <p>Photos only with clear consent. This test uses graphic icons.</p>
+        <p>Teachers will be told early. This test does not contact anyone.</p>
+        <p>Social: Instagram and TikTok, for ideas and recommendations. Accounts are not live here.</p>
+        <p>Comments: Harris approves every comment. No harassment or disturbing comments.</p>
+        <p>Right of reply: always offered, with a clear deadline.</p>
+        <p>Privacy: consent before using anyone’s name or photo.</p>
+      </div>`
+    );
+  }
+
+  function renderReview() {
+    return `${privacy()}
+      <div class="page">
+        ${wordmark("lg")}
+        <p class="dek">${esc(state.data.settings.tagline)}</p>
+        <h1 class="page-title">Private test for John Wyllie</h1>
+        <p>This is a review prototype of the website and the iOS and Android app layouts. It is not a launch. Nothing has been submitted to the App Store or Google Play. The proposed address thebell.scot has not been registered.</p>
+        <div class="review-grid">
+          <a class="review-card" href="/" data-link><div class="label-chip">WEBSITE</div><h3>Desktop, tablet and mobile web</h3><p class="meta">Resize the window, or open on a phone.</p></a>
+          <a class="review-card" href="/ios" data-link><div class="label-chip">iOS TEST</div><h3>iPhone-style app screen</h3><p class="meta">Installable web prototype. Not an App Store build.</p></a>
+          <a class="review-card" href="/android" data-link><div class="label-chip">ANDROID TEST</div><h3>Samsung-style app screen</h3><p class="meta">Installable web prototype. Not a Play listing.</p></a>
+          <a class="review-card" href="/cover" data-link><div class="label-chip">ISSUE 01</div><h3>Digital front cover</h3><p class="meta">25 January 2027 · Harris’s tagline</p></a>
+          <a class="review-card" href="/editor" data-link><div class="label-chip">EDITOR</div><h3>Add stories and approve comments</h3><p class="meta">Also records right of reply and consent.</p></a>
+          <a class="review-card" href="/about" data-link><div class="label-chip">RULES</div><h3>Harris’s decisions</h3><p class="meta">Comments, privacy, consent, right of reply.</p></a>
+        </div>
+      </div>${footer()}`;
+  }
+
+  function phoneStory(article) {
+    return `<a href="/article/${article.slug}" data-link class="story-card" style="display:block;margin-top:8px">
+      <div class="label-chip">SCHOOL REPORT</div>
+      <h3>${esc(article.title)}</h3>
+    </a>`;
+  }
+
+  function renderIos() {
+    const lead = state.data.articles[0];
+    const poll = state.data.polls[0];
+    const tab = state.phoneTab;
+    let body = "";
+    if (tab === "home") {
+      body = `
+        <div class="phone-cat">■ SCHOOL REPORT</div>
+        <a class="phone-hero" href="/article/${lead.slug}" data-link>
+          <div class="breaking-chip">EXAMPLE</div>
+          ${icon(lead.icon)}
+          <h2>${esc(lead.title)}</h2>
+          <p class="meta">By ${esc(state.data.settings.editor)} · 4 min read</p>
+        </a>
+        <div style="margin-top:10px">${pollBlock(poll, true)}</div>
+        <div class="story-pair" style="margin-top:10px">
+          ${state.data.articles.slice(1, 3).map((a) => `<a class="story-card" href="/article/${a.slug}" data-link>${icon(a.icon)}<h3>${esc(a.title)}</h3></a>`).join("")}
+        </div>`;
+    } else if (tab === "discover") {
+      body = state.data.articles.map(phoneStory).join("");
+    } else if (tab === "polls") {
+      body = state.data.polls.map((p) => pollBlock(p, true)).join("");
+    } else {
+      body = `<div class="story-card">${icon("watch")}<h3>EXAMPLE watch card</h3><p class="meta">Graphic only. No photos of people.</p></div>`;
+    }
+    return `${privacy()}
+      <div class="device-stage">
+        <div>
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>●●●</span></div>
+            <div class="masthead" style="padding:4px 14px 0">
+              ${wordmark("sm")}
+              <div class="masthead-right"><span>🔔</span><span class="cat-pill" style="padding:4px 7px">HW</span></div>
+            </div>
+            <div class="phone-body">${body}</div>
+            <nav class="phone-nav">
+              <button data-phone-tab="home" class="${tab === "home" ? "active" : ""}">Home</button>
+              <button data-phone-tab="discover" class="${tab === "discover" ? "active" : ""}">Discover</button>
+              <button data-phone-tab="polls" class="${tab === "polls" ? "active" : ""}">Polls</button>
+              <button data-phone-tab="watch" class="${tab === "watch" ? "active" : ""}">Watch</button>
+            </nav>
+          </div>
+          <div class="device-label">iOS APP · IPHONE · PRIVATE TEST</div>
+          <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
+        </div>
+      </div>`;
+  }
+
+  function renderAndroid() {
+    const tab = state.phoneTab;
+    let body = "";
+    if (tab === "home" || tab === "reels") {
+      body = `
+        <div class="phone-cat">■ SCHOOL REPORT</div>
+        <div class="reel-row">
+          ${["CLUBS", "FUNDS", "ASK", "POLL", "NOTE"].map((label) => `<div class="reel"><div class="circle">${label.slice(0, 1)}</div>${label}</div>`).join("")}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Video Reels</strong><span class="meta">See all ›</span></div>
+        <div class="story-pair" style="margin-top:8px">
+          <div class="story-card">${icon("clubs")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Club ideas pupils want to start</h3></div>
+          <div class="story-card">${icon("questions")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Constructive questions, with reply</h3></div>
+        </div>
+        <h3 style="font-family:'Archivo Black',sans-serif;margin:14px 0 6px">Latest Stories</h3>
+        ${state.data.articles.map(phoneStory).join("")}`;
+    } else if (tab === "discover") {
+      body = state.data.updates.map((u) => `<div class="story-card" style="margin-top:8px"><h3>${esc(u.title)}</h3></div>`).join("");
+    } else {
+      body = state.data.polls.map((p) => pollBlock(p, true)).join("");
+    }
+    return `${privacy()}
+      <div class="device-stage">
+        <div>
+          <div class="phone android">
+            <div class="phone-status"><span>9:41</span><span>▣ ▴ ▮</span></div>
+            <div class="masthead" style="padding:4px 14px 0">
+              <button class="menu-btn" style="display:inline-block" data-phone-tab="discover">☰</button>
+              ${wordmark("sm")}
+              <span class="android-badge">ANDROID</span>
+            </div>
+            <div class="phone-body">${body}</div>
+            <nav class="phone-nav">
+              <button data-phone-tab="home" class="${tab === "home" ? "active" : ""}">Home</button>
+              <button data-phone-tab="discover" class="${tab === "discover" ? "active" : ""}">Discover</button>
+              <button data-phone-tab="reels" class="${tab === "reels" ? "active" : ""}">Reels</button>
+              <button data-phone-tab="polls" class="${tab === "polls" ? "active" : ""}">Polls</button>
+            </nav>
+          </div>
+          <div class="device-label">ANDROID APP · SAMSUNG · PRIVATE TEST</div>
+          <p class="meta" style="text-align:center"><a href="/review" data-link>Back to review hub</a></p>
+        </div>
+      </div>`;
+  }
+
+  async function renderEditor() {
+    const store = await api("/api/editor");
+    const tab = state.editorTab;
+    const pending = store.comments.filter((c) => c.status === "pending");
+    const reviewed = store.comments.filter((c) => c.status !== "pending");
+    let panel = "";
+    if (tab === "comments") {
+      panel = `
+        <p>Harris checks every comment. Approve to publish it on the story. Reject to keep it hidden. Sample comments start in awaiting approval.</p>
+        <h3>Awaiting approval (${pending.length})</h3>
+        ${
+          pending
+            .map(
+              (c) => `<div class="queue-item">
+                <div class="status-pending">AWAITING APPROVAL${c.example ? " · EXAMPLE" : ""}${c.flagged ? " · FLAGGED FOR REVIEW" : ""}</div>
+                <p><strong>${esc(c.name)}</strong> on ${esc(c.articleId)}</p>
+                <p>${esc(c.body)}</p>
+                <div class="queue-actions">
+                  <button class="btn-acid" data-comment-action="approve" data-id="${c.id}">Approve</button>
+                  <button class="btn-ghost" data-comment-action="reject" data-id="${c.id}">Reject</button>
+                </div>
+              </div>`
+            )
+            .join("") || `<p class="muted">No comments waiting.</p>`
+        }
+        <h3>Already checked</h3>
+        ${reviewed
+          .map((c) => `<div class="queue-item"><div class="status-${c.status}">${esc(c.status).toUpperCase()}</div><p>${esc(c.body)}</p></div>`)
+          .join("") || `<p class="muted">None yet.</p>`}`;
+    } else if (tab === "article") {
+      panel = `
+        <form class="form-card" data-article-form>
+          <h3>ADD AN ARTICLE</h3>
+          <label>Title</label><input name="title" required>
+          <label>Standfirst</label><input name="dek">
+          <label>Story text</label><textarea name="body" required placeholder="Use sample or checked facts only. Do not name anyone without consent."></textarea>
+          <label>Type</label>
+          <select name="type"><option>Feature</option><option>Questions</option><option>Update</option></select>
+          <label><input type="checkbox" name="example" checked style="width:auto"> Mark as example / sample content</label>
+          <label><input type="checkbox" name="rightOfReply" style="width:auto"> Right of reply offered</label>
+          <label>Reply deadline</label><input name="replyDeadline" placeholder="18 January 2027">
+          <p><button class="btn-acid" type="submit">Add article to the test</button></p>
+          <p class="notice">${esc(state.notice)}</p>
+        </form>
+        <h3>Stories in this test</h3>
+        ${store.articles.map((a) => `<div class="queue-item"><strong>${esc(a.title)}</strong><p class="meta">${a.example ? "EXAMPLE" : "EDITOR"} · ${esc(a.type)}</p></div>`).join("")}`;
+    } else if (tab === "reply") {
+      panel = `
+        <form class="form-card" data-reply-form>
+          <h3>RECORD A RIGHT OF REPLY</h3>
+          <label>Offered to</label><input name="offeredTo" required placeholder="Teachers and the school (example)">
+          <label>Deadline</label><input name="deadline" required placeholder="18 January 2027">
+          <label>Story</label>
+          <select name="articleId">${store.articles.map((a) => `<option value="${a.id}">${esc(a.title)}</option>`).join("")}</select>
+          <label>Status</label>
+          <select name="status"><option>offered</option><option>replied</option><option>no reply by deadline</option></select>
+          <label>Notes</label><textarea name="notes" placeholder="Do not send a real request from this test."></textarea>
+          <label>Reply text, if received</label><textarea name="replyText"></textarea>
+          <p><button class="btn-acid" type="submit">Save right-of-reply record</button></p>
+          <p class="notice">${esc(state.notice)}</p>
+        </form>
+        ${store.rightOfReply
+          .map(
+            (r) => `<div class="queue-item"><strong>${esc(r.offeredTo)}</strong><p>Deadline: ${esc(r.deadline)} · ${esc(r.status)}</p><p class="meta">${esc(r.notes)}</p></div>`
+          )
+          .join("")}`;
+    } else {
+      panel = `
+        <form class="form-card" data-consent-form>
+          <h3>RECORD CONSENT</h3>
+          <p>Consent is required before using anyone’s name or photo. This test uses graphic icons.</p>
+          <label>Who or what</label><input name="subject" required placeholder="Example: name for a club idea">
+          <label>Kind</label>
+          <select name="kind"><option value="name">Name</option><option value="photo">Photo</option></select>
+          <label>Decision</label>
+          <select name="decision"><option value="pending">Pending</option><option value="given">Consent given</option><option value="refused">Consent refused</option><option value="not-used">Not used</option></select>
+          <label>Notes</label><textarea name="notes"></textarea>
+          <p><button class="btn-acid" type="submit">Save consent record</button></p>
+          <p class="notice">${esc(state.notice)}</p>
+        </form>
+        ${store.consents
+          .map((c) => `<div class="queue-item"><strong>${esc(c.subject)}</strong><p>${esc(c.kind)} · ${esc(c.decision)}</p><p class="meta">${esc(c.notes)}</p></div>`)
+          .join("")}`;
+    }
+    app.innerHTML = `${privacy()}
+      <div class="page">
+        ${wordmark("md")}
+        <h1 class="page-title">Editor test</h1>
+        <p class="dek">A simple desk for Harris. This stays on this machine. It does not publish a live magazine.</p>
+        <div class="editor-tabs">
+          <button class="btn-ghost ${tab === "comments" ? "active" : ""}" data-editor-tab="comments">Comments</button>
+          <button class="btn-ghost ${tab === "article" ? "active" : ""}" data-editor-tab="article">Add article</button>
+          <button class="btn-ghost ${tab === "reply" ? "active" : ""}" data-editor-tab="reply">Right of reply</button>
+          <button class="btn-ghost ${tab === "consent" ? "active" : ""}" data-editor-tab="consent">Consent</button>
+        </div>
+        ${panel}
+        <p><a href="/" data-link>Back to the test site</a> · <button class="btn-ghost" data-reset>Reset sample data</button></p>
+      </div>`;
+    rewriteLinks();
+  }
+
+  function render() {
+    if (!state.data) return;
+    state.path = currentPath();
+    const path = state.path;
+    if (path === "/editor") {
+      renderEditor();
+      return;
+    }
+    if (path.startsWith("/article/")) app.innerHTML = renderArticle(path.split("/")[2]);
+    else if (path === "/polls") app.innerHTML = renderPolls();
+    else if (path === "/updates") app.innerHTML = renderUpdates();
+    else if (path === "/watch") app.innerHTML = renderWatch();
+    else if (path === "/listen") app.innerHTML = renderListen();
+    else if (path === "/cover") app.innerHTML = renderCover();
+    else if (path === "/about") app.innerHTML = renderAbout();
+    else if (path === "/review") app.innerHTML = renderReview();
+    else if (path === "/ios") app.innerHTML = renderIos();
+    else if (path === "/android") app.innerHTML = renderAndroid();
+    else app.innerHTML = renderHome();
+    rewriteLinks();
+  }
+
+  app.addEventListener("click", async (event) => {
+    const link = event.target.closest("[data-link]");
+    if (link) {
+      event.preventDefault();
+      go(link.getAttribute("href"));
+      return;
+    }
+    if (event.target.closest("[data-drawer]")) {
+      state.drawer = true;
+      render();
+      return;
+    }
+    if (event.target.matches("[data-drawer-close]")) {
+      state.drawer = false;
+      render();
+      return;
+    }
+    const vote = event.target.closest("[data-vote]");
+    if (vote) {
+      const poll = await api(`/api/polls/${vote.dataset.vote}/vote`, {
+        method: "POST",
+        body: JSON.stringify({ optionId: vote.dataset.option }),
+      });
+      state.voted[vote.dataset.vote] = true;
+      const idx = state.data.polls.findIndex((p) => p.id === poll.poll.id);
+      state.data.polls[idx] = poll.poll;
+      render();
+      return;
+    }
+    if (event.target.closest("[data-subscribe]")) {
+      const email = prompt("Test subscribe only. Enter an email to save on this machine. Nothing will be sent.");
+      if (!email) return;
+      const result = await api("/api/subscribe", { method: "POST", body: JSON.stringify({ email }) });
+      alert(result.message);
+      return;
+    }
+    const phoneTab = event.target.closest("[data-phone-tab]");
+    if (phoneTab) {
+      state.phoneTab = phoneTab.dataset.phoneTab;
+      render();
+      return;
+    }
+    const editorTab = event.target.closest("[data-editor-tab]");
+    if (editorTab) {
+      state.editorTab = editorTab.dataset.editorTab;
+      state.notice = "";
+      render();
+      return;
+    }
+    const commentAction = event.target.closest("[data-comment-action]");
+    if (commentAction) {
+      await api(`/api/editor/comments/${commentAction.dataset.id}`, {
+        method: "POST",
+        body: JSON.stringify({ action: commentAction.dataset.commentAction }),
+      });
+      await load();
+      render();
+      return;
+    }
+    if (event.target.closest("[data-reset]")) {
+      await api("/api/reset", { method: "POST", body: "{}" });
+      await load();
+      state.notice = "Sample data restored.";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-listen]")) {
+      const note = document.querySelector("[data-listen-notice]");
+      if (note) note.textContent = "Sample listen card. No real recording is played in this test.";
+    }
+  });
+
+  app.addEventListener("submit", async (event) => {
+    const commentForm = event.target.closest("[data-comment]");
+    if (commentForm) {
+      event.preventDefault();
+      const form = new FormData(commentForm);
+      const result = await api("/api/comments", {
+        method: "POST",
+        body: JSON.stringify({
+          articleId: commentForm.dataset.comment,
+          name: form.get("name"),
+          body: form.get("body"),
+        }),
+      });
+      state.notice = result.message;
+      await load();
+      render();
+      return;
+    }
+    const articleForm = event.target.closest("[data-article-form]");
+    if (articleForm) {
+      event.preventDefault();
+      const form = new FormData(articleForm);
+      await api("/api/editor/articles", {
+        method: "POST",
+        body: JSON.stringify({
+          title: form.get("title"),
+          dek: form.get("dek"),
+          body: form.get("body"),
+          type: form.get("type"),
+          example: form.get("example") === "on",
+          rightOfReply: form.get("rightOfReply") === "on",
+          replyDeadline: form.get("replyDeadline"),
+        }),
+      });
+      await load();
+      state.notice = "Article added to the private test.";
+      render();
+      return;
+    }
+    const replyForm = event.target.closest("[data-reply-form]");
+    if (replyForm) {
+      event.preventDefault();
+      const form = new FormData(replyForm);
+      await api("/api/editor/reply", {
+        method: "POST",
+        body: JSON.stringify({
+          offeredTo: form.get("offeredTo"),
+          deadline: form.get("deadline"),
+          articleId: form.get("articleId"),
+          status: form.get("status"),
+          notes: form.get("notes"),
+          replyText: form.get("replyText"),
+          example: true,
+        }),
+      });
+      state.notice = "Right-of-reply record saved.";
+      render();
+      return;
+    }
+    const consentForm = event.target.closest("[data-consent-form]");
+    if (consentForm) {
+      event.preventDefault();
+      const form = new FormData(consentForm);
+      await api("/api/editor/consent", {
+        method: "POST",
+        body: JSON.stringify({
+          subject: form.get("subject"),
+          kind: form.get("kind"),
+          decision: form.get("decision"),
+          notes: form.get("notes"),
+          example: true,
+        }),
+      });
+      state.notice = "Consent record saved.";
+      render();
+    }
+  });
+
+  load()
+    .then(() => {
+      render();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    })
+    .catch((err) => {
+      app.innerHTML = `<p class="boot">Could not load the private test. ${esc(err.message)}</p>`;
+    });
+})();

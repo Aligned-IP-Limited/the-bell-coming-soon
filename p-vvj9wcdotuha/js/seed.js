@@ -1,0 +1,245 @@
+window.BELL_SEED = {
+  "settings": {
+    "name": "THE BELL.",
+    "tagline": "More than just school news",
+    "editor": "Harris Wyllie",
+    "role": "Editor",
+    "schoolLine": "Paisley Grammar School \u00b7 Paisley, Scotland",
+    "issueLabel": "Issue 01",
+    "issueDate": "25 January 2027",
+    "category": "SCHOOL REPORT",
+    "proposedAddress": "thebell.scot",
+    "addressNote": "Proposed address, not yet registered",
+    "privacyBanner": "PRIVATE TEST \u00b7 NOT A LAUNCH",
+    "social": {
+      "instagram": "Planned Instagram \u2014 ideas and recommendations by message. Not live in this test.",
+      "tiktok": "Planned TikTok \u2014 ideas and recommendations by message. Not live in this test."
+    }
+  },
+  "articles": [
+    {
+      "id": "clubs",
+      "slug": "clubs-pupils-want-to-start",
+      "example": true,
+      "featured": true,
+      "kicker": "EXAMPLE FEATURE",
+      "type": "Feature",
+      "title": "Clubs and after-school activities pupils want to start",
+      "dek": "A sample story showing how THE BELL. would collect club ideas. No real pupil is named.",
+      "icon": "clubs",
+      "date": "25 January 2027",
+      "readMins": 4,
+      "rightOfReply": false,
+      "body": [
+        "This is sample content for a private test. It does not report a real event, and it does not name any pupil, teacher or member of staff.",
+        "In Issue 01, THE BELL. will ask which clubs and after-school activities pupils would like to start. Ideas can be sent in without a name. A name or photo will be used only after clear consent.",
+        "Example ideas a reader might suggest: a chess club, a coding club, a drama group, or more outdoor activities. These are illustrations for the test, not a report of what is already running.",
+        "Harris Wyllie is writing Issue 01 and is the editor. Teachers will be told about THE BELL. early, before anything is launched."
+      ]
+    },
+    {
+      "id": "fundraising",
+      "slug": "fundraising-ideas",
+      "example": true,
+      "featured": false,
+      "kicker": "EXAMPLE FEATURE",
+      "type": "Feature",
+      "title": "Fundraising ideas, and how people can get involved",
+      "dek": "A sample story about collecting fundraising ideas. It does not describe a real fundraiser.",
+      "icon": "fundraise",
+      "date": "25 January 2027",
+      "readMins": 3,
+      "rightOfReply": false,
+      "body": [
+        "This is sample content for a private test. It does not describe a real fundraiser, and it does not invent figures about the school.",
+        "Issue 01 will gather fundraising ideas and explain how people can get involved. Suggestions might include a sponsored walk, a bake stall, or a quiz night. These are examples of the kind of idea the magazine could collect.",
+        "Anyone who wants to be named, or to appear in a photo, will be asked for consent first. Until then, THE BELL. will use graphic icons."
+      ]
+    },
+    {
+      "id": "questions",
+      "slug": "constructive-questions",
+      "example": true,
+      "featured": false,
+      "kicker": "EXAMPLE QUESTIONS",
+      "type": "Questions",
+      "title": "Constructive questions for teachers and the school",
+      "dek": "A sample questions piece. Right of reply is offered, with a clear deadline. No real person is named.",
+      "icon": "questions",
+      "date": "25 January 2027",
+      "readMins": 4,
+      "rightOfReply": true,
+      "replyDeadline": "18 January 2027",
+      "body": [
+        "This is sample content for a private test. It does not make a claim about any real teacher or about the school.",
+        "THE BELL. will put constructive questions, and will always offer a right of reply with a clear deadline. Replies will be reported fairly. If no reply arrives by the deadline, the story will say so.",
+        "Example questions for this test:",
+        "1. How can pupils suggest a new club or after-school activity?",
+        "2. How can pupils get involved if a fundraising idea goes ahead?",
+        "3. Where should a pupil send a question if they want a clear answer?",
+        "In this test, a right of reply is recorded as offered to teachers and the school, with an example deadline of 18 January 2027. No request has been sent to a real person."
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "id": "u1",
+      "example": true,
+      "date": "20 December 2026",
+      "title": "EXAMPLE: First issue date set for 25 January 2027",
+      "body": "Sample update. Issue 01 is planned for 25 January 2027. This site is a private test for review, not a launch."
+    },
+    {
+      "id": "u2",
+      "example": true,
+      "date": "20 December 2026",
+      "title": "EXAMPLE: Harris is writing Issue 01 and is the editor",
+      "body": "Sample update. At the start, Harris Wyllie writes everything and has the final say on what THE BELL. publishes."
+    },
+    {
+      "id": "u3",
+      "example": true,
+      "date": "20 December 2026",
+      "title": "EXAMPLE: Teachers will be told early",
+      "body": "Sample update. Harris\u2019s decision is to tell teachers early, before launch. This test does not contact anyone."
+    },
+    {
+      "id": "u4",
+      "example": true,
+      "date": "20 December 2026",
+      "title": "EXAMPLE: Instagram and TikTok planned for ideas",
+      "body": "Sample update. Planned social accounts are Instagram and TikTok, where people can message ideas and recommendations. No accounts are created in this test."
+    },
+    {
+      "id": "u5",
+      "example": true,
+      "date": "20 December 2026",
+      "title": "EXAMPLE: Comments wait for Harris\u2019s approval",
+      "body": "Sample update. Harris checks and approves every comment. Harassment and disturbing comments will not be published."
+    }
+  ],
+  "polls": [
+    {
+      "id": "club-poll",
+      "example": true,
+      "live": true,
+      "question": "EXAMPLE: Which new club would you most like to see started?",
+      "note": "Sample poll for the private test. Votes stay on this machine.",
+      "options": [
+        {
+          "id": "chess",
+          "label": "Chess club",
+          "votes": 18
+        },
+        {
+          "id": "coding",
+          "label": "Coding club",
+          "votes": 14
+        },
+        {
+          "id": "drama",
+          "label": "Drama club",
+          "votes": 9
+        },
+        {
+          "id": "outdoor",
+          "label": "Outdoor activities",
+          "votes": 7
+        }
+      ]
+    },
+    {
+      "id": "fund-poll",
+      "example": true,
+      "live": true,
+      "question": "EXAMPLE: Which fundraising idea should we try first?",
+      "note": "Sample poll for the private test. Not a real school vote.",
+      "options": [
+        {
+          "id": "walk",
+          "label": "Sponsored walk",
+          "votes": 11
+        },
+        {
+          "id": "bake",
+          "label": "Bake stall",
+          "votes": 8
+        },
+        {
+          "id": "quiz",
+          "label": "Quiz night",
+          "votes": 6
+        },
+        {
+          "id": "match",
+          "label": "Charity match",
+          "votes": 4
+        }
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "id": "c1",
+      "articleId": "clubs",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: I would like a chess club after school. This is sample text, awaiting approval.",
+      "status": "pending",
+      "flagged": false,
+      "createdAt": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "id": "c2",
+      "articleId": "fundraising",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: A quiz night could be a clear way to get involved. This is sample text, awaiting approval.",
+      "status": "pending",
+      "flagged": false,
+      "createdAt": "2026-12-20T10:05:00.000Z"
+    },
+    {
+      "id": "c3",
+      "articleId": "questions",
+      "example": true,
+      "name": "Sample reader",
+      "body": "EXAMPLE COMMENT: Please keep the questions constructive and give a deadline for replies. Sample text, awaiting approval.",
+      "status": "pending",
+      "flagged": false,
+      "createdAt": "2026-12-20T10:10:00.000Z"
+    }
+  ],
+  "rightOfReply": [
+    {
+      "id": "ror1",
+      "example": true,
+      "articleId": "questions",
+      "offeredTo": "Teachers and the school (example \u2014 no named person)",
+      "deadline": "18 January 2027",
+      "status": "offered",
+      "notes": "Sample record for the private test. No request has been sent to a real person.",
+      "replyText": "",
+      "createdAt": "2026-12-20T09:00:00.000Z"
+    }
+  ],
+  "consents": [
+    {
+      "id": "con1",
+      "example": true,
+      "subject": "Issue 01 artwork",
+      "kind": "photo",
+      "decision": "not-used",
+      "notes": "This test uses graphic icons only. No photos of people are used. Consent is required before any name or photo.",
+      "recordedAt": "2026-12-20T09:00:00.000Z"
+    }
+  ],
+  "subscribers": [],
+  "nextIds": {
+    "article": 1,
+    "comment": 4,
+    "reply": 2,
+    "consent": 2,
+    "update": 6
+  }
+};
