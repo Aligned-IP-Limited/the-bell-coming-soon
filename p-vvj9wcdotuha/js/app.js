@@ -761,10 +761,7 @@
       ["/cover", "Front cover"],
       ["/news", "News"],
       ["/polls", "Polls"],
-      ["/watch", "Watch"],
-      ["/listen", "Listen"],
       ["/updates", "Updates"],
-      ["/reels", "Reels"],
       ["/apps", "Apps"],
       ["/school", "Paisley Grammar"],
     ];
@@ -806,10 +803,7 @@
           ${menuLink("/school", "Paisley Grammar School")}
           ${menuLink("/news", "News")}
           ${menuLink("/polls", "Polls")}
-          ${menuLink("/watch", "Watch")}
-          ${menuLink("/listen", "Listen")}
           ${menuLink("/updates", "Updates")}
-          ${menuLink("/reels", "Reels")}
           ${menuLink("/cover", "This week's cover")}
           ${menuLink("/covers", "Covers archive")}
           ${menuLink("/signup", "Sign up")}
@@ -892,12 +886,6 @@
             <h3>Short updates</h3>
             <p class="meta">Issue date, editing rules, and how readers can send ideas.</p>
           </a>
-          <a class="story-card" href="/reels" data-link>
-            ${icon("watch")}
-            <div class="example-chip">EXAMPLE</div>
-            <h3>Reels</h3>
-            <p class="meta">Short graphic reels on clubs, fundraising, questions and updates.</p>
-          </a>
           <a class="story-card" href="/cover" data-link>
             ${icon("questions")}
             <div class="example-chip">THIS WEEK'S COVER</div>
@@ -922,8 +910,6 @@
           <a href="/" data-link>This Week <span>›</span></a>
           <a href="/updates" data-link>Latest stories <span>${articles.length}</span></a>
           <a href="/polls" data-link>Live polls <span>›</span></a>
-          <a href="/watch" data-link>Watch & listen <span>›</span></a>
-          <a href="/reels" data-link>Reels <span>›</span></a>
           <div style="margin-top:16px">${pollBlock(poll, true)}</div>
         </aside>
         <section class="tablet-main">
@@ -970,7 +956,6 @@
         <div class="wrap">${adSlot("banner")}</div>
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
-        <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels. Swipe up for the next one.</p></a></div>
         <div class="wrap">${schoolHomeCard()}</div>
         <div class="wrap">${pilotSection()}</div>
         <div class="wrap">${awardsSection(true)}</div>
@@ -2310,7 +2295,6 @@
               <button data-phone-tab="home" class="${tab === "home" ? "active" : ""}">Home</button>
               <button data-phone-tab="discover" class="${tab === "discover" ? "active" : ""}">Discover</button>
               <button data-phone-tab="polls" class="${tab === "polls" ? "active" : ""}">Polls</button>
-              <button data-phone-tab="watch" class="${tab === "watch" ? "active" : ""}">Watch</button>
             </nav>
           </div>
           ${adSlot("banner")}
@@ -2327,10 +2311,6 @@
     if (tab === "home" || tab === "reels") {
       body = `
         <div class="phone-cat">■ SCHOOL REPORT</div>
-        <div class="reel-row">
-          ${["CLUBS", "FUNDS", "ASK", "POLL", "NOTE"].map((label) => `<a class="reel" href="/reels" data-link><div class="circle">${label.slice(0, 1)}</div>${label}</a>`).join("")}
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><strong>Video Reels</strong><a class="meta" href="/reels" data-link>See all ›</a></div>
         <div class="story-pair" style="margin-top:8px">
           <div class="story-card">${icon("clubs")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Club ideas pupils want to start</h3></div>
           <div class="story-card">${icon("questions")}<div class="label-chip">SCHOOL REPORT</div><h3>EXAMPLE: Constructive questions, with reply</h3></div>
@@ -2356,7 +2336,6 @@
             <nav class="phone-nav">
               <button data-phone-tab="home" class="${tab === "home" ? "active" : ""}">Home</button>
               <button data-phone-tab="discover" class="${tab === "discover" ? "active" : ""}">Discover</button>
-              <button data-phone-tab="reels" class="${tab === "reels" ? "active" : ""}">Reels</button>
               <button data-phone-tab="polls" class="${tab === "polls" ? "active" : ""}">Polls</button>
             </nav>
           </div>
@@ -3324,16 +3303,6 @@
               <div class="example-chip">${article.example ? "EXAMPLE" : "SCHOOL REPORT"}</div>
               <h3>${esc(article.title)}</h3>
               <p>${esc(article.dek)}</p>
-            </a>`).join("")}
-          </div>
-        </section>
-        <section class="school-card">
-          <h2>Latest reels</h2>
-          <div class="school-story-list">
-            ${REELS.slice(0, 3).map((reel) => `<a class="school-story" href="/reels" data-link>
-              <div class="example-chip">EXAMPLE</div>
-              <h3>${esc(reel.caption)}</h3>
-              <p>Sample reel. Not a film of people.</p>
             </a>`).join("")}
           </div>
         </section>

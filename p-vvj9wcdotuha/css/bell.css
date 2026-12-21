@@ -1290,7 +1290,7 @@ html.reduce-motion *::after {
   border-top: 1px solid var(--line);
   background: #050506;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
 .phone-nav button {
   background: none;
