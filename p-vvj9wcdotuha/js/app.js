@@ -2189,7 +2189,7 @@
       if (mark) mark.textContent = open ? "−" : "+";
       return;
     }
-    const textSizeBtn = event.target.closest("[data-text-size]");
+    const textSizeBtn = event.target.closest("button[data-text-size]");
     if (textSizeBtn) {
       const prefs = readPrefs();
       prefs.textSize = textSizeBtn.dataset.textSize;
