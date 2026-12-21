@@ -691,6 +691,19 @@
            ${footerInner("editorial-corrections", "Corrections", `<p>If THE BELL. publishes something that is inaccurate, we will correct it promptly and clearly once the error is brought to our attention.</p>`)}
            ${footerInner("editorial-independence", "Independence", `<p>Advertising and donations do not influence editorial decisions.</p>`)}`
         )}
+        ${footerFold(
+          "your-news",
+          "About Your News®",
+          `<p>Your News® is a UK news platform that brings together local, national and international news, with tools that let people, organisations and communities publish and share their own news.</p>
+           <p>THE BELL. is a business venture under the Your News® Juniorpreneur programme, which supports young people to run their own publication.</p>
+           <p><a href="https://your.news" target="_blank" rel="noopener">Visit Your News®</a></p>`
+        )}
+        ${footerFold(
+          "trademark",
+          "Trade mark and licensing",
+          `<p>Your News® is a registered trade mark of the UK Intellectual Property Office (UKIPO). The Your News® trade mark is licensed to THE BELL. by Aligned Holdings (U.K.) Limited, part of Your News Group Limited.</p>
+           <p>The technology used by THE BELL. is licensed to THE BELL. by Aligned IP Limited, part of Your News Group Limited.</p>`
+        )}
       </div>
       ${publicPage() ? adSlot("footer") : ""}
       <div class="footer-close">
