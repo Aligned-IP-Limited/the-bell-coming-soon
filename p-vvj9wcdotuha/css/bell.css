@@ -2153,6 +2153,15 @@ html.reduce-motion *::after {
   font-size: 12px;
   line-height: 1.45;
 }
+.support-seemis .role-option input {
+  accent-color: var(--acid);
+}
+.support-seemis .seemis-other {
+  margin-top: 10px;
+}
+.support-seemis .seemis-other[hidden] {
+  display: none;
+}
 .support-seemis .notice a {
   color: var(--acid);
 }

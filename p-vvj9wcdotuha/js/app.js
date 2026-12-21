@@ -3620,8 +3620,44 @@
       </div>${footer()}`;
   }
 
-  function renderSupport() {
+  const SEEMIS_WANT = [
+    ["inspect", "To inspect the records"],
+    ["copy", "A copy of the records"],
+    ["attendance", "Attendance information"],
+    ["progress", "Progress and assessment information"],
+    ["notes", "Notes recorded by teachers and the school"],
+    ["shared", "Details of who the information has been shared with"],
+    ["other", "Something else"],
+  ];
+  const SEEMIS_HOW = [
+    ["noEmail", "Please do not send the information by email"],
+    ["inPerson", "I would like to inspect the records in person"],
+    ["post", "Please send a copy by post"],
+    ["collect", "Please collect the records from the school or council office"],
+  ];
+
+  function seemisDraft() {
     const draft = state.seemisDraft || {};
+    return {
+      name: draft.name || "",
+      role: draft.role || "",
+      pupilName: draft.pupilName || "",
+      yearGroup: draft.yearGroup || "",
+      email: draft.email || "",
+      want: Array.isArray(draft.want) ? draft.want : [],
+      otherText: draft.otherText || "",
+      how: Array.isArray(draft.how) ? draft.how : ["noEmail"],
+    };
+  }
+
+  function seemisChecks(name, options, selected) {
+    return options
+      .map(([value, label]) => `<label class="role-option"><input type="checkbox" name="${name}" value="${value}" ${selected.includes(value) ? "checked" : ""}${value === "other" ? " data-seemis-other" : ""}> ${label}</label>`)
+      .join("");
+  }
+
+  function renderSupport() {
+    const draft = seemisDraft();
     return `${privacy()}${desktopChrome("support")}${mobileChrome()}
       <div class="page support-page">
         <p class="support-kicker">Advice and support</p>
@@ -3718,8 +3754,19 @@
             <input name="yearGroup" maxlength="20" value="${esc(draft.yearGroup || "")}">
             <label>Your email</label>
             <input name="email" type="email" maxlength="120" required value="${esc(draft.email || "")}">
-            <label>What would you like to see? (optional)</label>
-            <textarea name="details" maxlength="2000">${esc(draft.details || "")}</textarea>
+            <fieldset class="role-set">
+              <legend>What would you like? (tick all that apply)</legend>
+              ${seemisChecks("want", SEEMIS_WANT, draft.want)}
+              <div class="seemis-other" data-seemis-other-box ${draft.want.includes("other") ? "" : "hidden"}>
+                <label>Please say what else</label>
+                <input name="otherText" maxlength="500" value="${esc(draft.otherText || "")}">
+              </div>
+            </fieldset>
+            <fieldset class="role-set">
+              <legend>How should the information be provided?</legend>
+              ${seemisChecks("how", SEEMIS_HOW, draft.how)}
+            </fieldset>
+            <p class="meta">School records contain personal information, so you can ask for them not to be sent by email.</p>
             <p><button class="btn-acid" type="submit">Prepare my request</button></p>
             <p class="notice" data-seemis-notice>${state.seemisNotice}</p>
           </form>
@@ -4331,14 +4378,17 @@
       const pupilName = safeText(form.get("pupilName"), 80);
       const yearGroup = safeText(form.get("yearGroup"), 20);
       const email = safeText(form.get("email"), 120);
-      const details = safeText(form.get("details"), 2000);
-      state.seemisDraft = { name, role, pupilName, yearGroup, email, details };
+      const want = form.getAll("want").map((value) => safeText(value, 20)).filter((value) => SEEMIS_WANT.some(([id]) => id === value));
+      const how = form.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
+      const otherText = safeText(form.get("otherText"), 500);
+      state.seemisDraft = { name, role, pupilName, yearGroup, email, want, how, otherText };
       const missing = [];
       if (!name) missing.push("your name");
       if (!["pupil", "parent"].includes(role)) missing.push("whether you are a pupil or a parent or carer");
       if (role === "parent" && !pupilName) missing.push("the pupil's name");
       if (!email) missing.push("your email");
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("a valid email");
+      if (!want.length) missing.push("what you would like");
       if (missing.length) {
         state.seemisNotice = "Please add: " + missing.join(", ") + ".";
         render();
@@ -4348,23 +4398,50 @@
       }
       const recordName = role === "parent" ? pupilName : name;
       const roleLabel = role === "parent" ? "Parent or carer" : "Pupil";
+      const wantLines = SEEMIS_WANT.filter(([id]) => want.includes(id)).map(([id, label]) => {
+        if (id === "other" && otherText) return "- Something else: " + otherText;
+        return "- " + label;
+      });
+      const howLines = SEEMIS_HOW.filter(([id]) => how.includes(id)).map(([, label]) => "- " + label);
       const bodyLines = [
         "Dear Data Protection Team,",
         "",
-        "I would like to request a copy of the personal information held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
+        "I am writing to request access to the personal information and educational records held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
+        "",
         role === "parent"
-          ? "This request is made under the Pupils' Educational Records (Scotland) Regulations 2003 and the UK General Data Protection Regulation and the Data Protection Act 2018."
-          : "This request is made under the UK General Data Protection Regulation and the Data Protection Act 2018.",
+          ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, and under the UK General Data Protection Regulation and the Data Protection Act 2018."
+          : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018.",
+        "",
+        "I would like:",
+        ...wantLines,
+      ];
+      if (howLines.length) {
+        bodyLines.push("", "How I would like the information provided:", ...howLines);
+        if (how.includes("noEmail")) {
+          bodyLines.push("", "Please do not send the records by email. Please contact me to agree a secure way to provide them.");
+        }
+      }
+      bodyLines.push(
+        "",
+        "Please also tell me what information is held, why it is held, and who it has been shared with.",
+        "",
+        "I understand you may need to confirm my identity before releasing any information, and I am happy to provide what you reasonably need.",
         "",
         "My name: " + name,
-        "I am: " + roleLabel,
-      ];
+        "I am: " + roleLabel
+      );
       if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
-      bodyLines.push("Year group: " + (yearGroup || "Not given"));
-      bodyLines.push("Email: " + email);
-      bodyLines.push("Details: " + (details || "Not given"));
-      bodyLines.push("", "Kind regards,", name);
-      const mailto = "mailto:dataprotection@renfrewshire.gov.uk?subject=" + encodeURIComponent("Subject access request – school records") + "&body=" + encodeURIComponent(bodyLines.join("\n"));
+      bodyLines.push(
+        "School: Paisley Grammar School",
+        "Year group: " + (yearGroup || "Not given"),
+        "Contact email: " + email,
+        "",
+        "I look forward to your response within the required timescale.",
+        "",
+        "Kind regards,",
+        name
+      );
+      const mailto = "mailto:dataprotection@renfrewshire.gov.uk?subject=" + encodeURIComponent("Request for school records – subject access request") + "&body=" + encodeURIComponent(bodyLines.join("\n"));
       state.seemisNotice = 'Your email app should now open with your request ready to send to Renfrewshire Council\'s data protection team. If it does not open, email <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a> directly.';
       render();
       const notice = app.querySelector("[data-seemis-notice]");
@@ -4706,6 +4783,12 @@
   });
 
   app.addEventListener("change", (event) => {
+    const seemisOther = event.target.closest("[data-seemis-other]");
+    if (seemisOther) {
+      const otherBox = document.querySelector("[data-seemis-other-box]");
+      if (otherBox) otherBox.hidden = !seemisOther.checked;
+      return;
+    }
     const photoInput = event.target.closest("[data-publish-photo]");
     if (photoInput) {
       const note = document.querySelector("[data-photo-consent]");
