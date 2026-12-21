@@ -1450,8 +1450,7 @@
             <div class="article-body">
               ${rest.map((p) => `<p>${esc(p)}</p>`).join("")}
             </div>
-          </div>
-          ${photoFigure(media.photo, media.photoAlt, media.photoCaption)}`
+          </div>`
               : `<div class="article-body">${rest.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
           }
           ${media.audioSrc ? `<section class="listen-card article-audio"><div class="example-chip">${article.example ? "EXAMPLE" : "AUDIO"}</div><h3>Story audio</h3><audio controls src="${esc(media.audioSrc)}"></audio></section>` : media.audioId ? articleAudio(media) : ""}
