@@ -2187,6 +2187,17 @@ html.reduce-motion *::after {
   font: inherit;
   line-height: 1.45;
 }
+.support-seemis .seemis-legislation {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.support-seemis .seemis-legislation a {
+  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .seemis-preview-actions {
   display: flex;
   flex-wrap: wrap;

@@ -3731,8 +3731,8 @@
       "I am writing to request access to the personal information and educational records held about " + recordName + " on SEEMiS and in school records, including information recorded by teachers and the school.",
       "",
       role === "parent"
-        ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, and under the UK General Data Protection Regulation and the Data Protection Act 2018."
-        : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018.",
+        ? "I make this request as a parent or carer under the Pupils' Educational Records (Scotland) Regulations 2003, which require the responsible body to make a pupil's educational records available for a parent to inspect, or to provide a copy, within 15 school days, and under the UK General Data Protection Regulation and the Data Protection Act 2018. Where the pupil is aged 12 or over, section 208(3) of the Data Protection Act 2018 presumes that the pupil has sufficient age and maturity to understand exercising their own data protection rights, unless the contrary is shown."
+        : "I make this request under the UK General Data Protection Regulation and the Data Protection Act 2018. Under section 208(3) of the Data Protection Act 2018, a person in Scotland aged 12 or over is presumed to be of sufficient age and maturity to understand what it means to exercise a data protection right, unless the contrary is shown.",
       "I also ask that this request is handled in line with children's rights under the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.",
       "",
       "I would like:",
@@ -3778,6 +3778,7 @@
       <p>Cc: ${esc(preview.cc)}</p>
       <p>Subject: ${esc(preview.subject)}</p>
       <pre class="seemis-preview-body">${esc(preview.body)}</pre>
+      <p class="seemis-legislation">Legislation referred to: <a href="https://www.legislation.gov.uk/ukpga/2018/12/section/208" target="_blank" rel="noopener noreferrer">Data Protection Act 2018, section 208</a> · <a href="https://www.legislation.gov.uk/ssi/2003/581/contents" target="_blank" rel="noopener noreferrer">The Pupils' Educational Records (Scotland) Regulations 2003</a></p>
       <p class="meta">You will be copied in, so you keep a copy of your request.</p>
       <p class="seemis-preview-actions">
         <button class="btn-acid" type="button" data-seemis-open>Open email to send</button>
