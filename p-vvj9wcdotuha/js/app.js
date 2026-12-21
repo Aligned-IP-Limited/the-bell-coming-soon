@@ -637,11 +637,9 @@
         <div class="masthead">
           <a href="/" data-link>${wordmark("md")}</a>
           <div class="masthead-right">
-            <a class="btn-ghost" href="/review" data-link>Review</a>
+            <a class="btn-ghost" href="/signup" data-link>Sign up</a>
             <a class="btn-ghost" href="/editor" data-link>Editor</a>
             <a class="btn-ghost" href="/apps" data-link>Apps</a>
-            <a class="btn-ghost" href="/signup" data-link>Sign up</a>
-            ${readSignup() ? `<a class="btn-ghost" href="/account" data-link>My THE BELL.</a>` : ""}
             <a class="btn-acid" href="/publish" data-link>Publish Your News®</a>
           </div>
         </div>
@@ -654,7 +652,6 @@
             <a href="/updates" data-link class="${active === "updates" ? "active" : ""}">UPDATES</a>
             <a href="/reels" data-link class="${active === "reels" ? "active" : ""}">REELS</a>
             <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
-            <a href="/signup" data-link class="${active === "signup" ? "active" : ""}">SIGN UP</a>
             <a href="/school" data-link class="${active === "school" ? "active" : ""}">PAISLEY GRAMMAR</a>
             <a href="/awards" data-link class="${active === "awards" ? "active" : ""}">AWARDS</a>
           </nav>
@@ -672,7 +669,6 @@
       ["/updates", "Updates"],
       ["/reels", "Reels"],
       ["/apps", "Apps"],
-      ["/signup", "Sign up"],
       ["/school", "Paisley Grammar"],
       ["/awards", "Awards"],
     ];
@@ -684,7 +680,7 @@
           <a href="/" data-link>${wordmark("sm")}</a>
         </div>
         <div class="mobile-tools">
-          <a href="/review" data-link>Review</a>
+          <a href="/signup" data-link>Sign up</a>
           <a href="/editor" data-link>Editor</a>
           <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
@@ -722,7 +718,6 @@
           ${menuLink("/ios", "iOS test")}
           ${menuLink("/android", "Android test")}
           ${menuLink("/editor", "Editor")}
-          ${menuLink("/review", "Review hub")}
         </div>
       </div>`;
   }
