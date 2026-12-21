@@ -656,6 +656,7 @@
   function sectionTabs() {
     const path = currentPath();
     const sections = [
+      ["/cover", "Front cover"],
       ["/polls", "Polls"],
       ["/watch", "Watch"],
       ["/listen", "Listen"],
@@ -1582,7 +1583,7 @@
     const first = covers[covers.length - 1];
     const atFirst = index === covers.length - 1;
     const endNote = state.coverEndNotice || (atFirst ? `${first.issueLabel} is the first cover` : "");
-    return `${privacy()}
+    return `${privacy()}${desktopChrome()}${mobileChrome()}
       <div class="cover-viewer" data-cover-viewer>
         <div class="cover-viewer-bar">
           <button class="cover-arrow" type="button" data-cover-step="-1" aria-label="Later cover">← Later</button>
