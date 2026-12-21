@@ -3782,6 +3782,7 @@
       <p class="meta">You will be copied in, so you keep a copy of your request.</p>
       <p class="seemis-preview-actions">
         <button class="btn-acid" type="button" data-seemis-open>Open email to send</button>
+        <button class="btn-ghost" type="button" data-seemis-download>Download my request</button>
         <button class="btn-ghost" type="button" data-seemis-edit>Edit my request</button>
       </p>
     </section>`;
@@ -4080,6 +4081,22 @@
       const notice = app.querySelector("[data-seemis-notice]");
       if (notice) notice.scrollIntoView({ block: "center" });
       window.location.href = mailto;
+      return;
+    }
+    if (event.target.closest("[data-seemis-download]")) {
+      event.preventDefault();
+      if (!state.seemisPreview) return;
+      const preview = state.seemisPreview;
+      const text = "To: " + preview.to + "\nCc: " + preview.cc + "\nSubject: " + preview.subject + "\n\n" + preview.body;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "school-records-request.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       return;
     }
     if (event.target.closest("[data-seemis-edit]")) {
