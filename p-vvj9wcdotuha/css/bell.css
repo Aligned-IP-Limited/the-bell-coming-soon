@@ -2207,6 +2207,31 @@ html.reduce-motion *::after {
 .seemis-preview-actions .btn-ghost {
   min-height: 48px;
 }
+.support-seemis input[type="file"] {
+  padding: 8px;
+}
+.correction-files {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.correction-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: #ececf1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.correction-files .btn-ghost {
+  min-height: 40px;
+  flex: 0 0 auto;
+}
+.support-seemis .correction-attach {
+  color: #ffffff;
+}
 .support-note {
   margin: 18px 0 0;
   color: var(--muted);

@@ -36,6 +36,9 @@
     seemisNotice: "",
     seemisDraft: null,
     seemisPreview: null,
+    correctionNotice: "",
+    correctionDraft: null,
+    correctionPreview: null,
     lostNotice: "",
     lostDraft: null,
     coverIndex: null,
@@ -82,6 +85,8 @@
   const POLICE_REPORTS_KEY = "the-bell-police-reports-v1";
   const LOST_THEFT_KEY = "the-bell-lost-theft-v1";
   let seemisHashPending = location.hash === "#seemis";
+  let correctionHashPending = location.hash === "#seemis-correction";
+  let correctionFiles = [];
   const player = {
     watchId: null,
     watchTimer: null,
@@ -3808,8 +3813,179 @@
       .join("");
   }
 
+  const CORRECTION_SUBJECT = "Request to correct inaccurate school records";
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function isCorrectionFile(file) {
+    const name = String(file && file.name || "").toLowerCase();
+    const type = String(file && file.type || "");
+    return type.startsWith("image/") || type === "application/pdf" || name.endsWith(".pdf");
+  }
+
+  function correctionFileNames() {
+    return correctionFiles.map((file) => file.name);
+  }
+
+  function correctionDraft() {
+    const draft = state.correctionDraft || {};
+    return {
+      name: draft.name || "",
+      role: draft.role || "",
+      pupilName: draft.pupilName || "",
+      yearGroup: draft.yearGroup || "",
+      email: draft.email || "",
+      inaccurate: draft.inaccurate || "",
+      howInaccurate: draft.howInaccurate || "",
+      action: draft.action || "",
+      correctionText: draft.correctionText || "",
+    };
+  }
+
+  function readSeemisForm(form) {
+    const data = new FormData(form);
+    let how = data.getAll("how").map((value) => safeText(value, 20)).filter((value) => SEEMIS_HOW.some(([id]) => id === value));
+    if (how.includes("noEmail") && how.includes("byEmail")) how = how.filter((value) => value !== "noEmail");
+    return {
+      name: safeText(data.get("name"), 80),
+      role: safeText(data.get("role"), 20),
+      pupilName: safeText(data.get("pupilName"), 80),
+      yearGroup: safeText(data.get("yearGroup"), 20),
+      email: safeText(data.get("email"), 120),
+      want: data.getAll("want").map((value) => safeText(value, 20)).filter((value) => SEEMIS_WANT.some(([id]) => id === value)),
+      how,
+      otherText: safeText(data.get("otherText"), 500),
+    };
+  }
+
+  function readCorrectionForm(form) {
+    const data = new FormData(form);
+    return {
+      name: safeText(data.get("name"), 80),
+      role: safeText(data.get("role"), 20),
+      pupilName: safeText(data.get("pupilName"), 80),
+      yearGroup: safeText(data.get("yearGroup"), 20),
+      email: safeText(data.get("email"), 120),
+      inaccurate: safeText(data.get("inaccurate"), 2000),
+      howInaccurate: safeText(data.get("howInaccurate"), 2000),
+      action: safeText(data.get("action"), 20),
+      correctionText: safeText(data.get("correctionText"), 2000),
+    };
+  }
+
+  function captureSupportDrafts() {
+    const seemisForm = document.querySelector("[data-seemis]");
+    if (seemisForm) state.seemisDraft = readSeemisForm(seemisForm);
+    const correctionForm = document.querySelector("[data-correction]");
+    if (correctionForm) state.correctionDraft = readCorrectionForm(correctionForm);
+  }
+
+  function correctionFileList() {
+    if (!correctionFiles.length) return "";
+    return `<ul class="correction-files" data-correction-files>${correctionFiles.map((file, index) => `<li><span>${esc(file.name)} (${esc(formatFileSize(file.size))})</span><button class="btn-ghost" type="button" data-correction-remove="${index}">Remove</button></li>`).join("")}</ul>`;
+  }
+
+  function correctionMessage(draft) {
+    const name = draft.name;
+    const role = draft.role;
+    const pupilName = draft.pupilName;
+    const yearGroup = draft.yearGroup;
+    const email = draft.email;
+    const recordName = role === "parent" ? pupilName : name;
+    const roleLabel = role === "parent" ? "Parent or carer" : "Pupil";
+    const actionLabel = draft.action === "erase" ? "Erase the information" : "Correct the information";
+    const fileNames = correctionFileNames();
+    const bodyLines = [
+      "Dear Data Protection Team,",
+      "",
+      "I am writing to ask you to correct or erase inaccurate information recorded about " + recordName + " on SEEMiS and in school records.",
+      "",
+      role === "parent"
+        ? "I make this request as a parent or carer under regulation 10 of the Pupils' Educational Records (Scotland) Regulations 2003, which covers the rectification and erasure of inaccurate information in a pupil's educational records, and under the UK General Data Protection Regulation and the Data Protection Act 2018. Where the pupil is aged 12 or over, section 208(3) of the Data Protection Act 2018 presumes that the pupil has sufficient age and maturity to understand exercising their own data protection rights, unless the contrary is shown."
+        : "I make this request under Article 16 of the UK General Data Protection Regulation, which gives the right to have inaccurate personal data rectified, and under the Data Protection Act 2018. Under section 208(3) of the Data Protection Act 2018, a person in Scotland aged 12 or over is presumed to be of sufficient age and maturity to understand what it means to exercise a data protection right, unless the contrary is shown.",
+      "I also ask that this request is handled in line with children's rights under the United Nations Convention on the Rights of the Child (Incorporation) (Scotland) Act 2024.",
+      "",
+      "The information I believe is inaccurate:",
+      draft.inaccurate,
+      "",
+      "How it is inaccurate:",
+      draft.howInaccurate,
+      "",
+      "What I would like done:",
+      actionLabel,
+      draft.correctionText,
+    ];
+    if (fileNames.length) {
+      bodyLines.push("", "I have attached: " + fileNames.join(", "));
+    }
+    bodyLines.push(
+      "",
+      "Please also correct or erase any expression of opinion based on the inaccurate information, and send me a copy of the corrected information.",
+      "",
+      "I understand you may need to confirm my identity before dealing with this request, and I am happy to provide what you reasonably need.",
+      "",
+      "My name: " + name,
+      "I am: " + roleLabel
+    );
+    if (role === "parent") bodyLines.push("Pupil's name: " + pupilName);
+    bodyLines.push(
+      "School: Paisley Grammar School",
+      "Year group: " + (yearGroup || "Not given"),
+      "Contact email: " + email,
+      "",
+      "I look forward to your response within the required timescale.",
+      "",
+      "Kind regards,",
+      name
+    );
+    const body = bodyLines.join("\n");
+    const mailto = "mailto:" + SEEMIS_TO + "?cc=" + encodeURIComponent(email) + "&subject=" + encodeURIComponent(CORRECTION_SUBJECT) + "&body=" + encodeURIComponent(body);
+    return { to: SEEMIS_TO, cc: email, subject: CORRECTION_SUBJECT, body, mailto, fileNames };
+  }
+
+  function canShareCorrectionFiles() {
+    if (!correctionFiles.length || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return false;
+    try {
+      return navigator.canShare({ files: correctionFiles });
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function correctionShareText(preview) {
+    return "To: " + preview.to + "\nCc: " + preview.cc + "\nSubject: " + preview.subject + "\n\n" + preview.body;
+  }
+
+  function correctionPreviewPanel() {
+    const preview = state.correctionPreview;
+    if (!preview) return "";
+    const fileNames = preview.fileNames || [];
+    const shareFiles = fileNames.length > 0 && canShareCorrectionFiles();
+    return `<section class="form-card seemis-preview" data-correction-preview>
+      <h3>Preview your correction request</h3>
+      <p>To: ${esc(preview.to)}</p>
+      <p>Cc: ${esc(preview.cc)}</p>
+      <p>Subject: ${esc(preview.subject)}</p>
+      <pre class="seemis-preview-body">${esc(preview.body)}</pre>
+      <p class="meta">You will be copied in, so you keep a copy of your request.</p>
+      ${fileNames.length && !shareFiles ? `<p class="correction-attach">Remember to attach: ${esc(fileNames.join(", "))} before you send.</p>` : ""}
+      <p class="seemis-legislation">Legislation referred to: <a href="https://www.legislation.gov.uk/ukpga/2018/12/section/208" target="_blank" rel="noopener noreferrer">Data Protection Act 2018, section 208</a> · <a href="https://www.legislation.gov.uk/ssi/2003/581/regulation/10" target="_blank" rel="noopener noreferrer">The Pupils' Educational Records (Scotland) Regulations 2003, regulation 10</a></p>
+      <p class="seemis-preview-actions">
+        ${shareFiles ? `<button class="btn-acid" type="button" data-correction-share>Send with attachments</button>` : ""}
+        <button class="${shareFiles ? "btn-ghost" : "btn-acid"}" type="button" data-correction-open>Open email to send</button>
+        <button class="btn-ghost" type="button" data-correction-download>Download my request</button>
+        <button class="btn-ghost" type="button" data-correction-edit>Edit my request</button>
+      </p>
+    </section>`;
+  }
+
   function renderSupport() {
     const draft = seemisDraft();
+    const correction = correctionDraft();
     return `${privacy()}${desktopChrome("support")}${mobileChrome()}
       <div class="page support-page">
         <p class="support-kicker">Advice and support</p>
@@ -3925,6 +4101,46 @@
           </form>
           ${seemisPreviewPanel()}
         </section>
+        <section class="support-seemis" id="seemis-correction">
+          <h2>Report inaccurate information on SEEMiS</h2>
+          <p>If information recorded on SEEMiS or in school records about a pupil is inaccurate, a pupil, or a parent or carer, can ask Renfrewshire Council's data protection team to correct or erase it. It helps to request a copy of the records first, so you can see exactly what is held.</p>
+          <p>Contact the data protection team at <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a>. You can also use the form below to prepare your request.</p>
+          <form class="form-card" data-correction>
+            <h3>Request a correction</h3>
+            <label>Your name</label>
+            <input name="name" maxlength="80" value="${esc(correction.name)}">
+            <fieldset class="role-set">
+              <legend>I am:</legend>
+              <label class="role-option"><input type="radio" name="role" value="pupil" ${correction.role === "pupil" ? "checked" : ""}> Pupil</label>
+              <label class="role-option"><input type="radio" name="role" value="parent" ${correction.role === "parent" ? "checked" : ""}> Parent or carer</label>
+            </fieldset>
+            <label>Pupil's name (if you are a parent or carer)</label>
+            <input name="pupilName" maxlength="80" value="${esc(correction.pupilName)}">
+            <label>Year group (optional)</label>
+            <input name="yearGroup" maxlength="20" value="${esc(correction.yearGroup)}">
+            <label>Your email</label>
+            <input name="email" type="email" maxlength="120" value="${esc(correction.email)}">
+            <label>What information is inaccurate?</label>
+            <textarea name="inaccurate" maxlength="2000">${esc(correction.inaccurate)}</textarea>
+            <p class="meta">Give enough detail for the council to find it.</p>
+            <label>How is it inaccurate?</label>
+            <textarea name="howInaccurate" maxlength="2000">${esc(correction.howInaccurate)}</textarea>
+            <fieldset class="role-set">
+              <legend>What should be done?</legend>
+              <label class="role-option"><input type="radio" name="action" value="correct" ${correction.action === "correct" ? "checked" : ""}> Correct the information</label>
+              <label class="role-option"><input type="radio" name="action" value="erase" ${correction.action === "erase" ? "checked" : ""}> Erase the information</label>
+            </fieldset>
+            <label>What should the correct information be, or what should be erased?</label>
+            <textarea name="correctionText" maxlength="2000">${esc(correction.correctionText)}</textarea>
+            <label>Upload the inaccurate information</label>
+            <input name="correctionFiles" type="file" accept="image/*,.pdf,application/pdf" multiple data-correction-files-input>
+            ${correctionFileList()}
+            <p class="meta">Your files stay on this device. An email link cannot attach files, so please attach them yourself before you send the email.</p>
+            <p><button class="btn-acid" type="submit">Preview my correction request</button></p>
+            <p class="notice" data-correction-notice>${state.correctionNotice}</p>
+          </form>
+          ${correctionPreviewPanel()}
+        </section>
         <p class="support-note">This page does not collect messages. THE BELL. is a school magazine, not a counselling service.</p>
       </div>${footer()}`;
   }
@@ -3977,6 +4193,7 @@
 
   function render() {
     if (!state.data) return;
+    captureSupportDrafts();
     state.path = currentPath();
     const path = state.path;
     if (path === "/editor") {
@@ -4025,6 +4242,11 @@
     if (path === "/support" && seemisHashPending) {
       seemisHashPending = false;
       const section = document.getElementById("seemis");
+      if (section) section.scrollIntoView({ block: "start" });
+    }
+    if (path === "/support" && correctionHashPending) {
+      correctionHashPending = false;
+      const section = document.getElementById("seemis-correction");
       if (section) section.scrollIntoView({ block: "start" });
     }
   }
@@ -4105,6 +4327,63 @@
       state.seemisNotice = "";
       render();
       const form = app.querySelector("[data-seemis]");
+      if (form) form.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (event.target.closest("[data-correction-share]")) {
+      event.preventDefault();
+      if (!state.correctionPreview || !canShareCorrectionFiles()) return;
+      const preview = state.correctionPreview;
+      navigator.share({
+        files: correctionFiles.slice(),
+        title: preview.subject,
+        text: correctionShareText(preview),
+      }).catch(() => {});
+      return;
+    }
+    if (event.target.closest("[data-correction-open]")) {
+      event.preventDefault();
+      if (!state.correctionPreview) return;
+      state.correctionNotice = 'Your email app should now open with your request ready to send to Renfrewshire Council\'s data protection team. If it does not open, email <a href="mailto:dataprotection@renfrewshire.gov.uk">dataprotection@renfrewshire.gov.uk</a> directly.';
+      const mailto = state.correctionPreview.mailto;
+      render();
+      const notice = app.querySelector("[data-correction-notice]");
+      if (notice) notice.scrollIntoView({ block: "center" });
+      window.location.href = mailto;
+      return;
+    }
+    if (event.target.closest("[data-correction-download]")) {
+      event.preventDefault();
+      if (!state.correctionPreview) return;
+      const preview = state.correctionPreview;
+      const text = "To: " + preview.to + "\nCc: " + preview.cc + "\nSubject: " + preview.subject + "\n\n" + preview.body;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "school-records-correction-request.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+    if (event.target.closest("[data-correction-edit]")) {
+      event.preventDefault();
+      state.correctionPreview = null;
+      state.correctionNotice = "";
+      render();
+      const form = app.querySelector("[data-correction]");
+      if (form) form.scrollIntoView({ block: "start" });
+      return;
+    }
+    const removeFile = event.target.closest("[data-correction-remove]");
+    if (removeFile) {
+      event.preventDefault();
+      const index = Number(removeFile.getAttribute("data-correction-remove"));
+      if (Number.isInteger(index)) correctionFiles.splice(index, 1);
+      render();
+      const form = app.querySelector("[data-correction]");
       if (form) form.scrollIntoView({ block: "start" });
       return;
     }
@@ -4663,6 +4942,36 @@
       if (preview) preview.scrollIntoView({ block: "start" });
       return;
     }
+    const correctionForm = event.target.closest("[data-correction]");
+    if (correctionForm) {
+      event.preventDefault();
+      state.correctionDraft = readCorrectionForm(correctionForm);
+      const draft = state.correctionDraft;
+      const missing = [];
+      if (!draft.name) missing.push("your name");
+      if (!["pupil", "parent"].includes(draft.role)) missing.push("whether you are a pupil or a parent or carer");
+      if (draft.role === "parent" && !draft.pupilName) missing.push("the pupil's name");
+      if (!draft.email) missing.push("your email");
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) missing.push("a valid email");
+      if (!draft.inaccurate) missing.push("what information is inaccurate");
+      if (!draft.howInaccurate) missing.push("how it is inaccurate");
+      if (!["correct", "erase"].includes(draft.action)) missing.push("what should be done");
+      if (!draft.correctionText) missing.push("what the correct information should be, or what should be erased");
+      if (missing.length) {
+        state.correctionPreview = null;
+        state.correctionNotice = "Please add: " + missing.join(", ") + ".";
+        render();
+        const notice = app.querySelector("[data-correction-notice]");
+        if (notice) notice.scrollIntoView({ block: "center" });
+        return;
+      }
+      state.correctionNotice = "";
+      state.correctionPreview = correctionMessage(draft);
+      render();
+      const preview = app.querySelector("[data-correction-preview]");
+      if (preview) preview.scrollIntoView({ block: "start" });
+      return;
+    }
     const policeForm = event.target.closest("[data-police-report]");
     if (policeForm) {
       event.preventDefault();
@@ -5001,6 +5310,19 @@
     if (seemisOther) {
       const otherBox = document.querySelector("[data-seemis-other-box]");
       if (otherBox) otherBox.hidden = !seemisOther.checked;
+      return;
+    }
+    const correctionInput = event.target.closest("[data-correction-files-input]");
+    if (correctionInput) {
+      const chosen = Array.from(correctionInput.files || []).filter(isCorrectionFile);
+      chosen.forEach((file) => {
+        const exists = correctionFiles.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified);
+        if (!exists) correctionFiles.push(file);
+      });
+      correctionInput.value = "";
+      render();
+      const form = app.querySelector("[data-correction]");
+      if (form) form.scrollIntoView({ block: "end" });
       return;
     }
     const seemisHow = event.target.closest('[data-seemis] input[name="how"]');
