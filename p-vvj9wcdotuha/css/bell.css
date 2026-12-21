@@ -292,6 +292,8 @@ img, svg { max-width: 100%; display: block; }
   position: relative;
 }
 .art svg { width: 78%; height: auto; }
+.art.art-photo { padding: 0; overflow: hidden; display: block; min-height: 0; }
+.art.art-photo img { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
 
 .side-stack { display: grid; gap: 16px; }
 .paper-card {

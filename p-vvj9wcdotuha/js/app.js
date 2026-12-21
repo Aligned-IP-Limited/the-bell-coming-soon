@@ -1030,9 +1030,19 @@
     return `<a href="${href}" data-link class="${classes}"><span class="menu-sq" aria-hidden="true"></span><span>${label}</span></a>`;
   }
 
+  function storyArt(article) {
+    if (article && (article.id === "clubs" || article.id === "fundraising")) {
+      const media = mediaFor(article);
+      if (media && media.hero) {
+        return `<div class="art art-photo"><img src="${esc(media.hero)}" alt="${esc(media.heroAlt || article.title)}"></div>`;
+      }
+    }
+    return icon(article.icon);
+  }
+
   function storyCard(article) {
     return `<a class="story-card" href="/article/${article.slug}" data-link>
-      ${icon(article.icon)}
+      ${storyArt(article)}
       <div class="example-chip">${article.example ? "EXAMPLE" : "SCHOOL REPORT"}</div>
       <div class="label-chip">SCHOOL REPORT</div>
       <h3>${esc(article.title)}</h3>
@@ -1062,7 +1072,7 @@
               <p class="dek">${esc(lead.dek)}</p>
               <p class="byline">By <strong>${esc(state.data.settings.editor)}</strong> · ${esc(lead.readMins)} min read · ${esc(lead.date)}</p>
             </div>
-            ${icon(lead.icon)}
+            ${storyArt(lead)}
           </a>
           <div class="side-stack">
             <a class="paper-card" href="/article/${questions.slug}" data-link>
@@ -1124,7 +1134,7 @@
           ${adSlot("banner")}
           ${weekCoverSection()}
           <a class="tablet-lead" href="/article/${lead.slug}" data-link>
-            ${icon(lead.icon)}
+            ${storyArt(lead)}
             <div>
               <div class="example-chip">EXAMPLE</div>
               <h1>${esc(lead.title)}</h1>
@@ -1155,7 +1165,7 @@
           <div class="breaking-chip">SCHOOL REPORT</div>
           <h1>${esc(lead.title)}</h1>
           <p class="dek">${esc(lead.dek)}</p>
-          ${icon(lead.icon)}
+          ${storyArt(lead)}
         </a>
         <div class="wrap">${adSlot("banner")}</div>
         <div class="wrap">${pollBlock(poll, true)}</div>
@@ -2480,7 +2490,7 @@
         <div class="phone-cat">■ SCHOOL REPORT</div>
         <a class="phone-hero" href="/article/${lead.slug}" data-link>
           <div class="breaking-chip">EXAMPLE</div>
-          ${icon(lead.icon)}
+          ${storyArt(lead)}
           <h2>${esc(lead.title)}</h2>
           <p class="meta">By ${esc(state.data.settings.editor)} · 4 min read</p>
         </a>
