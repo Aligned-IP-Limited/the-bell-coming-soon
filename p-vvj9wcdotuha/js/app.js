@@ -3476,16 +3476,16 @@
         ${adSlot("banner")}
         <section class="concern-private">
           <h2>Taken seriously, and never published</h2>
-          <p>You can raise a concern about a pupil's safety or wellbeing, including abuse, about teachers or other school staff, or about the police.</p>
-          <p>Every concern is recorded with the date and time it was raised. Every concern is taken seriously and reviewed by the founder and editor.</p>
-          <p>A young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
-          <p>Concerns are private. They are never published in THE BELL. You can raise a concern anonymously, without giving a name.</p>
-          <p>This is a private test. The concern stays on this device only. Nothing is emailed or sent anywhere.</p>
+          <p>You can raise a concern about a pupil's safety or wellbeing, including abuse. You can also raise a concern about teachers or other school staff, or about the police.</p>
+          <p>Every concern is recorded with the date and time it was raised. Each one is taken seriously and reviewed by the founder and editor.</p>
+          <p>Any young person who raises a concern will be listened to. A parent, carer or trusted adult can raise a concern on a pupil's behalf.</p>
+          <p>All concerns are private and are never published in THE BELL. You can raise a concern anonymously if you prefer.</p>
+          <p>This is a private test, so your concern stays on this device only. Nothing is emailed or sent anywhere.</p>
         </section>
         <section class="concern-routes">
           <h2>Other routes</h2>
-          <p>A concern about a pupil's safety, or about school staff, can also be raised with the school, and then with the local council.</p>
-          <p>A complaint about Police Scotland can be made to Police Scotland, and then to the Police Investigations &amp; Review Commissioner (PIRC).</p>
+          <p>If you have a concern about a pupil's safety, or about school staff, you can also raise it with the school and then with the local council.</p>
+          <p>Complaints about the police can be made to the police. We can help you with guidance and signposting.</p>
         </section>
         <form class="form-card" data-concern>
           <h3>CONCERN FORM</h3>
