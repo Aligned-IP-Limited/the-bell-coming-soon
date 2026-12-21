@@ -1207,7 +1207,8 @@
       pull: "It would also bring fun to the education curriculum.",
       audioId: "a-fund",
       audioTitle: "School podcast studio",
-      videoCaption: "Video · A graphic sequence about a school podcast studio. No film of people.",
+      videoSrc: "media/harris-interviews-ms-levens.mp4",
+      videoCaption: "Harris Wyllie interviews Ms Levens, head teacher. SI video, for demo purposes only.",
     },
     questions: {
       hero: "media/constructive-questions-hero.jpg",
@@ -1451,7 +1452,7 @@
               : `<div class="article-body">${rest.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
           }
           ${media.audioSrc ? `<section class="listen-card article-audio"><div class="example-chip">${article.example ? "EXAMPLE" : "AUDIO"}</div><h3>Story audio</h3><audio controls src="${esc(media.audioSrc)}"></audio></section>` : ""}
-          ${media.videoSrc ? `<figure class="article-video"><video controls src="${esc(media.videoSrc)}"></video><figcaption>${esc(media.videoCaption || "Contributor video. Photos of pupils are only used with consent.")}</figcaption></figure>` : ""}
+          ${media.videoSrc ? `<figure class="article-video"><video controls playsinline preload="metadata" src="${esc(media.videoSrc)}"></video><figcaption>${esc(media.videoCaption || "Contributor video. Photos of pupils are only used with consent.")}</figcaption></figure>` : ""}
           <section class="related-row">
             <h2>Related stories</h2>
             <div class="related-grid">
