@@ -517,6 +517,7 @@
              ["/about", "How THE BELL. will run"],
              ["/cover", "Issue 01 cover"],
              ["/school", "Paisley Grammar School profile"],
+             ["/awards", "Editor's awards"],
              ["/about", "Read the editorial rules"],
            ])}`
         )}
@@ -623,6 +624,7 @@
             <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
             <a href="/signup" data-link class="${active === "signup" ? "active" : ""}">SIGN UP</a>
             <a href="/school" data-link class="${active === "school" ? "active" : ""}">PAISLEY GRAMMAR</a>
+            <a href="/awards" data-link class="${active === "awards" ? "active" : ""}">AWARDS</a>
           </nav>
         </div>
         <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)} · All stories on this test are examples.</p>
@@ -661,6 +663,7 @@
           ${menuLink("/updates", "Updates")}
           ${menuLink("/reels", "Reels")}
           ${menuLink("/cover", "Issue cover")}
+          ${menuLink("/awards", "Editor's awards")}
           ${menuLink("/signup", "Sign up / Register")}
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
@@ -754,6 +757,7 @@
           ${pollBlock(poll, true)}
         </div>
         ${schoolHomeCard()}
+        ${awardsSection(true)}
         ${publishBanner()}
         ${tipBox()}
         ${downloadAppsSection()}
@@ -791,6 +795,7 @@
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
           <div style="margin-top:14px">${schoolHomeCard()}</div>
+          <div style="margin-top:14px">${awardsSection(true)}</div>
           <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
           <div style="margin-top:14px">${downloadAppsSection()}</div>
@@ -813,10 +818,10 @@
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
         <div class="wrap">${schoolHomeCard()}</div>
+        <div class="wrap">${awardsSection(true)}</div>
         <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
-        <div class="wrap">${supportSignpost()}</div>
       </div>
       ${footer()}`;
   }
@@ -1429,6 +1434,65 @@
 
   function readFollowSchool() {
     return localStorage.getItem(FOLLOW_KEY) === "paisley-grammar";
+  }
+
+  function awardPhoto(src, alt, caption) {
+    return `<figure class="award-photo">
+      <img src="${src}" alt="${esc(alt)}" data-award-photo>
+      <div class="award-placeholder" data-award-placeholder hidden>
+        ${wordmark("sm")}
+        <span>Photograph to follow</span>
+      </div>
+      <figcaption>${esc(caption)}</figcaption>
+    </figure>`;
+  }
+
+  function awardsSection(compact) {
+    return `<section class="awards-section">
+      <p class="home-support-label">Editor's awards</p>
+      <h2>Harris Wyllie</h2>
+      <p class="awards-line">An aspiring entrepreneur with a vision to achieve goals.</p>
+      <blockquote class="awards-quote">
+        <p>“Set the goal, put in the work, and don't stop until you get there.”</p>
+        <footer>Harris Wyllie</footer>
+      </blockquote>
+      <p class="awards-note">Harris Wyllie is the editor of THE BELL. No other pupil is named here.</p>
+      <ol class="awards-list">
+        <li>Communicator of the Year</li>
+        <li>Malcolm Braveheart leadership award 2026</li>
+        <li>Winner, Springboard FutureChef school heat 2026/2027</li>
+        <li>Chef of the Month, November 2026</li>
+      </ol>
+      <div class="awards-photos">
+        ${awardPhoto("assets/harris-portrait.jpg", "Harris Wyllie, editor of THE BELL.", "Harris Wyllie, editor of THE BELL.")}
+        ${awardPhoto("assets/futurechef-certificate.jpg", "Springboard FutureChef school heat certificate for Harris Wyllie.", "Winner, Springboard FutureChef school heat 2026/2027. Harris Wyllie.")}
+        ${awardPhoto("assets/braveheart-group.jpg", "Malcolm Braveheart Challenge group photograph.", "Malcolm Braveheart leadership award 2026. Harris Wyllie is the editor. No other pupil is named.")}
+      </div>
+      ${compact ? `<p><a class="btn-acid" href="/awards" data-link>Editor's awards</a></p>` : ""}
+    </section>`;
+  }
+
+  function renderAwards() {
+    return `${privacy()}${desktopChrome("awards")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Editor's awards</h1>
+        <p class="dek">Awards for Harris Wyllie, editor of THE BELL.</p>
+        ${adSlot("banner")}
+        ${awardsSection(false)}
+      </div>${footer()}`;
+  }
+
+  function showAwardPlaceholders() {
+    app.querySelectorAll("img[data-award-photo]").forEach((img) => {
+      const fail = () => {
+        img.hidden = true;
+        const placeholder = img.parentElement && img.parentElement.querySelector("[data-award-placeholder]");
+        if (placeholder) placeholder.hidden = false;
+      };
+      if (img.complete && img.naturalWidth === 0) fail();
+      else img.addEventListener("error", fail, { once: true });
+    });
   }
 
   function supportSignpost() {
@@ -2877,8 +2941,10 @@
     else if (path === "/interview") app.innerHTML = renderInterview();
     else if (path === "/advertise") app.innerHTML = renderAdvertise();
     else if (path === "/donate") app.innerHTML = renderDonate();
+    else if (path === "/awards") app.innerHTML = renderAwards();
     else app.innerHTML = renderHome();
     rewriteLinks();
+    showAwardPlaceholders();
   }
 
   app.addEventListener("click", async (event) => {

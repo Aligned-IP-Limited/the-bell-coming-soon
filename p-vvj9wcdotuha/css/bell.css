@@ -1592,6 +1592,121 @@ html.reduce-motion *::after {
   font-weight: 800;
   letter-spacing: 0.04em;
 }
+.awards-section {
+  border: 1px solid #3d3d46;
+  border-left: 3px solid var(--acid);
+  background: #101014;
+  padding: 18px 16px 16px;
+  margin: 18px 0 0;
+  color: var(--white);
+}
+.awards-section h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.02;
+  margin: 8px 0;
+}
+.awards-line {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.awards-quote {
+  margin: 0 0 14px;
+  padding: 12px 0 12px 14px;
+  border-left: 3px solid var(--acid);
+}
+.awards-quote p {
+  margin: 0 0 8px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.awards-quote footer {
+  color: #d8d8de;
+  font-size: 13px;
+}
+.awards-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.awards-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: award;
+}
+.awards-list li {
+  counter-increment: award;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid #2a2a30;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.awards-list li::before {
+  content: counter(award, decimal-leading-zero);
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  padding-top: 3px;
+}
+.awards-photos {
+  display: grid;
+  gap: 14px;
+}
+.award-photo { margin: 0; }
+.award-photo img {
+  width: 100%;
+  height: auto;
+  border: 1px solid #3d3d46;
+  background: #0A0A0C;
+}
+.award-placeholder {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  border: 1px solid #3d3d46;
+  background: #0A0A0C;
+  color: #d8d8de;
+  text-align: center;
+  padding: 18px;
+}
+.award-placeholder[hidden],
+.award-photo img[hidden] { display: none; }
+.award-placeholder span {
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.award-photo figcaption {
+  margin-top: 8px;
+  color: #d8d8de;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.page .awards-section { margin-top: 8px; }
+
+@media (min-width: 768px) {
+  .awards-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .awards-section h2 { font-size: 34px; }
+  .awards-quote p { font-size: 24px; }
+}
+
 .article-support {
   margin: 8px 0 18px;
   color: var(--muted);
