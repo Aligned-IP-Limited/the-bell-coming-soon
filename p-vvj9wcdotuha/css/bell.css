@@ -35,7 +35,7 @@ img, svg { max-width: 100%; display: block; }
 .wordmark {
   display: inline-flex;
   align-items: flex-end;
-  gap: 0.14em;
+  gap: 0;
   font-family: "Archivo Black", sans-serif;
   letter-spacing: 0.01em;
   line-height: 0.9;
@@ -46,7 +46,6 @@ img, svg { max-width: 100%; display: block; }
 .wordmark .final-l {
   display: inline-block;
   overflow: visible;
-  padding-right: 0.02em;
 }
 .wordmark .bell-square {
   width: 0.28em;
@@ -54,6 +53,7 @@ img, svg { max-width: 100%; display: block; }
   background: var(--acid);
   display: inline-block;
   flex: 0 0 auto;
+  margin-left: 0.05em;
   margin-bottom: 0.06em;
 }
 .wordmark-sm { font-size: 22px; }
