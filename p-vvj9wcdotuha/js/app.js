@@ -9,6 +9,7 @@
     drawer: false,
     phoneTab: "home",
     tipNotice: "",
+    signupNotice: "",
   };
 
   const ICONS = {
@@ -38,6 +39,7 @@
 
   const STORE_KEY = "the-bell-static-v2";
   const TIP_KEY = "the-bell-tips-v1";
+  const SIGNUP_KEY = "the-bell-signup-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -317,7 +319,8 @@
           <div class="masthead-right">
             <a class="btn-ghost" href="/review" data-link>Review</a>
             <a class="btn-ghost" href="/editor" data-link>Editor</a>
-            <button class="btn-acid" data-subscribe>Subscribe</button>
+            <a class="btn-ghost" href="/apps" data-link>Apps</a>
+            <a class="btn-acid" href="/signup" data-link>Sign up</a>
           </div>
         </div>
         <div class="cat-row">
@@ -327,6 +330,8 @@
             <a href="/watch" data-link class="${active === "watch" ? "active" : ""}">WATCH</a>
             <a href="/listen" data-link class="${active === "listen" ? "active" : ""}">LISTEN</a>
             <a href="/updates" data-link class="${active === "updates" ? "active" : ""}">UPDATES</a>
+            <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
+            <a href="/signup" data-link class="${active === "signup" ? "active" : ""}">SIGN UP</a>
           </nav>
         </div>
         <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)} · All stories on this test are examples.</p>
@@ -347,9 +352,13 @@
         <div class="masthead">
           <button class="menu-btn" data-drawer aria-label="Open menu">☰</button>
           <a href="/" data-link>${wordmark("sm")}</a>
-          <a class="btn-acid" href="/polls" data-link>Polls</a>
+          <a class="btn-acid" href="/signup" data-link>Sign up</a>
         </div>
         <div class="cat-row"><div class="cat-pill"><span class="sq"></span> SCHOOL REPORT</div></div>
+        <div class="mobile-actions">
+          <a href="/signup" data-link>Sign up / Register</a>
+          <a href="/apps" data-link>Download the apps</a>
+        </div>
       </div>
       <div class="drawer ${state.drawer ? "open" : ""}" data-drawer-close>
         <div class="drawer-panel">
@@ -361,6 +370,8 @@
           <a href="/listen" data-link>Listen</a>
           <a href="/updates" data-link>Updates</a>
           <a href="/cover" data-link>Issue cover</a>
+          <a href="/signup" data-link>Sign up / Register</a>
+          <a href="/apps" data-link>Download the apps</a>
           <a href="/ios" data-link>iOS test</a>
           <a href="/android" data-link>Android test</a>
           <a href="/editor" data-link>Editor</a>
@@ -436,6 +447,7 @@
           ${pollBlock(poll, true)}
         </div>
         ${tipBox()}
+        ${downloadAppsSection()}
       </div>
       <div class="tablet-shell">
         <aside class="tablet-side">
@@ -467,6 +479,7 @@
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
           <div style="margin-top:14px">${tipBox()}</div>
+          <div style="margin-top:14px">${downloadAppsSection()}</div>
         </section>
       </div>
       <div class="mobile-only">
@@ -483,6 +496,7 @@
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap">${tipBox()}</div>
+        <div class="wrap">${downloadAppsSection()}</div>
       </div>
       ${footer()}`;
   }
@@ -896,6 +910,82 @@
     );
   }
 
+  function readSignup() {
+    try {
+      const raw = localStorage.getItem(SIGNUP_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function downloadAppsSection(hideTitle) {
+    return `<section class="apps-box" id="download-apps">
+      <div class="example-chip">TEST APP SCREENS</div>
+      ${hideTitle ? "" : "<h2>Download the apps</h2>"}
+      <p class="dek">These are test app screens, not store downloads. Nothing is listed on the App Store or Google Play.</p>
+      <div class="apps-grid">
+        <a class="apps-card" href="/ios" data-link>
+          <div class="label-chip">iOS TEST</div>
+          <h3>iPhone test screen</h3>
+          <p class="meta">Open the iOS test screen in this private folder.</p>
+        </a>
+        <a class="apps-card" href="/android" data-link>
+          <div class="label-chip">ANDROID TEST</div>
+          <h3>Android test screen</h3>
+          <p class="meta">Open the Android test screen in this private folder.</p>
+        </a>
+      </div>
+      <div class="rule-box">
+        <h3>ADD THIS TEST TO THE HOME SCREEN</h3>
+        <p>iPhone: open this test in Safari, tap Share, then tap Add to Home Screen.</p>
+        <p>Android: open this test in Chrome, tap the menu, then tap Add to Home screen or Install app.</p>
+        <p>This adds the private test to the home screen. It is not a store download.</p>
+      </div>
+    </section>`;
+  }
+
+  function renderSignup() {
+    const saved = readSignup();
+    const role = saved && saved.role ? saved.role : "";
+    return `${privacy()}${desktopChrome("signup")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Sign up / Register</h1>
+        <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only. No password is collected.</p>
+        <form class="form-card" data-signup>
+          <label>Name</label>
+          <input name="name" maxlength="60" required placeholder="Sample name" value="${esc(saved && saved.name ? saved.name : "")}">
+          <label>Email</label>
+          <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(saved && saved.email ? saved.email : "")}">
+          <fieldset class="role-set">
+            <legend>I am a</legend>
+            <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required> Pupil</label>
+            <label class="role-option"><input type="radio" name="role" value="parent" ${role === "parent" ? "checked" : ""}> Parent</label>
+            <label class="role-option"><input type="radio" name="role" value="staff" ${role === "staff" ? "checked" : ""}> Staff</label>
+          </fieldset>
+          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p class="notice" data-signup-notice>${esc(state.signupNotice)}</p>
+        </form>
+        ${
+          saved
+            ? `<div class="rule-box"><h3>SAVED ON THIS DEVICE</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(saved.role)}</p><p class="meta">This test registration was not sent anywhere.</p></div>`
+            : ""
+        }
+        <p><a href="/apps" data-link>Download the apps</a></p>
+      </div>${footer()}`;
+  }
+
+  function renderApps() {
+    return `${privacy()}${desktopChrome("apps")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Download the apps</h1>
+        ${downloadAppsSection(true)}
+        <p style="margin-top:16px"><a href="/signup" data-link>Sign up / Register</a></p>
+      </div>${footer()}`;
+  }
+
   function renderReview() {
     return `${privacy()}
       <div class="page">
@@ -910,6 +1000,8 @@
           <a class="review-card" href="/cover" data-link><div class="label-chip">ISSUE 01</div><h3>Digital front cover</h3><p class="meta">25 January 2027 · Harris’s tagline</p></a>
           <a class="review-card" href="/editor" data-link><div class="label-chip">EDITOR</div><h3>Add stories and approve comments</h3><p class="meta">Also records right of reply and consent.</p></a>
           <a class="review-card" href="/about" data-link><div class="label-chip">RULES</div><h3>Harris’s decisions</h3><p class="meta">Comments, privacy, consent, right of reply.</p></a>
+          <a class="review-card" href="/signup" data-link><div class="label-chip">SIGN UP</div><h3>Register for this test</h3><p class="meta">Name, email, and role. Saved on this device only.</p></a>
+          <a class="review-card" href="/apps" data-link><div class="label-chip">APPS</div><h3>Download the apps</h3><p class="meta">Test app screens, not store downloads.</p></a>
         </div>
       </div>${footer()}`;
   }
@@ -1133,6 +1225,8 @@
     else if (path === "/review") app.innerHTML = renderReview();
     else if (path === "/ios") app.innerHTML = renderIos();
     else if (path === "/android") app.innerHTML = renderAndroid();
+    else if (path === "/signup") app.innerHTML = renderSignup();
+    else if (path === "/apps") app.innerHTML = renderApps();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -1215,6 +1309,23 @@
   });
 
   app.addEventListener("submit", async (event) => {
+    const signupForm = event.target.closest("[data-signup]");
+    if (signupForm) {
+      event.preventDefault();
+      const form = new FormData(signupForm);
+      const name = safeText(form.get("name"), 60);
+      const email = safeText(form.get("email"), 120);
+      const role = safeText(form.get("role"), 20);
+      if (!name || !email || !["pupil", "parent", "staff"].includes(role)) {
+        state.signupNotice = "Add a name, an email, and whether you are a pupil, parent or staff.";
+        render();
+        return;
+      }
+      localStorage.setItem(SIGNUP_KEY, JSON.stringify({ name, email, role, savedAt: new Date().toISOString() }));
+      state.signupNotice = "Saved on this device only. This is a test. Nothing was sent anywhere.";
+      render();
+      return;
+    }
     const tipForm = event.target.closest("[data-tip]");
     if (tipForm) {
       event.preventDefault();

@@ -350,6 +350,87 @@ textarea { min-height: 110px; resize: vertical; }
   margin: 10px 0 8px;
 }
 .tip-box .dek { margin: 0 0 8px; }
+
+.mobile-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+.mobile-actions a {
+  flex: 1;
+  text-align: center;
+  border: 1px solid var(--line);
+  padding: 9px 8px;
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mobile-actions a:first-child {
+  background: var(--acid);
+  color: var(--acid-ink);
+  border-color: var(--acid);
+}
+
+.apps-box {
+  border: 1px solid var(--line);
+  background: var(--obsidian-2);
+  padding: 16px;
+  margin: 18px 0 0;
+  color: var(--white);
+}
+.apps-box h2, .apps-box h3 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  line-height: 0.98;
+}
+.apps-box h2 { font-size: 28px; margin: 10px 0 8px; }
+.apps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+.apps-card {
+  display: block;
+  border: 1px solid var(--line);
+  background: #101014;
+  padding: 14px;
+  color: var(--white);
+}
+.apps-card h3 { font-size: 20px; margin: 8px 0; }
+.tablet-main .apps-box,
+.tablet-main .apps-box h2,
+.tablet-main .apps-box h3,
+.tablet-main .apps-card { color: var(--white); }
+.tablet-main .apps-box .dek,
+.tablet-main .apps-box .meta,
+.tablet-main .apps-card .meta { color: var(--muted); }
+
+.role-set {
+  border: 1px solid var(--line);
+  margin: 12px 0 0;
+  padding: 10px 12px 12px;
+}
+.role-set legend {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 4px;
+}
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--white);
+  font-size: 15px;
+  margin: 8px 0 0;
+}
+.role-option input { width: auto; }
 .tablet-main .tip-box,
 .tablet-main .tip-box h3,
 .tablet-main .tip-box label { color: var(--white); }
@@ -847,10 +928,12 @@ textarea { min-height: 110px; resize: vertical; }
     line-height: 0.95;
     margin: 8px 0;
   }
-  .story-card, .poll-card, .panel, .watch-card, .listen-card, .comment-box, .tip-box, .rule-box {
+  .story-card, .poll-card, .panel, .watch-card, .listen-card, .comment-box, .tip-box, .rule-box, .apps-box, .apps-card {
     border: 1px solid var(--line);
     padding: 12px;
   }
+  .apps-grid { grid-template-columns: 1fr; }
+  .apps-box h2 { font-size: 24px; }
   .story-card + .story-card, .watch-card + .watch-card, .listen-card + .listen-card { margin-top: 0; }
   .page-title { font-size: 32px; }
   .tip-box h3 { font-size: 22px; }
