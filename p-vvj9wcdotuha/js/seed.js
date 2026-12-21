@@ -190,6 +190,36 @@ window.BELL_SEED = {
           "votes": 0
         }
       ]
+    },
+    {
+      "id": "podcast-room-poll",
+      "example": false,
+      "live": true,
+      "question": "Should the school set up a podcast room?",
+      "intro": "A podcast room could give pupils a dedicated space to record interviews, discussions and audio stories for THE BELL. and for school projects. It could help pupils build confidence in speaking, listening and presenting, and give more pupils a voice. It would also need space, equipment, supervision and a clear plan for how recordings are used and shared, including consent. This poll asks pupils, parents, carers and staff for their views on whether a podcast room would be a good addition to school life. The results will be shared as a snapshot of opinion from our school community. They are not a decision by the school.",
+      "note": "Everyone's view matters. Please keep any discussion respectful of pupils, staff and families.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, the school should set up a podcast room",
+          "votes": 0
+        },
+        {
+          "id": "trial",
+          "label": "Yes, but start with a trial using existing space and equipment",
+          "votes": 0
+        },
+        {
+          "id": "no",
+          "label": "No, the school does not need a podcast room",
+          "votes": 0
+        },
+        {
+          "id": "unsure",
+          "label": "Not sure yet",
+          "votes": 0
+        }
+      ]
     }
   ],
   "comments": [
