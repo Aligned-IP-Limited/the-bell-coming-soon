@@ -814,14 +814,14 @@
           `<p class="footer-lead">This section explains where to find support and how to use THE BELL.</p>
            ${footerInner("help-advice", "Advice and support", `<p>The Advice and support page lists independent services that can help if you need someone to talk to, including support for mental health and dealing with stress. If you or someone else is in immediate danger, call 999.</p>`)}
            ${footerInner("help-concern", "Raise a concern", `<p>You may raise a concern privately with THE BELL. Concerns are reviewed by the founder and editor, who has a support network of advisors to advise accordingly. We will acknowledge your email as soon as possible and email you back with options. Concerns are never published.</p>`)}
-           ${footerInner("help-apps", "The apps and your page", `<p>THE BELL. will be available as apps for iPhone and Android. My THE BELL. is your own page, where you can find your saved stories and details.</p>`)}
+           ${footerInner("help-apps", "The apps and your page", `<p>THE BELL. will be available as apps for iPhone and Android. My account is your own page, where you can find your saved stories and details.</p>`)}
            ${footerLinks([
              ["/support", "Advice and support"],
              ["/support", "Your school records on SEEMiS"],
              ["/lost-and-theft", "Lost and theft"],
              ["/concerns", "Raise a concern"],
              ["/apps", "Download the apps"],
-             ["/account", "Open My THE BELL."],
+             ["/account", "My account"],
            ])}`
         )}
         ${footerFold(
@@ -1011,7 +1011,7 @@
           ${menuLink("/cover", "This week's cover")}
           ${menuLink("/covers", "Covers archive")}
           ${menuLink("/signup", "Sign up")}
-          ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
+          ${readSignup() ? menuLink("/account", "My account") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
           ${menuLink("/support#seemis", "SEEMiS: request your school records", "menu-seemis")}
           ${menuLink("/support#seemis-correction", "SEEMiS: report inaccurate information", "menu-seemis")}
@@ -2373,7 +2373,7 @@
         </form>
         ${
           saved
-            ? `<div class="rule-box"><h3>SIGNED UP</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(roleLabel(saved.role))}</p><p class="meta">No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My THE BELL.</a></p></div>`
+            ? `<div class="rule-box"><h3>SIGNED UP</h3><p>${esc(saved.name)} · ${esc(saved.email)} · ${esc(roleLabel(saved.role))}</p><p class="meta">No password is collected.</p><p><a class="btn-acid" href="/account" data-link>My account</a></p></div>`
             : ""
         }
         <p><a href="/apps" data-link>Download the apps</a></p>
@@ -2845,7 +2845,7 @@
       return `${privacy()}${desktopChrome("account")}${mobileChrome()}
         <div class="page">
           <div class="label-chip">SCHOOL REPORT</div>
-          <h1 class="page-title">My THE BELL.</h1>
+          <h1 class="page-title">My account</h1>
           <p class="dek">Sign up to open your portal. No password is collected.</p>
           ${adSlot("banner")}
           <p><a class="btn-acid" href="/signup" data-link>Sign up / Register</a></p>
@@ -2860,7 +2860,7 @@
     return `${privacy()}${desktopChrome("account")}${mobileChrome()}
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
-        <h1 class="page-title">My THE BELL.</h1>
+        <h1 class="page-title">My account</h1>
         <p class="dek">No password is collected.</p>
         ${adSlot("banner")}
         <div class="rule-box">
