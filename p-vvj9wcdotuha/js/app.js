@@ -1110,7 +1110,6 @@
         </div>
         ${schoolHomeCard()}
         ${pilotSection()}
-        ${awardsSection(true)}
         ${publishBanner()}
         ${tipBox()}
         ${downloadAppsSection()}
@@ -1148,7 +1147,6 @@
           </div>
           <div style="margin-top:14px">${schoolHomeCard()}</div>
           <div style="margin-top:14px">${pilotSection()}</div>
-          <div style="margin-top:14px">${awardsSection(true)}</div>
           <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
           <div style="margin-top:14px">${downloadAppsSection()}</div>
@@ -1172,7 +1170,6 @@
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap">${schoolHomeCard()}</div>
         <div class="wrap">${pilotSection()}</div>
-        <div class="wrap">${awardsSection(true)}</div>
         <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
