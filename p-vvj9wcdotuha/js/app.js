@@ -14,6 +14,9 @@
     articleVideoPlaying: false,
     publishNotice: "",
     signupDraft: null,
+    interviewDraft: null,
+    interviewNotice: "",
+    followNotice: "",
     smaTab: "stories",
     smaEditId: "",
     smaNotice: "",
@@ -51,6 +54,8 @@
   const SIGNUPS_KEY = "the-bell-signups-v1";
   const SUBMISSIONS_KEY = "the-bell-submissions-v1";
   const SAVED_KEY = "the-bell-saved-v1";
+  const INTERVIEWS_KEY = "the-bell-interviews-v1";
+  const FOLLOW_KEY = "the-bell-follow-school-v1";
   const player = {
     watchId: null,
     watchTimer: null,
@@ -387,7 +392,8 @@
            <p>Edited by Harris Wyllie. Issue 01 is planned for 25 January 2027.</p>
            <p>This site is a private test, not a launch.</p>
            <p>This business venture is funded by the Your News® Juniorpreneur programme.</p>
-           <p><a href="/about" data-link>How THE BELL. will run</a></p>`
+           <p><a href="/about" data-link>How THE BELL. will run</a></p>
+           <p><a href="/school" data-link>Paisley Grammar School</a></p>`
         )}
         ${footerFold(
           "involved",
@@ -477,6 +483,7 @@
             <a href="/reels" data-link class="${active === "reels" ? "active" : ""}">REELS</a>
             <a href="/apps" data-link class="${active === "apps" ? "active" : ""}">APPS</a>
             <a href="/signup" data-link class="${active === "signup" ? "active" : ""}">SIGN UP</a>
+            <a href="/school" data-link class="${active === "school" ? "active" : ""}">PAISLEY GRAMMAR</a>
           </nav>
         </div>
         <p class="meta" style="padding:8px 28px 0">${esc(s.tagline)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)} · All stories on this test are examples.</p>
@@ -504,6 +511,7 @@
           ${wordmark("sm")}
           <p class="meta">${esc(state.data.settings.tagline)}</p>
           <a href="/" data-link>Home</a>
+          <a href="/school" data-link>Paisley Grammar School</a>
           <a href="/polls" data-link>Polls</a>
           <a href="/watch" data-link>Watch</a>
           <a href="/listen" data-link>Listen</a>
@@ -595,6 +603,7 @@
           </a>
           ${pollBlock(poll, true)}
         </div>
+        ${schoolHomeCard()}
         ${publishBanner()}
         ${tipBox()}
         ${downloadAppsSection()}
@@ -630,6 +639,7 @@
           <div class="tablet-cards" style="margin-top:12px">
             ${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}
           </div>
+          <div style="margin-top:14px">${schoolHomeCard()}</div>
           <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
           <div style="margin-top:14px">${downloadAppsSection()}</div>
@@ -650,6 +660,7 @@
         <div class="wrap">${pollBlock(poll, true)}</div>
         <div class="wrap">${articles.filter((a) => a.id !== lead.id).map(storyCard).join("")}</div>
         <div class="wrap"><a class="story-card" href="/reels" data-link>${icon("watch")}<div class="example-chip">EXAMPLE</div><h3>Reels</h3><p class="meta">Short graphic reels for this test. Swipe up for the next one.</p></a></div>
+        <div class="wrap">${schoolHomeCard()}</div>
         <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
@@ -1252,6 +1263,18 @@
     }
   }
 
+  function schoolHomeCard() {
+    return `<a class="school-home-card" href="/school" data-link>
+      <p class="home-support-label">School profile</p>
+      <h2>Paisley Grammar School</h2>
+      <p>Paisley. Stories, clubs and interview requests for this private test.</p>
+    </a>`;
+  }
+
+  function readFollowSchool() {
+    return localStorage.getItem(FOLLOW_KEY) === "paisley-grammar";
+  }
+
   function supportSignpost() {
     return `<section class="home-support">
       <p class="home-support-label">Advice</p>
@@ -1676,6 +1699,24 @@
         status: "pending",
       },
     ],
+    interviews: [
+      {
+        example: true,
+        id: "ex-interview-1",
+        firstName: "Sample",
+        surname: "Pupil",
+        name: "Sample Pupil",
+        role: "pupil",
+        yearGroup: "S3",
+        topic: "EXAMPLE: Clubs pupils want to start. Sample interview request for the queue.",
+        preference: "writing",
+        email: "sample.pupil@example.com",
+        nameOk: "no",
+        school: "Paisley Grammar School",
+        status: "pending",
+        savedAt: "2026-12-20T12:40:00.000Z",
+      },
+    ],
     signups: [
       {
         example: true,
@@ -1705,6 +1746,22 @@
       if (existing && existing.email) list.unshift({ ...existing, example: false });
       writeJson(SIGNUPS_KEY, list);
     }
+    const interviews = readJson(INTERVIEWS_KEY, null);
+    if (!Array.isArray(interviews) || !interviews.length) writeJson(INTERVIEWS_KEY, QUEUE_SEED.interviews);
+  }
+
+  function readInterviews() {
+    ensureQueueSeed();
+    const list = readJson(INTERVIEWS_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function preferenceLabel(value) {
+    if (value === "person") return "In person";
+    if (value === "video") return "Video";
+    if (value === "audio") return "Audio";
+    if (value === "writing") return "In writing";
+    return value || "";
   }
 
   function readSubmissions() {
@@ -1970,12 +2027,15 @@
     const tips = readTips();
     const pendingTips = tips.filter((tip) => tip.status === "pending");
     const signups = readSignups();
+    const interviews = readInterviews();
+    const pendingInterviews = interviews.filter((item) => item.status === "pending");
     const tab = state.smaTab;
     const tabs = [
       ["stories", "Stories", pendingStories.length],
       ["comments", "Comments", pendingComments.length],
       ["tips", "Tips", pendingTips.length],
       ["signups", "Sign-ups", signups.length],
+      ["interviews", "Interviews", pendingInterviews.length],
     ];
     let panel = "";
     if (tab === "stories") {
@@ -2055,7 +2115,7 @@
             )
             .join("")
         : `<p class="muted">No tips yet.</p>`;
-    } else {
+    } else if (tab === "signups") {
       panel = signups.length
         ? signups
             .map(
@@ -2067,6 +2127,50 @@
             )
             .join("")
         : `<p class="muted">No sign-ups yet.</p>`;
+    } else {
+      panel = interviews.length
+        ? interviews
+            .map((item) => {
+              const editing = state.smaEditId === item.id && item.status === "pending";
+              return `<article class="queue-item sma-item">
+                <div class="status-${item.status === "pending" ? "pending" : item.status}">${item.status === "pending" ? "AWAITING APPROVAL" : item.status.toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
+                ${
+                  editing
+                    ? `<form data-sma-interview-edit="${esc(item.id)}">
+                        <label>Topic</label>
+                        <textarea name="topic" maxlength="400" required>${esc(item.topic)}</textarea>
+                        <label>How they would prefer to be interviewed</label>
+                        <select name="preference">
+                          ${["person", "video", "audio", "writing"].map((value) => `<option value="${value}" ${item.preference === value ? "selected" : ""}>${preferenceLabel(value)}</option>`).join("")}
+                        </select>
+                        <label>Happy for name to be used?</label>
+                        <select name="nameOk">
+                          <option value="yes" ${item.nameOk === "yes" ? "selected" : ""}>Yes</option>
+                          <option value="no" ${item.nameOk === "no" ? "selected" : ""}>No</option>
+                        </select>
+                        <div class="queue-actions">
+                          <button class="btn-acid" type="submit">Save and approve</button>
+                          <button class="btn-ghost" type="button" data-sma-cancel>Cancel</button>
+                        </div>
+                      </form>`
+                    : `<h3>${esc(item.name)}</h3>
+                      <p>${esc(item.topic)}</p>
+                      <p class="meta">${esc(item.role === "staff" ? "Staff" : "Pupil")}${item.yearGroup ? " · " + esc(item.yearGroup) : ""} · ${esc(item.school || "Paisley Grammar School")}</p>
+                      <p class="meta">${esc(preferenceLabel(item.preference))} · ${esc(item.email)} · Name use: ${item.nameOk === "yes" ? "Yes" : "No"} · ${esc(formatWhen(item.savedAt))}</p>
+                      ${
+                        item.status === "pending"
+                          ? `<div class="queue-actions">
+                              <button class="btn-acid" type="button" data-interview-action="approve" data-id="${esc(item.id)}">Approve</button>
+                              <button class="btn-ghost" type="button" data-interview-action="reject" data-id="${esc(item.id)}">Reject</button>
+                              <button class="btn-ghost" type="button" data-interview-edit="${esc(item.id)}">Edit</button>
+                            </div>`
+                          : `<p class="meta">${item.status === "approved" ? "Approved for Harris to follow up. Nothing is published without consent." : "Rejected interview requests stay hidden from follow-up."}</p>`
+                      }`
+                }
+              </article>`;
+            })
+            .join("")
+        : `<p class="muted">No interview requests yet.</p>`;
     }
     return `${privacy()}
       <div class="sma-app">
@@ -2077,7 +2181,7 @@
           </div>
           <p class="meta">Private editor app for this test</p>
         </header>
-        <p class="dek">This is the private editor app for this test. Stories, comments, tips and sign-ups stay on this device. Nothing is sent anywhere.</p>
+        <p class="dek">This is the private editor app for this test. Stories, comments, tips, sign-ups and interview requests stay on this device. Nothing is sent anywhere.</p>
         <div class="rule-box">
           <h3>ADD SMA TO THE HOME SCREEN</h3>
           <p>iPhone: open this SMA page in Safari, tap Share, then tap Add to Home Screen.</p>
@@ -2171,6 +2275,124 @@
     </article>`;
   }
 
+  function renderSchool() {
+    const articles = state.data.articles;
+    const clubs = articles.find((article) => article.id === "clubs") || articles[0];
+    const following = readFollowSchool();
+    return `${privacy()}${desktopChrome("school")}${mobileChrome()}
+      <div class="page school-page">
+        <section class="school-hero">
+          <div class="school-mark">${wordmark("md")}</div>
+          <div class="school-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 220 140">
+              <rect x="18" y="46" width="184" height="78" fill="#15151a" stroke="#E6FF00" stroke-width="4"/>
+              <rect x="92" y="78" width="36" height="46" fill="#E6FF00"/>
+              <rect x="36" y="64" width="28" height="22" fill="#ffffff"/>
+              <rect x="156" y="64" width="28" height="22" fill="#ffffff"/>
+              <polygon points="110,16 196,50 24,50" fill="#E6FF00"/>
+            </svg>
+          </div>
+          <p class="support-kicker">School profile</p>
+          <h1 class="support-title">Paisley Grammar School</h1>
+          <p class="school-place">Paisley</p>
+          <p class="support-lead">Stories, reels and club ideas for this private test. Example content is labelled. No photos of pupils are used.</p>
+          <button class="btn-acid school-follow" type="button" data-follow-school>${following ? "Following on this device" : "Follow this school"}</button>
+          <p class="notice">${esc(state.followNotice)}</p>
+        </section>
+        <section class="school-card">
+          <h2>Latest stories</h2>
+          <div class="school-story-list">
+            ${articles.map((article) => `<a class="school-story" href="/article/${esc(article.slug)}" data-link>
+              <div class="example-chip">${article.example ? "EXAMPLE" : "SCHOOL REPORT"}</div>
+              <h3>${esc(article.title)}</h3>
+              <p>${esc(article.dek)}</p>
+            </a>`).join("")}
+          </div>
+        </section>
+        <section class="school-card">
+          <h2>Latest reels</h2>
+          <div class="school-story-list">
+            ${REELS.slice(0, 3).map((reel) => `<a class="school-story" href="/reels" data-link>
+              <div class="example-chip">EXAMPLE</div>
+              <h3>${esc(reel.caption)}</h3>
+              <p>Sample reel for this test. Not a film of people.</p>
+            </a>`).join("")}
+          </div>
+        </section>
+        <section class="school-card">
+          <div class="example-chip">EXAMPLE</div>
+          <h2>Clubs and after-school activities</h2>
+          <p>${esc(clubs.dek)}</p>
+          <p><a href="/article/${esc(clubs.slug)}" data-link>${esc(clubs.title)}</a></p>
+        </section>
+        <section class="school-card school-interview">
+          <h2>Would you like to be interviewed?</h2>
+          <p>Pupils and staff at Paisley Grammar School can ask to talk to THE BELL. Nothing is published without consent.</p>
+          <a class="btn-acid" href="/interview" data-link>Ask to be interviewed</a>
+        </section>
+        <section class="school-card">
+          <h2>Get involved</h2>
+          <p><a href="/publish" data-link>Publish Your News®</a></p>
+          <p><a href="/#tip-box" data-link>Send a tip or idea</a></p>
+          <p><a href="/support" data-link>Need advice? Talk to someone</a></p>
+        </section>
+      </div>${footer()}`;
+  }
+
+  function renderInterview() {
+    const draft = state.interviewDraft || {};
+    const role = draft.role || "";
+    const yearGroup = draft.yearGroup || "";
+    const preference = draft.preference || "";
+    const nameOk = draft.nameOk || "";
+    return `${privacy()}${desktopChrome("interview")}${mobileChrome()}
+      <div class="page">
+        <div class="label-chip">SCHOOL REPORT</div>
+        <h1 class="page-title">Would you like to be interviewed?</h1>
+        <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only.</p>
+        <p class="dek">Nothing is published without consent. A parent or guardian’s permission is needed before a pupil is named or photographed.</p>
+        <form class="form-card" data-interview>
+          <label>First name</label>
+          <input name="firstName" maxlength="40" required placeholder="First name" value="${esc(draft.firstName || "")}">
+          <label>Surname</label>
+          <input name="surname" maxlength="40" required placeholder="Surname" value="${esc(draft.surname || "")}">
+          <label>School</label>
+          <input name="school" value="Paisley Grammar School" readonly>
+          <fieldset class="role-set">
+            <legend>I am a</legend>
+            <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required data-interview-role> Pupil</label>
+            <label class="role-option"><input type="radio" name="role" value="staff" ${role === "staff" ? "checked" : ""} data-interview-role> Staff</label>
+          </fieldset>
+          <div data-interview-year ${role === "pupil" ? "" : "hidden"}>
+            <label>Year group</label>
+            <select name="yearGroup">
+              <option value="">Choose a year group</option>
+              ${["S1", "S2", "S3", "S4", "S5", "S6"].map((year) => `<option value="${year}" ${yearGroup === year ? "selected" : ""}>${year}</option>`).join("")}
+            </select>
+          </div>
+          <label>Topic you would like to talk about</label>
+          <textarea name="topic" maxlength="400" required placeholder="A club, an idea, or something happening at school">${esc(draft.topic || "")}</textarea>
+          <fieldset class="role-set">
+            <legend>How would you prefer to be interviewed?</legend>
+            <label class="role-option"><input type="radio" name="preference" value="person" ${preference === "person" ? "checked" : ""} required> In person</label>
+            <label class="role-option"><input type="radio" name="preference" value="video" ${preference === "video" ? "checked" : ""}> Video</label>
+            <label class="role-option"><input type="radio" name="preference" value="audio" ${preference === "audio" ? "checked" : ""}> Audio</label>
+            <label class="role-option"><input type="radio" name="preference" value="writing" ${preference === "writing" ? "checked" : ""}> In writing</label>
+          </fieldset>
+          <label>Contact email</label>
+          <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
+          <fieldset class="role-set">
+            <legend>Are you happy for your name to be used?</legend>
+            <label class="role-option"><input type="radio" name="nameOk" value="yes" ${nameOk === "yes" ? "checked" : ""} required> Yes</label>
+            <label class="role-option"><input type="radio" name="nameOk" value="no" ${nameOk === "no" ? "checked" : ""}> No</label>
+          </fieldset>
+          <p><button class="btn-acid" type="submit">Save on this device</button></p>
+          <p class="notice" data-interview-notice>${esc(state.interviewNotice)}</p>
+        </form>
+        <p><a href="/school" data-link>Paisley Grammar School</a></p>
+      </div>${footer()}`;
+  }
+
   function renderSupport() {
     return `${privacy()}${desktopChrome("support")}${mobileChrome()}
       <div class="page support-page">
@@ -2230,7 +2452,7 @@
       privacy: {
         title: "Privacy",
         body: `<p>This is a private test of THE BELL. Nothing is sent anywhere.</p>
-          <p>Sign-up details, tips, story submissions, comments and saved stories stay on this device only. No password is collected.</p>
+          <p>Sign-up details, tips, story submissions, comments, saved stories, interview requests and a school follow stay on this device only. No password is collected.</p>
           <p>This test uses storage on this device. It does not send those details anywhere.</p>
           <p>No name or photo of a pupil is used without consent.</p>
           <p>Harris approves every comment before it appears.</p>
@@ -2246,7 +2468,7 @@
       },
       cookies: {
         title: "Cookies",
-        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments and saved stories.</p>
+        body: `<p>This private test stores items on this device so the pages can work: sign-up details, tips, story submissions, comments, saved stories, interview requests and a school follow.</p>
           <p>That storage stays on this device. Nothing is sent anywhere. This test does not use advertising cookies.</p>
           <p>You can clear the stored test data by clearing this site’s data in the browser.</p>`,
       },
@@ -2299,6 +2521,8 @@
     else if (path === "/sma") app.innerHTML = renderSma();
     else if (path === "/account") app.innerHTML = renderAccount();
     else if (path === "/support") app.innerHTML = renderSupport();
+    else if (path === "/school") app.innerHTML = renderSchool();
+    else if (path === "/interview") app.innerHTML = renderInterview();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
@@ -2397,6 +2621,40 @@
       state.smaTab = smaTab.dataset.smaTab;
       state.smaEditId = "";
       state.smaNotice = "";
+      render();
+      return;
+    }
+    if (event.target.closest("[data-follow-school]")) {
+      const following = readFollowSchool();
+      if (following) {
+        localStorage.removeItem(FOLLOW_KEY);
+        state.followNotice = "Follow removed from this device.";
+      } else {
+        localStorage.setItem(FOLLOW_KEY, "paisley-grammar");
+        state.followNotice = "Saved on this device only. Nothing was sent anywhere.";
+      }
+      render();
+      return;
+    }
+    const interviewEdit = event.target.closest("[data-interview-edit]");
+    if (interviewEdit) {
+      state.smaEditId = interviewEdit.dataset.interviewEdit;
+      state.smaNotice = "";
+      render();
+      return;
+    }
+    const interviewAction = event.target.closest("[data-interview-action]");
+    if (interviewAction) {
+      const list = readInterviews();
+      const item = list.find((entry) => entry.id === interviewAction.dataset.id);
+      if (item) {
+        item.status = interviewAction.dataset.interviewAction === "approve" ? "approved" : "rejected";
+        item.reviewedAt = new Date().toISOString();
+        writeJson(INTERVIEWS_KEY, list);
+      }
+      state.smaNotice = interviewAction.dataset.interviewAction === "approve"
+        ? "Interview request approved. Nothing is published without consent."
+        : "Interview request rejected. It stays hidden from follow-up.";
       render();
       return;
     }
@@ -2603,6 +2861,73 @@
       render();
       return;
     }
+    const interviewForm = event.target.closest("[data-interview]");
+    if (interviewForm) {
+      event.preventDefault();
+      const form = new FormData(interviewForm);
+      const firstName = safeText(form.get("firstName"), 40);
+      const surname = safeText(form.get("surname"), 40);
+      const role = safeText(form.get("role"), 20);
+      const yearGroup = safeText(form.get("yearGroup"), 4);
+      const topic = safeText(form.get("topic"), 400);
+      const preference = safeText(form.get("preference"), 20);
+      const email = safeText(form.get("email"), 120);
+      const nameOk = safeText(form.get("nameOk"), 8);
+      state.interviewDraft = { firstName, surname, role, yearGroup, topic, preference, email, nameOk };
+      if (!firstName || !surname || !email || !topic || !["pupil", "staff"].includes(role) || !["person", "video", "audio", "writing"].includes(preference) || !["yes", "no"].includes(nameOk)) {
+        state.interviewNotice = "Add a first name, surname, whether you are a pupil or staff, a topic, how you would prefer to be interviewed, a contact email, and whether your name can be used.";
+        render();
+        return;
+      }
+      if (role === "pupil" && !["S1", "S2", "S3", "S4", "S5", "S6"].includes(yearGroup)) {
+        state.interviewNotice = "Choose a year group.";
+        render();
+        return;
+      }
+      const list = readInterviews();
+      list.unshift({
+        id: "interview-" + Date.now(),
+        firstName,
+        surname,
+        name: (firstName + " " + surname).trim(),
+        role,
+        yearGroup: role === "pupil" ? yearGroup : "",
+        topic,
+        preference,
+        email,
+        nameOk,
+        school: "Paisley Grammar School",
+        status: "pending",
+        example: false,
+        savedAt: new Date().toISOString(),
+      });
+      writeJson(INTERVIEWS_KEY, list.slice(0, 40));
+      state.interviewDraft = null;
+      state.interviewNotice = "Saved on this device only. Nothing was sent anywhere, and nothing is published without consent.";
+      render();
+      return;
+    }
+    const interviewEditForm = event.target.closest("[data-sma-interview-edit]");
+    if (interviewEditForm) {
+      event.preventDefault();
+      const form = new FormData(interviewEditForm);
+      const list = readInterviews();
+      const item = list.find((entry) => entry.id === interviewEditForm.dataset.smaInterviewEdit);
+      if (item) {
+        item.topic = safeText(form.get("topic"), 400) || item.topic;
+        const preference = safeText(form.get("preference"), 20);
+        const nameOk = safeText(form.get("nameOk"), 8);
+        if (["person", "video", "audio", "writing"].includes(preference)) item.preference = preference;
+        if (["yes", "no"].includes(nameOk)) item.nameOk = nameOk;
+        item.status = "approved";
+        item.reviewedAt = new Date().toISOString();
+        writeJson(INTERVIEWS_KEY, list);
+      }
+      state.smaEditId = "";
+      state.smaNotice = "Interview request edited and approved. Nothing is published without consent.";
+      render();
+      return;
+    }
     const smaEditForm = event.target.closest("[data-sma-edit-form]");
     if (smaEditForm) {
       event.preventDefault();
@@ -2699,6 +3024,12 @@
     if (photoInput) {
       const note = document.querySelector("[data-photo-consent]");
       if (note) note.hidden = !(photoInput.files && photoInput.files[0]);
+      return;
+    }
+    const interviewRole = event.target.closest("[data-interview-role]");
+    if (interviewRole) {
+      const yearBox = document.querySelector("[data-interview-year]");
+      if (yearBox) yearBox.hidden = interviewRole.value !== "pupil";
       return;
     }
     const roleInput = event.target.closest("[data-signup-role]");

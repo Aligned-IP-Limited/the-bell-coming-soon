@@ -1541,3 +1541,54 @@ html.reduce-motion *::after {
   font-size: 14px;
   line-height: 1.45;
 }
+.school-home-card, .school-hero, .school-card {
+  display: block;
+  border: 1px solid #3d3d46;
+  border-left: 3px solid var(--acid);
+  background: linear-gradient(180deg, #18181d 0%, #101014 100%);
+  padding: 18px 16px;
+  margin: 18px 0 0;
+  color: var(--white);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(230, 255, 0, 0.12), 0 0 26px rgba(230, 255, 0, 0.08);
+}
+.school-home-card h2, .school-card h2, .school-hero .support-title {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+}
+.school-home-card h2, .school-card h2 {
+  font-size: 24px;
+  line-height: 1.05;
+  margin: 8px 0;
+}
+.school-home-card p, .school-card p { color: #d7d7de; line-height: 1.45; }
+.school-home-card p:last-child { margin-bottom: 0; }
+.school-page { max-width: 760px; }
+.school-hero { margin-top: 0; }
+.school-mark { margin-bottom: 12px; }
+.school-hero-art { margin: 0 0 14px; }
+.school-hero-art svg { width: 100%; max-width: 280px; height: auto; }
+.school-place {
+  margin: 0 0 12px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.school-follow { margin-top: 8px; }
+.school-story-list { display: grid; gap: 12px; }
+.school-story {
+  display: block;
+  border-top: 1px solid #2a2a30;
+  padding-top: 12px;
+}
+.school-story h3 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.15;
+  margin: 8px 0;
+}
+.school-card a { color: var(--acid); }
+.school-interview .btn-acid { display: inline-block; margin-top: 8px; }
+input[readonly] { color: #d7d7de; }
