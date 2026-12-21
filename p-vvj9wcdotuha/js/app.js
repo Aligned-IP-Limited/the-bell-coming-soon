@@ -3121,7 +3121,13 @@
           <label for="sma-email">Email</label>
           <input id="sma-email" name="email" type="email" autocomplete="username" inputmode="email" required>
           <label for="sma-password">Password</label>
-          <input id="sma-password" name="password" type="password" autocomplete="current-password" required>
+          <div class="sma-password-wrap">
+            <input id="sma-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="sma-password-eye" type="button" data-sma-password-eye aria-controls="sma-password" aria-pressed="false" aria-label="Show password" title="Show password">
+              <svg class="sma-eye-open" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              <svg class="sma-eye-closed" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" hidden><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
           <p><button class="btn-acid sma-signin-button" type="submit"${state.smaSignInBusy ? " disabled" : ""}>${state.smaSignInBusy ? "Signing in…" : "Sign in"}</button></p>
           <p class="notice sma-signin-notice" role="status" data-sma-signin-notice>${esc(state.smaSignInNotice)}</p>
         </form>
@@ -5076,6 +5082,22 @@
   });
 
   app.addEventListener("click", async (event) => {
+    const passwordEye = event.target.closest("[data-sma-password-eye]");
+    if (passwordEye) {
+      const field = document.getElementById("sma-password");
+      if (!field) return;
+      const show = field.type === "password";
+      field.type = show ? "text" : "password";
+      passwordEye.setAttribute("aria-pressed", show ? "true" : "false");
+      passwordEye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      passwordEye.setAttribute("title", show ? "Hide password" : "Show password");
+      const open = passwordEye.querySelector(".sma-eye-open");
+      const closed = passwordEye.querySelector(".sma-eye-closed");
+      if (open) open.toggleAttribute("hidden", show);
+      if (closed) closed.toggleAttribute("hidden", !show);
+      field.focus();
+      return;
+    }
     if (event.target.closest("[data-sma-signout]")) {
       if (cloud) await cloud.signOut();
       cloudQueues = null;

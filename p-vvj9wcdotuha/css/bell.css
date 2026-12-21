@@ -3640,3 +3640,24 @@ body.is-offline { background: #0A0A0C; }
 .si-flags ul { margin: 4px 0 0; padding-left: 20px; }
 .si-flags li { margin: 0 0 6px; }
 .si-done { color: #9dffb0; }
+
+.sma-password-wrap { position: relative; }
+.sma-signin-form .sma-password-wrap input { padding-right: 52px; }
+.sma-password-eye {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #0A0A0C;
+  cursor: pointer;
+  padding: 0;
+}
+.sma-password-eye:focus-visible { outline: 3px solid #E6FF00; outline-offset: -3px; }
+.sma-password-eye svg[hidden] { display: none; }
