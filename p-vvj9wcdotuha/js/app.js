@@ -1211,9 +1211,9 @@
       videoCaption: "Harris Wyllie interviews Ms Levens, head teacher. SI video, for demo purposes only.",
     },
     "write-for-the-bell": {
-      hero: "assets/school-profile.jpg",
-      heroAlt: "Paisley Grammar School, external view of the main entrance.",
-      heroCaption: "Paisley Grammar School. Everyone in the school community is invited to write for THE BELL.",
+      hero: "media/harris-interviews-ms-levens.jpg",
+      heroAlt: "Harris Wyllie interviewing Ms Levens, head teacher, in the school podcast studio.",
+      heroCaption: "Harris Wyllie interviews Ms Levens, head teacher. SI image, for demo purposes only.",
       photo: "",
       photoAlt: "",
       photoCaption: "",
