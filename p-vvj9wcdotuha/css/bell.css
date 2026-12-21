@@ -2225,6 +2225,14 @@ html.reduce-motion *::after {
   font-size: 14px;
   line-height: 1.4;
 }
+.correction-files li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.correction-file-size {
+  white-space: nowrap;
+  color: var(--muted);
+}
 .correction-files .btn-ghost {
   min-height: 40px;
   flex: 0 0 auto;

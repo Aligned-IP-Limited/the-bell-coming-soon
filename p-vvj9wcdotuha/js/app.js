@@ -816,6 +816,7 @@
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
           ${menuLink("/support#seemis", "SEEMiS: request your school records", "menu-seemis")}
+          ${menuLink("/support#seemis-correction", "SEEMiS: report inaccurate information", "menu-seemis")}
           ${menuLink("/lost-and-theft", "Lost and theft")}
           ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
@@ -3886,7 +3887,7 @@
 
   function correctionFileList() {
     if (!correctionFiles.length) return "";
-    return `<ul class="correction-files" data-correction-files>${correctionFiles.map((file, index) => `<li><span>${esc(file.name)} (${esc(formatFileSize(file.size))})</span><button class="btn-ghost" type="button" data-correction-remove="${index}">Remove</button></li>`).join("")}</ul>`;
+    return `<ul class="correction-files" data-correction-files>${correctionFiles.map((file, index) => `<li><span>${esc(file.name)} <span class="correction-file-size">(${esc(formatFileSize(file.size))})</span></span><button class="btn-ghost" type="button" data-correction-remove="${index}">Remove</button></li>`).join("")}</ul>`;
   }
 
   function correctionMessage(draft) {
@@ -4391,6 +4392,13 @@
     if (link) {
       event.preventDefault();
       const href = link.getAttribute("href") || "";
+      if (href.includes("#seemis-correction") && currentPath() === "/support") {
+        state.drawer = false;
+        correctionHashPending = true;
+        if (location.hash !== "#seemis-correction") history.replaceState(null, "", "#seemis-correction");
+        render();
+        return;
+      }
       if (href.includes("#seemis") && currentPath() === "/support") {
         state.drawer = false;
         seemisHashPending = true;
