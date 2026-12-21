@@ -2214,64 +2214,17 @@ html.reduce-motion *::after {
   color-scheme: dark;
   min-height: 44px;
 }
-.address-suggest {
-  position: relative;
-}
-.address-suggest-list {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  background: #000000;
-  border: 1px solid var(--acid);
-  max-height: 280px;
-  overflow: auto;
-}
-.address-suggest-list[hidden] {
-  display: none;
-}
-.address-suggest-list button {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px;
-  border: 0;
-  border-bottom: 1px solid #2c2c34;
-  background: #000000;
+.support-seemis .pupil-address-heading {
+  margin: 12px 0 0;
   color: #ffffff;
-  text-align: left;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.35;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.address-suggest-list li:last-child button {
-  border-bottom: 0;
-  color: var(--acid);
-}
-.address-suggest-list button.active,
-.address-suggest-list button:hover,
-.address-suggest-list button:focus-visible {
-  background: var(--acid);
-  color: #111200;
-}
-.address-again {
-  margin: 6px 0 0;
-}
-.address-again[hidden] {
-  display: none;
-}
-.address-again button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--acid);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  font: inherit;
   font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.support-seemis .pupil-address-fields input {
+  border: 1px solid #c8c8d0;
+  background: #0d0d10;
 }
 .correction-files {
   list-style: none;
