@@ -361,6 +361,19 @@ input, textarea, select {
   border: 1px solid var(--line);
   padding: 10px 12px;
 }
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #101014;
+  color: #ffffff;
+  border: 1px solid #E6FF00;
+  color-scheme: dark;
+  min-height: 44px;
+}
+select option {
+  background-color: #101014;
+  color: #ffffff;
+}
 textarea { min-height: 110px; resize: vertical; }
 .notice { color: var(--acid); font-size: 14px; }
 .comment-item { border-top: 1px solid var(--line); padding: 12px 0; }
@@ -2028,7 +2041,7 @@ img, video, svg { max-width: 100%; }
 }
 
 @media (min-width: 1101px) {
-  .footer-folds { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .footer-folds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 767px) {

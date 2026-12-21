@@ -576,6 +576,18 @@
            ])}<p class="footer-note">Draft wording for review, not final legal text.</p>`
         )}
         ${footerFold(
+          "terms",
+          "Terms & Conditions",
+          `<p class="footer-lead">This private test is for review and is not a launch.</p>
+           <ul class="footer-rules">
+             <li>Stories and comments appear only after Harris approves them.</li>
+             <li>A right of reply is always offered, with a clear deadline.</li>
+             <li>Harassment and disturbing comments are not published.</li>
+             <li>Nothing submitted in this test is sent anywhere.</li>
+           </ul>
+           ${footerLinks([["/terms", "Terms of use"]])}`
+        )}
+        ${footerFold(
           "editorial",
           "Editorial rules",
           `<p class="footer-lead">These rules apply to every story, photograph and comment.</p>
@@ -1860,13 +1872,14 @@
     const names = signupNameParts(draft);
     const role = draft.role || "";
     const yearGroup = draft.yearGroup || "";
+    const school = draft.school || "Paisley Grammar School";
     return `${privacy()}${desktopChrome("signup")}${mobileChrome()}
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
         <h1 class="page-title">Sign up / Register</h1>
         <p class="dek">This is a test. Nothing is sent anywhere. Details stay on this device only. No password is collected.</p>
         ${adSlot("banner")}
-        <form class="form-card" data-signup>
+        <form class="form-card" data-signup novalidate>
           <label>First name</label>
           <input name="firstName" maxlength="40" required placeholder="First name" value="${esc(names.firstName)}">
           <label>Surname</label>
@@ -1874,7 +1887,7 @@
           <label>Email</label>
           <input name="email" type="email" maxlength="120" required placeholder="sample@example.com" value="${esc(draft.email || "")}">
           <label>School</label>
-          <input name="school" maxlength="80" required placeholder="Paisley Grammar School" value="${esc(draft.school || "")}">
+          <input name="school" maxlength="80" required value="${esc(school)}">
           <fieldset class="role-set">
             <legend>I am a</legend>
             <label class="role-option"><input type="radio" name="role" value="pupil" ${role === "pupil" ? "checked" : ""} required data-signup-role> Pupil</label>
@@ -3789,19 +3802,20 @@
       const roleOther = safeText(form.get("roleOther"), 80);
       const name = (firstName + " " + surname).trim();
       state.signupDraft = { firstName, surname, email, school, role, yearGroup, roleOther, name };
-      if (!firstName || !surname || !email || !school || !["pupil", "parent", "staff", "other"].includes(role)) {
-        state.signupNotice = "Add a first name, surname, email, school, and whether you are a pupil, parent / guardian / caregiver, staff, or other.";
+      const missing = [];
+      if (!firstName) missing.push("first name");
+      if (!surname) missing.push("surname");
+      if (!email) missing.push("email");
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("a valid email");
+      if (!school) missing.push("school");
+      if (!["pupil", "parent", "staff", "other"].includes(role)) missing.push("whether you are a pupil, parent / guardian / caregiver, staff, or other");
+      if (role === "pupil" && !["S1", "S2", "S3", "S4", "S5", "S6"].includes(yearGroup)) missing.push("year group");
+      if (role === "other" && !roleOther) missing.push("please specify");
+      if (missing.length) {
+        state.signupNotice = "Please add: " + missing.join(", ") + ".";
         render();
-        return;
-      }
-      if (role === "pupil" && !["S1", "S2", "S3", "S4", "S5", "S6"].includes(yearGroup)) {
-        state.signupNotice = "Choose a year group.";
-        render();
-        return;
-      }
-      if (role === "other" && !roleOther) {
-        state.signupNotice = "Please specify.";
-        render();
+        const notice = app.querySelector("[data-signup-notice]");
+        if (notice) notice.scrollIntoView({ block: "center" });
         return;
       }
       const savedAt = new Date().toISOString();
@@ -3821,6 +3835,7 @@
       signups.unshift({ ...record, example: false });
       writeJson(SIGNUPS_KEY, signups.slice(0, 40));
       state.signupDraft = null;
+      state.signupNotice = "";
       go("/account");
       return;
     }
