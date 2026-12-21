@@ -1004,12 +1004,13 @@
           <figcaption>Harris Wyllie, founder and editor of THE BELL.</figcaption>
         </figure>
         <div class="magazine-column">
+          <p class="issue-folio">Issue 01 · week of 25 January 2027 · Cover story</p>
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
           <div class="label-chip">SCHOOL REPORT · COVER STORY</div>
           <h1 class="page-title">${esc(article.title)}</h1>
           <p class="standfirst">${esc(article.dek)}</p>
           <p class="byline"><strong>Harris Wyllie · Founder and editor</strong> · ${esc(article.date)}</p>
-          <div class="article-body">
+          <div class="article-body lead-body">
             ${opening
               .map((paragraph) => {
                 const awards = paragraph.includes("His awards include");
@@ -1108,12 +1109,13 @@
           <figcaption><span class="example-chip">EXAMPLE</span> ${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
+          <p class="issue-folio">Issue 01 · week of 25 January 2027 · ${esc(article.type)}</p>
           <div class="example-chip">${article.example ? "EXAMPLE STORY · NOT A REAL REPORT" : "SCHOOL REPORT"}</div>
           <div class="label-chip">SCHOOL REPORT · ${esc(article.type)}</div>
           <h1 class="page-title">${esc(article.title)}</h1>
           <p class="standfirst">${esc(article.dek)}</p>
           <p class="byline">${byline} · ${esc(article.date)} · ${esc(article.readMins)} min read</p>
-          <div class="article-body">
+          <div class="article-body lead-body">
             <p>${esc(first || "")}</p>
             ${second ? `<h2>${esc(media.subhead)}</h2><p>${esc(second)}</p>` : ""}
           </div>
@@ -1530,6 +1532,125 @@
     return state.coverIndex;
   }
 
+  const BURNS_POEM_STANZAS = [
+    [
+      "Is there for honest Poverty",
+      "That hings his head, an' a' that;",
+      "The coward-slave, we pass him by,",
+      "We dare be poor for a' that!",
+      "For a' that, an' a' that.",
+      "Our toils obscure an' a' that,",
+      "The rank is but the guinea's stamp,",
+      "The Man's the gowd for a' that.",
+    ],
+    [
+      "What though on hamely fare we dine,",
+      "Wear hoddin grey, an' a that;",
+      "Gie fools their silks, and knaves their wine;",
+      "A Man's a Man for a' that:",
+      "For a' that, and a' that,",
+      "Their tinsel show, an' a' that;",
+      "The honest man, tho' e'er sae poor,",
+      "Is king o' men for a' that.",
+    ],
+    [
+      "Ye see yon birkie ca'd a lord,",
+      "Wha struts, an' stares, an' a' that,",
+      "Tho' hundreds worship at his word,",
+      "He's but a coof for a' that.",
+      "For a' that, an' a' that,",
+      "His ribband, star, an' a' that,",
+      "The man o' independent mind,",
+      "He looks an' laughs at a' that.",
+    ],
+    [
+      "A Prince can mak a belted knight,",
+      "A marquis, duke, an' a' that!",
+      "But an honest man's aboon his might –",
+      "Guid faith, he mauna fa' that!",
+      "For a' that, an' a' that,",
+      "Their dignities, an' a' that,",
+      "The pith o' Sense an' pride o' Worth",
+      "Are higher rank than a' that.",
+    ],
+    [
+      "Then let us pray that come it may,",
+      "As come it will for a' that,",
+      "That Sense and Worth, o'er a' the earth",
+      "Shall bear the gree an' a' that.",
+      "For a' that, an' a' that,",
+      "It's comin yet for a' that,",
+      "That Man to Man the warld o'er",
+      "Shall brithers be for a' that.",
+    ],
+  ];
+
+  function burnsThistle() {
+    return `<svg class="burns-mark burns-thistle" viewBox="0 0 48 64" aria-hidden="true">
+      <path d="M24 60 V34" fill="none" stroke="#E6FF00" stroke-width="2"/>
+      <path d="M24 42 C16 40 12 34 14 28" fill="none" stroke="#E6FF00" stroke-width="2"/>
+      <path d="M24 42 C32 40 36 34 34 28" fill="none" stroke="#E6FF00" stroke-width="2"/>
+      <path d="M24 28 C18 24 16 16 20 12 C22 18 24 20 24 28 Z" fill="#E6FF00"/>
+      <path d="M24 28 C30 24 32 16 28 12 C26 18 24 20 24 28 Z" fill="#E6FF00"/>
+      <path d="M24 26 C20 18 22 10 24 6 C26 10 28 18 24 26 Z" fill="#ffffff"/>
+      <circle cx="24" cy="30" r="3.5" fill="#0A0A0C" stroke="#E6FF00" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  function burnsHaggis() {
+    return `<svg class="burns-mark burns-haggis" viewBox="0 0 64 48" aria-hidden="true">
+      <ellipse cx="32" cy="40" rx="26" ry="5" fill="none" stroke="#E6FF00" stroke-width="2"/>
+      <path d="M18 30 C18 18 24 12 32 12 C40 12 46 18 46 30 C46 36 40 38 32 38 C24 38 18 36 18 30 Z" fill="#E6FF00"/>
+      <path d="M28 13 C30 8 34 8 36 13" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <path d="M24 24 H40 M23 29 H41" fill="none" stroke="#0A0A0C" stroke-width="1.6"/>
+    </svg>`;
+  }
+
+  function burnsWhisky() {
+    return `<svg class="burns-mark burns-whisky" viewBox="0 0 40 64" aria-hidden="true">
+      <rect x="15" y="3" width="10" height="7" rx="1" fill="#E6FF00"/>
+      <rect x="17" y="10" width="6" height="9" fill="#ffffff"/>
+      <path d="M11 21 H29 L32 29 V57 H8 V29 Z" fill="none" stroke="#E6FF00" stroke-width="2"/>
+      <rect x="12" y="34" width="16" height="14" fill="#E6FF00"/>
+      <text x="20" y="44" text-anchor="middle" font-size="6.2" font-family="Archivo, sans-serif" font-weight="800" fill="#0A0A0C">WHISKY</text>
+    </svg>`;
+  }
+
+  function burnsMarks() {
+    return `<div class="burns-marks" aria-hidden="true">
+      ${burnsThistle()}
+      ${burnsHaggis()}
+      ${burnsWhisky()}
+    </div>`;
+  }
+
+  function renderBurnsPoem() {
+    return `${privacy()}${desktopChrome()}${mobileChrome()}
+      <article class="magazine burns-poem">
+        <figure class="magazine-hero burns-poem-hero">
+          <div class="burns-poem-art">
+            <div class="burns-tartan" aria-hidden="true"></div>
+            ${burnsMarks()}
+            <p class="burns-poem-art-label">Burns Night · 25 January · thistle, tartan, haggis and whisky</p>
+          </div>
+          <figcaption>Drawn for THE BELL. A cultural Burns Night nod for Issue 01.</figcaption>
+        </figure>
+        <div class="magazine-column">
+          <p class="issue-folio">Issue 01 · week of 25 January 2027 · Burns Night poem</p>
+          <div class="label-chip">SCHOOL REPORT · POEM</div>
+          <h1 class="page-title">A Man's a Man for a' That</h1>
+          <p class="standfirst">Robert Burns</p>
+          <p class="byline"><strong>Robert Burns</strong> · Public domain poem for Burns Night</p>
+          <blockquote class="pull-quote">The Man's the gowd for a' that.</blockquote>
+          <div class="poem-body">
+            ${BURNS_POEM_STANZAS.map((stanza) => `<p class="poem-stanza">${stanza.map((line) => esc(line)).join("<br>")}</p>`).join("")}
+          </div>
+          <p class="poem-back"><a class="btn-ghost" href="/cover" data-link>Back to the front cover</a></p>
+        </div>
+      </article>
+      ${footer()}`;
+  }
+
   function coverSheet(cover) {
     const s = state.data.settings;
     const stories = ["clubs", "fundraising", "questions"].map((id) => state.data.articles.find((article) => article.id === id)).filter(Boolean);
@@ -1541,6 +1662,15 @@
         <div class="cover-rule"></div>
         <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>FOUNDED AND EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
+        <aside class="burns-nod">
+          <div class="burns-tartan" aria-hidden="true"></div>
+          ${burnsMarks()}
+          <div class="burns-copy">
+            <p class="burns-kicker">Burns Night · 25 January</p>
+            <p class="burns-line"><a href="/burns" data-link>A Man's a Man for a' That</a></p>
+            <p class="burns-by">Robert Burns · thistle, tartan, haggis and whisky</p>
+          </div>
+        </aside>
         <section class="cover-feature">
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
           <div class="cover-feature-grid">
@@ -1561,6 +1691,7 @@
             ${a ? `<div class="cover-item"><div class="cover-num">01</div><div class="cover-head cover-head-secondary">${esc(a.title).toUpperCase()}</div></div>` : ""}
             ${b ? `<div class="cover-item"><div class="cover-num">02</div><div class="cover-head cover-head-secondary">${esc(b.title).toUpperCase()}</div></div>` : ""}
             ${c ? `<div class="cover-item"><div class="cover-num">03</div><div class="cover-head cover-head-secondary">${esc(c.title).toUpperCase()}</div></div>` : ""}
+            <div class="cover-item"><div class="cover-num">04</div><div class="cover-head cover-head-secondary"><a href="/burns" data-link>A MAN'S A MAN FOR A' THAT</a></div></div>
           </div>
         </div>
         <div class="also-grid">
@@ -3407,6 +3538,7 @@
     else if (path === "/watch") app.innerHTML = renderWatch();
     else if (path === "/listen") app.innerHTML = renderListen();
     else if (path === "/cover") app.innerHTML = renderCover();
+    else if (path === "/burns") app.innerHTML = renderBurnsPoem();
     else if (path === "/covers") app.innerHTML = renderCovers();
     else if (path === "/about") app.innerHTML = renderAbout();
     else if (path === "/privacy") app.innerHTML = renderLegal("privacy");

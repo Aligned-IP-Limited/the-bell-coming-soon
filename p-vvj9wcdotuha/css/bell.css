@@ -2758,3 +2758,270 @@ input:focus, textarea:focus, select:focus {
   line-height: 1.7;
   color: #ececf1;
 }
+
+.burns-nod {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 14px;
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 14px 0 12px;
+  border-top: 1px solid rgba(230, 255, 0, 0.45);
+  border-bottom: 1px solid rgba(230, 255, 0, 0.45);
+  overflow: hidden;
+}
+.burns-tartan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(230, 255, 0, 0.18) 0 10px,
+      transparent 10px 16px,
+      rgba(255, 255, 255, 0.1) 16px 18px,
+      transparent 18px 28px,
+      rgba(230, 255, 0, 0.08) 28px 34px,
+      transparent 34px 42px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(230, 255, 0, 0.12) 0 8px,
+      transparent 8px 14px,
+      rgba(255, 255, 255, 0.08) 14px 16px,
+      transparent 16px 26px
+    );
+}
+.burns-marks {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.burns-mark { display: block; }
+.burns-thistle { width: 32px; height: 44px; }
+.burns-haggis { width: 46px; height: 34px; }
+.burns-whisky { width: 26px; height: 42px; }
+.burns-copy { position: relative; z-index: 1; }
+.burns-kicker {
+  margin: 0 0 4px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.burns-line {
+  margin: 0;
+  color: #ffffff;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(16px, 2.4vw, 22px);
+  line-height: 1.15;
+}
+.burns-line a { color: #ffffff; text-decoration: none; }
+.burns-line a:hover,
+.burns-line a:focus { color: var(--acid); }
+.burns-by {
+  margin: 6px 0 0;
+  color: #d8d8de;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cover-head-secondary a { color: inherit; text-decoration: none; }
+.cover-head-secondary a:hover,
+.cover-head-secondary a:focus { color: var(--acid); }
+.burns-poem-hero { background: #0a0a0c; }
+.burns-poem-art {
+  position: relative;
+  min-height: 220px;
+  padding: 28px 20px 22px;
+  overflow: hidden;
+  border-bottom: 3px solid var(--acid);
+  background: #0a0a0c;
+}
+.burns-poem-art .burns-marks { justify-content: center; gap: 18px; margin-top: 28px; }
+.burns-poem-art .burns-thistle { width: 52px; height: 70px; }
+.burns-poem-art .burns-haggis { width: 78px; height: 58px; }
+.burns-poem-art .burns-whisky { width: 42px; height: 68px; }
+.burns-poem-art-label {
+  position: relative;
+  z-index: 1;
+  margin: 18px 0 0;
+  text-align: center;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.poem-body { margin: 8px 0 28px; }
+.poem-stanza {
+  margin: 0 0 22px;
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1.55;
+}
+.poem-back { margin: 8px 0 24px; }
+
+.cover-stories {
+  margin: 8px 0 22px;
+  padding: 16px 0 4px;
+  border-top: 3px solid var(--acid);
+}
+.cover-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.cover-item .cover-num { margin: 2px 0 0; }
+.cover-head-secondary { font-size: clamp(18px, 2.6vw, 28px); }
+
+.page,
+.magazine {
+  background: #0a0a0c;
+}
+.page {
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+.page .page-title {
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  font-size: clamp(34px, 7vw, 56px);
+  line-height: 0.96;
+}
+.page .dek {
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 42rem;
+  margin: 0 0 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(230, 255, 0, 0.28);
+  color: #ffffff;
+}
+.page h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.page .panel,
+.page .poll-card,
+.page .story-card,
+.page .watch-card,
+.page .listen-card {
+  margin-top: 16px;
+  padding: 16px;
+}
+.page .panel h3,
+.page .poll-card h3,
+.page .story-card h3 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.15;
+}
+.magazine {
+  max-width: 760px;
+  padding-bottom: 64px;
+}
+.magazine-hero img { max-height: 520px; }
+.magazine-column { padding: 28px 28px 0; }
+.issue-folio {
+  margin: 0 0 14px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.45;
+}
+.magazine .page-title {
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 0.96;
+  margin: 8px 0 14px;
+}
+.standfirst {
+  font-size: 22px;
+  line-height: 1.4;
+  color: #ffffff;
+  margin: 0 0 16px;
+}
+.byline {
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(230, 255, 0, 0.35);
+  letter-spacing: 0.02em;
+}
+.magazine .article-body p {
+  font-size: 19px;
+  line-height: 1.75;
+  margin: 0 0 18px;
+}
+.magazine .lead-body > p:first-of-type::first-letter {
+  float: left;
+  margin: 6px 8px 0 0;
+  color: var(--acid);
+  font-family: "Archivo Black", sans-serif;
+  font-size: 52px;
+  line-height: 0.8;
+}
+.magazine h2 {
+  font-size: 30px;
+  margin: 28px 0 12px;
+}
+.pull-quote {
+  margin: 28px 0;
+  padding: 22px 20px 20px;
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.08;
+}
+.pull-quote::before {
+  content: "“";
+  display: block;
+  font-size: 42px;
+  line-height: 0.7;
+  margin-bottom: 8px;
+}
+.photo-block,
+.article-video,
+.related-row {
+  margin: 28px 0;
+}
+.related-row h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 28px;
+}
+.cover-viewer .cover-archive-block {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 3px solid var(--acid);
+}
+.cover-archive-block h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 32px;
+}
+
+@media (max-width: 767px) {
+  .magazine-column { padding: 20px 16px 0; }
+  .magazine-hero img { max-height: 320px; }
+  .magazine .article-body p { font-size: 18px; }
+  .standfirst { font-size: 20px; }
+  .burns-nod {
+    grid-template-columns: 1fr;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .poem-stanza { font-size: 18px; }
+}
