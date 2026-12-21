@@ -347,6 +347,11 @@
     return state.data.articles.find((a) => a.id === id || a.slug === id);
   }
 
+  function commentStoryTitle(articleId) {
+    const article = articleById(articleId);
+    return article ? article.title : articleId;
+  }
+
   function pollTotal(poll) {
     return (poll.options || []).reduce((sum, o) => sum + (Number(o.votes) || 0), 0);
   }
@@ -2730,7 +2735,7 @@
                     (comment) => `<article class="queue-item">
                       <div class="status-${comment.status === "pending" ? "pending" : comment.status}">${esc(statusLabel(comment.status))}</div>
                       <p>${esc(comment.body)}</p>
-                      <p class="meta">${esc(comment.articleId)}</p>
+                      <p class="meta">${esc(commentStoryTitle(comment.articleId))}</p>
                     </article>`
                   )
                   .join("")
@@ -2986,7 +2991,7 @@
             .map(
               (comment) => `<div class="queue-item">
                 <div class="status-pending">AWAITING APPROVAL${comment.example ? " · EXAMPLE" : ""}${comment.flagged ? " · FLAGGED FOR REVIEW" : ""}</div>
-                <p><strong>${esc(comment.name)}</strong> on ${esc(comment.articleId)}</p>
+                <p><strong>${esc(comment.name)}</strong> on ${esc(commentStoryTitle(comment.articleId))}</p>
                 <p>${esc(comment.body)}</p>
                 <p class="meta">${esc(formatWhen(comment.createdAt))}</p>
                 <div class="queue-actions">
@@ -3171,7 +3176,6 @@
           <footer>Harris Wyllie</footer>
         </blockquote>
         <section class="harris-tips sma-tips">
-          <p class="home-support-label">Draft tips</p>
           <h2>Harris's 3 top tips</h2>
           <ol>
             ${topTips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
