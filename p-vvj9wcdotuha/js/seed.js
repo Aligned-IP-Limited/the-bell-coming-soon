@@ -62,21 +62,23 @@ window.BELL_SEED = {
     {
       "id": "clubs",
       "slug": "clubs-pupils-want-to-start",
-      "example": true,
+      "example": false,
+      "seedRev": 94,
       "featured": true,
-      "kicker": "EXAMPLE FEATURE",
+      "kicker": "SCHOOL REPORT",
       "type": "Feature",
-      "title": "Clubs and after-school activities pupils want to start",
-      "dek": "A sample story showing how THE BELL. would collect club ideas. No real pupil is named.",
+      "title": "Badminton club meets every Wednesday after school",
+      "dek": "Pupils who want to play badminton can join the club after school every Wednesday. A permission slip can be picked up from PE.",
       "icon": "clubs",
       "date": "25 January 2027",
-      "readMins": 4,
+      "readMins": 2,
       "rightOfReply": false,
       "body": [
-        "This is sample content. It does not report a real event, and it does not name any pupil, teacher or member of staff.",
-        "In Issue 01, THE BELL. will ask which clubs and after-school activities pupils would like to start. Ideas can be sent in without a name. A name or photo will be used only after clear consent.",
-        "Example ideas a reader might suggest: a chess club, a coding club, a drama group, or more outdoor activities. These are illustrations, not a report of what is already running.",
-        "Harris Wyllie is writing Issue 01 and is the founder and editor. Teachers will be told about THE BELL. early, before anything is launched."
+        "Pupils who want to play badminton can join the club after school every Wednesday.",
+        "The club gives pupils a regular chance to pick up a racket, play a few games and spend time with friends at the end of the school day. It suits anyone who wants to try badminton for the first time, as well as pupils who already play.",
+        "Badminton is quick to learn and easy to enjoy. A short rally is enough to get moving, and players improve with every game. It is also a good way to keep active during the week, especially through the winter months.",
+        "A permission slip can be picked up from PE. If you would like to try it, come along after school on Wednesday.",
+        "Have you been to badminton club? Send THE BELL. your thoughts, or suggest another club you would like to see. Ideas can be sent without a name."
       ]
     },
     {

@@ -279,7 +279,7 @@
         seed.articles.forEach((article) => {
           const index = store.articles.findIndex((item) => item.id === article.id);
           if (index === -1) store.articles.push(article);
-          else if (article.coverStory || article.example) store.articles[index] = article;
+          else if (article.coverStory || article.example || article.seedRev) store.articles[index] = article;
         });
         store.polls = (Array.isArray(store.polls) ? store.polls : []).filter((item) => item.id !== "club-poll" && item.id !== "fund-poll" && !item.example);
         seed.polls.forEach((poll) => {
@@ -934,7 +934,7 @@
         <div class="masthead">
           <a href="/" data-link>${wordmark("md")}</a>
           <div class="masthead-right">
-            <a class="btn-ghost" href="/signup" data-link>Sign up</a>
+            <a class="btn-ghost" href="${readSignup() ? "/account" : "/signup"}" data-link>${readSignup() ? "Sign in" : "Sign up / Sign in"}</a>
             <a class="editor-photo" href="/aspirations" data-link aria-label="Editorial aspirations"><img src="assets/harris-portrait.jpg" alt=""></a>
             <a class="btn-ghost" href="/apps" data-link>Apps</a>
             <a class="btn-acid" href="/publish" data-link>Publish Your News®</a>
@@ -983,7 +983,7 @@
           <a href="/" data-link>${wordmark("sm")}</a>
         </div>
         <div class="mobile-tools">
-          <a href="/signup" data-link>Sign up</a>
+          <a href="${readSignup() ? "/account" : "/signup"}" data-link>${readSignup() ? "Sign in" : "Sign up / Sign in"}</a>
           <a class="editor-photo" href="/aspirations" data-link aria-label="Editorial aspirations"><img src="assets/harris-portrait.jpg" alt=""></a>
           <a class="is-primary" href="/publish" data-link>Publish Your News®</a>
         </div>
@@ -1010,7 +1010,7 @@
           ${menuLink("/updates", "Updates")}
           ${menuLink("/cover", "This week's cover")}
           ${menuLink("/covers", "Covers archive")}
-          ${menuLink("/signup", "Sign up")}
+          ${menuLink(readSignup() ? "/account" : "/signup", readSignup() ? "Sign in" : "Sign up / Sign in")}
           ${readSignup() ? menuLink("/account", "My account") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
           ${menuLink("/support#seemis", "SEEMiS: request your school records", "menu-seemis")}
@@ -1172,17 +1172,17 @@
 
   const ARTICLE_MEDIA = {
     clubs: {
-      hero: "media/example-school-building.jpg",
-      heroAlt: "EXAMPLE photo of a school building. No people are shown.",
-      heroCaption: "School building. No pupils are shown. Photos of pupils are only used with consent.",
-      photo: "media/example-club-equipment.jpg",
-      photoAlt: "EXAMPLE photo of club equipment, including a chess set. No people are shown.",
-      photoCaption: "Club equipment. No pupils are shown. Photos of pupils are only used with consent.",
-      subhead: "How club ideas will be collected",
-      pull: "Ideas can be sent in without a name.",
+      hero: "media/badminton-club-hero.jpg",
+      heroAlt: "Illustration of a smiling shuttlecock flying over a badminton net, with the headline Shuttle happens!",
+      heroCaption: "Shuttle happens! Badminton club meets every Wednesday after school.",
+      photo: "media/example-sports-kit.jpg",
+      photoAlt: "Sports kit. No people are shown.",
+      photoCaption: "Sports kit. No pupils are shown. Photos of pupils are only used with consent.",
+      subhead: "Every Wednesday after school",
+      pull: "A permission slip can be picked up from PE.",
       audioId: "a-clubs",
-      audioTitle: "Club ideas this month",
-      videoCaption: "Video · A graphic sequence about collecting club ideas. No film of people.",
+      audioTitle: "Badminton club",
+      videoCaption: "Video · A graphic sequence about badminton club. No film of people.",
     },
     fundraising: {
       hero: "media/example-sports-kit.jpg",
@@ -1413,7 +1413,7 @@
       <article class="magazine">
         <figure class="magazine-hero">
           <img src="${esc(media.hero)}" alt="${esc(media.heroAlt)}">
-          <figcaption><span class="example-chip">EXAMPLE</span> ${esc(captionOnce(media.heroCaption))}</figcaption>
+          <figcaption>${article.id === "clubs" ? "" : `<span class="example-chip">EXAMPLE</span> `}${esc(captionOnce(media.heroCaption))}</figcaption>
         </figure>
         <div class="magazine-column">
           <p class="issue-folio">Issue 01 · week of 25 January 2027 · ${esc(article.type)}</p>
@@ -2337,8 +2337,9 @@
     return `${privacy()}${desktopChrome("signup")}${mobileChrome()}
       <div class="page">
         <div class="label-chip">SCHOOL REPORT</div>
-        <h1 class="page-title">Sign up / Register</h1>
+        <h1 class="page-title">Sign up / Sign in</h1>
         <p class="dek">No password is collected.</p>
+        ${saved ? "" : `<p class="meta">Already signed up on this phone? Your account is saved on this phone only. If you signed up on a different phone, sign up again here.</p>`}
         ${adSlot("banner")}
         <form class="form-card" data-signup novalidate>
           <label>First name</label>
