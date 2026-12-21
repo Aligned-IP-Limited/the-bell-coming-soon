@@ -368,6 +368,7 @@
         <span>${wordmark("sm")}</span>
         <span>${esc(s.tagline)} · Edited by ${esc(s.editor)} · ${esc(s.issueLabel)} · ${esc(s.issueDate)}</span>
       </div>
+      <a class="footer-support" href="/support" data-link>Need advice? Talk to someone</a>
       <div class="footer-folds">
         ${footerFold(
           "about",
@@ -390,6 +391,7 @@
           "help",
           "Help",
           `<p>Use the menu to open stories, polls, Watch, Listen, Reels and updates.</p>
+           <p><a href="/support" data-link>Need advice? Talk to someone</a>.</p>
            <p><a href="/apps" data-link>Download the apps</a>.</p>
            <p>To contact THE BELL. in this test, use the tip box. Nothing is sent anywhere.</p>
            <p><a href="/#tip-box" data-link>Open the tip box</a>.</p>`
@@ -499,6 +501,7 @@
           <a href="/cover" data-link>Issue cover</a>
           <a href="/signup" data-link>Sign up / Register</a>
           ${readSignup() ? `<a href="/account" data-link>My THE BELL.</a>` : ""}
+          <a href="/support" data-link>Need advice? Talk to someone</a>
           <a href="/publish" data-link>Publish Your News®</a>
           <a href="/apps" data-link>Download the apps</a>
           <a href="/ios" data-link>iOS test</a>
@@ -584,6 +587,7 @@
         ${publishBanner()}
         ${tipBox()}
         ${downloadAppsSection()}
+        ${supportSignpost()}
       </div>
       <div class="tablet-shell">
         <aside class="tablet-side">
@@ -618,6 +622,7 @@
           <div style="margin-top:14px">${publishBanner()}</div>
           <div style="margin-top:14px">${tipBox()}</div>
           <div style="margin-top:14px">${downloadAppsSection()}</div>
+          <div style="margin-top:14px">${supportSignpost()}</div>
         </section>
       </div>
       <div class="mobile-only">
@@ -637,6 +642,7 @@
         <div class="wrap">${publishBanner()}</div>
         <div class="wrap">${tipBox()}</div>
         <div class="wrap">${downloadAppsSection()}</div>
+        <div class="wrap">${supportSignpost()}</div>
       </div>
       ${footer()}`;
   }
@@ -838,6 +844,7 @@
                 : `<p class="meta">Sign up to save this story on this device. <a href="/signup" data-link>Sign up / Register</a></p>`
             }
           </div>
+          <p class="article-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
           <section class="comment-box">
             <h3>COMMENTS</h3>
             <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
@@ -1232,6 +1239,15 @@
     } catch (err) {
       return null;
     }
+  }
+
+  function supportSignpost() {
+    return `<section class="home-support">
+      <p class="home-support-label">Advice</p>
+      <h2>Need advice? Talk to someone</h2>
+      <p>If you need advice, trusted services are here to listen.</p>
+      <a href="/support" data-link>Open advice and support</a>
+    </section>`;
   }
 
   function downloadAppsSection(hideTitle) {
@@ -1755,6 +1771,7 @@
           <h1 class="page-title">My THE BELL.</h1>
           <p class="dek">Sign up to open your portal on this device. This private test does not collect a password.</p>
           <p><a class="btn-acid" href="/signup" data-link>Sign up / Register</a></p>
+          <p class="portal-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
         </div>${footer()}`;
     }
     const store = readStore();
@@ -1771,6 +1788,7 @@
           <h3>YOUR ACCOUNT</h3>
           ${accountDetails(account)}
           <p class="meta">Harris still approves every story, comment and tip before anything is treated as approved.</p>
+          <p class="portal-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
         </div>
         <section class="portal-block">
           <h2>Your stories</h2>
@@ -2133,6 +2151,69 @@
     writeStore(store);
   }
 
+  function supportService(name, detail, callHref, callLabel, siteHref, siteLabel) {
+    return `<article class="support-service">
+      <h2>${esc(name)}</h2>
+      <p>${esc(detail)}</p>
+      ${callHref ? `<a class="support-call" href="${esc(callHref)}">${esc(callLabel)}</a>` : ""}
+      <a class="support-site" href="${esc(siteHref)}" target="_blank" rel="noopener noreferrer">${esc(siteLabel)}</a>
+    </article>`;
+  }
+
+  function renderSupport() {
+    return `${privacy()}${desktopChrome("support")}${mobileChrome()}
+      <div class="page support-page">
+        <p class="support-kicker">Advice and support</p>
+        <h1 class="support-title">Need advice? Talk to someone.</h1>
+        <p class="support-lead">If you need advice, you can talk to someone. You do not have to sort things out on your own.</p>
+        <p class="support-adult">You can also talk to a parent, carer, teacher or another trusted adult.</p>
+        <p class="support-999">If you or someone else is in immediate danger, call <a href="tel:999">999</a>.</p>
+        <div class="support-list">
+          ${supportService(
+            "Childline",
+            "Free, confidential support for anyone under 19, 24 hours a day, 7 days a week. Call 0800 1111.",
+            "tel:08001111",
+            "Call 0800 1111",
+            "https://www.childline.org.uk",
+            "childline.org.uk"
+          )}
+          ${supportService(
+            "NHS 24 Mental Health Hub",
+            "Call 111 and choose the mental health option, 24/7, any age, Scotland.",
+            "tel:111",
+            "Call 111",
+            "https://www.nhsinform.scot/illnesses-and-conditions/mental-health/mental-health-support/mental-health-services-at-nhs-24",
+            "NHS inform"
+          )}
+          ${supportService(
+            "Breathing Space",
+            "Scotland's free listening service for anyone over 16 feeling low, anxious or depressed. Call 0800 83 85 87. Monday to Thursday 6pm to 2am, and from 6pm Friday to 6am Monday.",
+            "tel:0800838587",
+            "Call 0800 83 85 87",
+            "https://breathingspace.scot",
+            "breathingspace.scot"
+          )}
+          ${supportService(
+            "Samaritans",
+            "Free listening service, 24/7. Call 116 123.",
+            "tel:116123",
+            "Call 116 123",
+            "https://www.samaritans.org",
+            "samaritans.org"
+          )}
+          ${supportService(
+            "YoungMinds",
+            "Information and support for young people's mental health.",
+            "",
+            "",
+            "https://www.youngminds.org.uk",
+            "youngminds.org.uk"
+          )}
+        </div>
+        <p class="support-note">This page does not collect messages. THE BELL. is a school magazine, not a counselling service.</p>
+      </div>${footer()}`;
+  }
+
   function renderLegal(kind) {
     const pages = {
       privacy: {
@@ -2205,6 +2286,7 @@
     else if (path === "/publish") app.innerHTML = renderPublish();
     else if (path === "/sma") app.innerHTML = renderSma();
     else if (path === "/account") app.innerHTML = renderAccount();
+    else if (path === "/support") app.innerHTML = renderSupport();
     else app.innerHTML = renderHome();
     rewriteLinks();
   }
