@@ -1,4 +1,4 @@
-const CACHE = "the-bell-static-v25";
+const CACHE = "the-bell-static-v26";
 const ASSETS = ["./","index.html","signup.html","apps.html","reels.html","publish.html","sma.html","account.html","support.html","concerns.html","school.html","interview.html","advertise.html","donate.html","awards.html","covers.html","cover.html","about.html","privacy.html","terms.html","cookies.html","safeguarding.html","css/bell.css","js/app.js","js/seed.js","manifest.json","sma-manifest.json","icon.svg"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

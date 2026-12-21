@@ -92,9 +92,16 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const store = JSON.parse(raw);
-        const seedSettings = clone(window.BELL_SEED).settings;
-        store.settings = Object.assign({}, seedSettings, store.settings || {});
+        const seed = clone(window.BELL_SEED);
+        store.settings = Object.assign({}, seed.settings, store.settings || {});
         if (!store.settings.issueWeek) store.settings.issueWeek = "week of " + store.settings.issueDate;
+        store.articles = Array.isArray(store.articles) ? store.articles : [];
+        seed.articles.forEach((article) => {
+          const index = store.articles.findIndex((item) => item.id === article.id);
+          if (index === -1) store.articles.push(article);
+          else if (article.coverStory) store.articles[index] = article;
+        });
+        writeStore(store);
         return store;
       }
     } catch (err) {}
@@ -963,9 +970,76 @@
     </figure>`;
   }
 
+  function renderHarrisStory(article) {
+    const comments = state.data.comments.filter((c) => c.articleId === article.id);
+    const tips = article.tips || [];
+    return `
+      ${privacy()}
+      ${desktopChrome()}
+      ${mobileChrome()}
+      <article class="magazine harris-story">
+        <figure class="magazine-hero harris-portrait" data-harris-portrait hidden>
+          <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
+          <figcaption>Harris Wyllie, editor of THE BELL.</figcaption>
+        </figure>
+        <div class="magazine-column">
+          <p class="draft-banner">DRAFT · Harris to review and amend</p>
+          <div class="label-chip">SCHOOL REPORT · COVER STORY</div>
+          <h1 class="page-title">${esc(article.title)}</h1>
+          <p class="standfirst">${esc(article.dek)}</p>
+          <p class="byline"><strong>Harris Wyllie · Editor</strong> · ${esc(article.date)}</p>
+          <div class="article-body">
+            ${(article.body || []).map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}
+          </div>
+          <section class="harris-tips">
+            <p class="home-support-label">Draft tips</p>
+            <h2>Harris's 3 top tips</h2>
+            <ol>
+              ${tips.map((tip) => `<li>${esc(tip)}</li>`).join("")}
+            </ol>
+          </section>
+          ${adSlot("article")}
+          <div class="rule-box">
+            <h3>PRIVACY</h3>
+            <p>Harris Wyllie is named as the editor. No other pupil is named. A portrait is shown only when the supplied photograph is available.</p>
+          </div>
+          <div class="save-story">
+            ${
+              readSignup()
+                ? `<button class="btn-ghost" type="button" data-save-story="${esc(article.id)}">${readSaved().some((item) => item.id === article.id) ? "Saved on this device" : "Save this story"}</button>`
+                : `<p class="meta">Sign up to save this story on this device. <a href="/signup" data-link>Sign up / Register</a></p>`
+            }
+          </div>
+          <p class="article-support"><a href="/support" data-link>Need advice? Talk to someone</a></p>
+          <section class="comment-box">
+            <h3>COMMENTS</h3>
+            <p>Harris approves every comment before it appears. Harassment and disturbing comments are not published.</p>
+            ${
+              comments.length
+                ? comments.map((c) => `<div class="comment-item">
+                    <div class="comment-head"><strong>${esc(c.name)}</strong>${c.example ? `<span class="example-chip">EXAMPLE</span>` : ""}<span class="meta">Approved</span></div>
+                    <p>${esc(c.body)}</p>
+                  </div>`).join("")
+                : `<p class="muted">No approved comments yet.</p>`
+            }
+            <form data-comment="${article.id}">
+              <label>Name for this test</label>
+              <input name="name" maxlength="60" placeholder="Sample reader" value="${esc(readSignup() && readSignup().name ? readSignup().name : "")}">
+              <label>Comment</label>
+              <textarea name="body" maxlength="800" required placeholder="Write a sample comment"></textarea>
+              <p><button class="btn-acid" type="submit">Send for approval</button></p>
+              <p class="notice" data-comment-notice>${esc(state.notice)}</p>
+            </form>
+          </section>
+        </div>
+      </article>
+      ${footer()}`;
+  }
+
   function renderArticle(id) {
     const article = articleById(id);
     if (!article) return `${privacy()}${desktopChrome()}${mobileChrome()}<div class="page"><h1 class="page-title">Story not found</h1></div>`;
+    if (article.coverStory || article.id === "harris-juniorpreneur") return renderHarrisStory(article);
     const comments = state.data.comments.filter((c) => c.articleId === article.id);
     const replies = state.data.rightOfReply.filter((r) => r.articleId === article.id);
     const media = mediaFor(article);
@@ -1411,7 +1485,8 @@
 
   function coverSheet(cover) {
     const s = state.data.settings;
-    const [a, b, c] = state.data.articles;
+    const stories = ["clubs", "fundraising", "questions"].map((id) => state.data.articles.find((article) => article.id === id)).filter(Boolean);
+    const [a, b, c] = stories;
     return `<article class="cover-page cover-sheet">
         <div class="cover-top"><span>DIGITAL WEEKLY · ${esc(cover.week).toUpperCase()}</span><span class="btn-acid">DIGITAL ONLY</span></div>
         <div style="margin:22px 0 8px">${wordmark("xl")}</div>
@@ -1419,13 +1494,23 @@
         <div class="cover-rule"></div>
         <div class="cover-tag"><span class="tagline">${esc(s.tagline).toUpperCase()}</span><span>EDITED BY ${esc(s.editor).toUpperCase()}</span></div>
         <div class="cover-cat"><span><span class="red"></span> ■ SCHOOL REPORT</span><span>THE ONLY CATEGORY</span></div>
+        <section class="cover-feature">
+          <p class="draft-banner">DRAFT · Harris to review and amend</p>
+          <h1 class="cover-feature-head"><a href="/article/harris-juniorpreneur" data-link>Harris Wyllie launches his new business venture</a></h1>
+          <p class="cover-feature-line">Under the Your News® Juniorpreneur programme</p>
+          <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
+          <figure class="cover-portrait" data-cover-portrait hidden>
+            <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, editor of THE BELL." data-harris-photo>
+          </figure>
+        </section>
         <div class="cover-stories">
           <div>
-            <div class="cover-item"><div class="cover-num">01</div><div class="cover-head">${esc(a.title).toUpperCase()}</div></div>
-            <div class="cover-item"><div class="cover-num">02</div><div class="cover-head">${esc(b.title).toUpperCase()}</div></div>
-            <div class="cover-item"><div class="cover-num">03</div><div class="cover-head">${esc(c.title).toUpperCase()}</div></div>
+            <p class="cover-secondary-label">Also in this issue</p>
+            ${a ? `<div class="cover-item"><div class="cover-num">01</div><div class="cover-head cover-head-secondary">${esc(a.title).toUpperCase()}</div></div>` : ""}
+            ${b ? `<div class="cover-item"><div class="cover-num">02</div><div class="cover-head cover-head-secondary">${esc(b.title).toUpperCase()}</div></div>` : ""}
+            ${c ? `<div class="cover-item"><div class="cover-num">03</div><div class="cover-head cover-head-secondary">${esc(c.title).toUpperCase()}</div></div>` : ""}
           </div>
-          <div>${icon("clubs")}<p class="meta">Graphic cover art for the test. No photos of people.</p></div>
+          <div data-cover-graphic>${icon("clubs")}<p class="meta">Graphic cover art for the test. No photos of people.</p></div>
         </div>
         <div class="also-grid">
           <div><div class="label-chip">SCHOOL REPORT</div><h3>SHORT UPDATES BETWEEN ISSUES</h3></div>
@@ -1675,6 +1760,26 @@
       };
       if (img.complete && img.naturalWidth === 0) fail();
       else img.addEventListener("error", fail, { once: true });
+    });
+  }
+
+  function showHarrisPortrait() {
+    app.querySelectorAll("img[data-harris-photo]").forEach((img) => {
+      const figure = img.closest("[data-harris-portrait], [data-cover-portrait]");
+      const reveal = () => {
+        if (figure) figure.hidden = false;
+        const graphic = app.querySelector("[data-cover-graphic]");
+        if (graphic && figure && figure.hasAttribute("data-cover-portrait")) graphic.hidden = true;
+      };
+      const hide = () => {
+        if (figure) figure.hidden = true;
+      };
+      if (img.complete && img.naturalWidth > 0) reveal();
+      else if (img.complete) hide();
+      else {
+        img.addEventListener("load", reveal, { once: true });
+        img.addEventListener("error", hide, { once: true });
+      }
     });
   }
 
@@ -3271,6 +3376,7 @@
     else app.innerHTML = renderHome();
     rewriteLinks();
     showAwardPlaceholders();
+    showHarrisPortrait();
     bindCoverViewer();
   }
 

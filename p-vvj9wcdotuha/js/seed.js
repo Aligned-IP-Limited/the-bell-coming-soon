@@ -20,6 +20,33 @@ window.BELL_SEED = {
   },
   "articles": [
     {
+      "id": "harris-juniorpreneur",
+      "slug": "harris-juniorpreneur",
+      "example": false,
+      "featured": false,
+      "coverStory": true,
+      "kicker": "COVER STORY",
+      "type": "Cover story",
+      "title": "Harris Wyllie launches his new business venture",
+      "dek": "Exciting times ahead with National 5s just round the corner.",
+      "icon": "updates",
+      "date": "25 January 2027",
+      "rightOfReply": false,
+      "body": [
+        "Harris Wyllie, an S3 pupil at Paisley Grammar School, is the editor of THE BELL., his new business venture under the Your News® Juniorpreneur programme. THE BELL. is a digital school magazine with the tagline More than just school news, and Issue 01 is the weekly cover for the week of 25 January 2027.",
+        "The idea is simple: a magazine made by pupils, for pupils, covering the clubs, ideas, interviews and school life that matter to them. Harris writes and edits, and he wants THE BELL. to be professional, with a bit of edge.",
+        "Paisley Grammar School is the launchpad and pilot for THE BELL., with a plan to roll out to schools across Scotland and beyond.",
+        "Harris describes himself as an aspiring entrepreneur with a vision to achieve goals. His awards include Communicator of the Year, the Malcolm Braveheart leadership award 2026, winner of the Springboard FutureChef school heat 2026/2027, and Chef of the Month for November 2026. He hopes running a magazine will build on those skills, from writing and speaking to planning, teamwork and understanding how a business works.",
+        "There is plenty to juggle. With his National 5s just round the corner, Harris is balancing his studies with editing and building THE BELL. He says the two can help each other, with the magazine giving him real practice in English and Business Management.",
+        "These are exciting times ahead, and this is only the beginning."
+      ],
+      "tips": [
+        "Start with an idea you believe in, and work at it every day.",
+        "Listen to people, ask good questions, and always give a right of reply.",
+        "Keep your goals in sight, even when exams are just round the corner."
+      ]
+    },
+    {
       "id": "clubs",
       "slug": "clubs-pupils-want-to-start",
       "example": true,

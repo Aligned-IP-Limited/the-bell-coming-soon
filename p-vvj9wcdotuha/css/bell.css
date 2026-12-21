@@ -2490,3 +2490,80 @@ input:focus, textarea:focus, select:focus {
   .cover-arrow { width: 100%; }
   .cover-archive { grid-template-columns: 1fr; }
 }
+
+.cover-feature { margin: 8px 0 22px; }
+.cover-feature .draft-banner,
+.harris-story .draft-banner {
+  display: block;
+  width: fit-content;
+  margin: 0 0 12px;
+  padding: 6px 8px;
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cover-feature-head {
+  margin: 0 0 10px;
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 52px);
+  line-height: 0.98;
+}
+.cover-feature-head a {
+  color: #ffffff;
+  text-decoration: none;
+}
+.cover-feature-head a:hover,
+.cover-feature-head a:focus { color: var(--acid); }
+.cover-feature-line {
+  margin: 0 0 8px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-size: clamp(16px, 2.4vw, 22px);
+  line-height: 1.25;
+}
+.cover-portrait { margin: 16px 0 0; }
+.cover-portrait img,
+.harris-portrait img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+  background: #101014;
+}
+.cover-secondary-label {
+  margin: 0 0 12px;
+  color: var(--acid);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cover-head-secondary { font-size: clamp(20px, 3vw, 30px); }
+.harris-tips {
+  margin: 22px 0;
+  padding: 16px;
+  border: 1px solid rgba(230, 255, 0, 0.45);
+  border-top: 4px solid var(--acid);
+  border-left: 4px solid var(--acid);
+  background: #0a0a0c;
+}
+.harris-tips h2 {
+  margin: 6px 0 12px;
+  color: #ffffff;
+}
+.harris-tips ol {
+  margin: 0;
+  padding-left: 22px;
+  color: #ececf1;
+}
+.harris-tips li { margin: 0 0 10px; line-height: 1.45; }
+.harris-story .magazine-hero figcaption { padding-left: 28px; }
+.harris-story .label-chip { display: inline-block; }
