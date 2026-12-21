@@ -1031,10 +1031,7 @@
   }
 
   function storyArt(article) {
-    if (article && article.id === "harris-juniorpreneur") {
-      return `<div class="art art-photo art-portrait"><img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL."></div>`;
-    }
-    if (article && (article.id === "clubs" || article.id === "fundraising" || article.id === "questions")) {
+    if (article && (article.id === "clubs" || article.id === "fundraising" || article.id === "questions" || article.id === "harris-juniorpreneur")) {
       const media = mediaFor(article);
       if (media && media.hero) {
         return `<div class="art art-photo"><img src="${esc(media.hero)}" alt="${esc(media.heroAlt || article.title)}"></div>`;
@@ -1184,6 +1181,11 @@
   }
 
   const ARTICLE_MEDIA = {
+    "harris-juniorpreneur": {
+      hero: "media/harris-venture-hero.jpg",
+      heroAlt: "Illustration of a tablet, trophy and chef's hat with a rising yellow arrow, with the headline New venture. Big ideas.",
+      heroCaption: "New venture. Big ideas. Harris Wyllie launches his new business venture.",
+    },
     clubs: {
       hero: "media/badminton-club-hero.jpg",
       heroAlt: "Illustration of a smiling shuttlecock flying over a badminton net, with the headline Shuttle happens!",
@@ -2154,10 +2156,13 @@
   }
 
   function pilotSection() {
-    return `<section class="pilot-section">
-      <p class="home-support-label">Pilot project</p>
-      <h2>Launchpad and pilot</h2>
-      <p>Paisley Grammar School is the launchpad and pilot for THE BELL., with a plan to roll out to schools across Scotland and beyond.</p>
+    return `<section class="pilot-section pilot-with-photo">
+      <div class="pilot-copy">
+        <p class="home-support-label">Pilot project</p>
+        <h2>Launchpad and pilot</h2>
+        <p>Paisley Grammar School is the launchpad and pilot for THE BELL., with a plan to roll out to schools across Scotland and beyond.</p>
+      </div>
+      <img class="pilot-photo" src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL.">
     </section>`;
   }
 

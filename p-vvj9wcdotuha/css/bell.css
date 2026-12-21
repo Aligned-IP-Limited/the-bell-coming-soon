@@ -3665,3 +3665,8 @@ body.is-offline { background: #0A0A0C; }
 }
 .sma-password-eye:focus-visible { outline: 3px solid #E6FF00; outline-offset: -3px; }
 .sma-password-eye svg[hidden] { display: none; }
+
+.pilot-section.pilot-with-photo { display: flex; align-items: center; gap: 16px; }
+.pilot-with-photo .pilot-copy { flex: 1 1 auto; min-width: 0; }
+.pilot-with-photo .pilot-photo { flex: 0 0 auto; width: 112px; height: 140px; object-fit: cover; object-position: center 25%; border: 1px solid var(--acid); display: block; }
+@media (min-width: 760px) { .pilot-with-photo .pilot-photo { width: 150px; height: 188px; } }
