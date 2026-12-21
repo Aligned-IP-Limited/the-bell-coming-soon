@@ -2794,6 +2794,32 @@ input:focus, textarea:focus, select:focus {
 .status-closed { color: #d8d8de; }
 
 .concerns-page { max-width: 760px; }
+.lost-page { max-width: 760px; }
+.lost-card {
+  border: 1px solid rgba(230, 255, 0, 0.45);
+  border-top: 4px solid var(--acid);
+  border-left: 4px solid var(--acid);
+  background: #0a0a0c;
+  padding: 18px 16px;
+  margin: 16px 0;
+  color: #ffffff;
+}
+.lost-card h2 {
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.05;
+  margin: 0 0 10px;
+  color: #ffffff;
+}
+.lost-card p {
+  margin: 0;
+  color: #ececf1;
+  line-height: 1.45;
+}
+.lost-page .form-card { margin-top: 16px; }
+.lost-page .role-option input[type="checkbox"] { width: auto; }
+.lost-page .notice p { margin: 0 0 6px; }
 .concern-emergency {
   background: var(--acid);
   color: var(--acid-ink);

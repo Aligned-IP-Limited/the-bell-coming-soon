@@ -36,6 +36,8 @@
     seemisNotice: "",
     seemisDraft: null,
     seemisPreview: null,
+    lostNotice: "",
+    lostDraft: null,
     coverIndex: null,
     coverEndNotice: "",
     footerOpen: {},
@@ -78,6 +80,7 @@
   const DONATIONS_KEY = "the-bell-donations-v1";
   const CONCERNS_KEY = "the-bell-concerns-v1";
   const POLICE_REPORTS_KEY = "the-bell-police-reports-v1";
+  const LOST_THEFT_KEY = "the-bell-lost-theft-v1";
   let seemisHashPending = location.hash === "#seemis";
   const player = {
     watchId: null,
@@ -620,6 +623,7 @@
            ${footerLinks([
              ["/support", "Advice and support"],
              ["/support", "Your school records on SEEMiS"],
+             ["/lost-and-theft", "Lost and theft"],
              ["/concerns", "Raise a concern"],
              ["/apps", "Download the apps"],
              ["/account", "Open My THE BELL."],
@@ -807,6 +811,7 @@
           ${readSignup() ? menuLink("/account", "My THE BELL.") : ""}
           ${menuLink("/support", "Need advice? Talk to someone")}
           ${menuLink("/support#seemis", "SEEMiS: request your school records", "menu-seemis")}
+          ${menuLink("/lost-and-theft", "Lost and theft")}
           ${menuLink("/concerns", "Raise a concern")}
           ${menuLink("/publish", "Publish Your News®")}
           ${menuLink("/apps", "Apps")}
@@ -2523,6 +2528,17 @@
     return Array.isArray(list) ? list : [];
   }
 
+  function readLostReports() {
+    const list = readJson(LOST_THEFT_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function lostKindLabel(kind) {
+    if (kind === "found") return "Found item";
+    if (kind === "theft") return "Theft";
+    return "Lost item";
+  }
+
   function concernRaiserLabel(value) {
     if (value === "pupil") return "Pupil";
     if (value === "parent") return "Parent or carer";
@@ -3569,6 +3585,52 @@
       </div>${footer()}`;
   }
 
+  function renderLostTheft() {
+    const draft = state.lostDraft || {};
+    return `${privacy()}${desktopChrome("lost-and-theft")}${mobileChrome()}
+      <div class="page lost-page">
+        <p class="support-kicker">School life</p>
+        <h1 class="support-title">Lost and theft</h1>
+        <p class="support-lead">Lost something at school, found something that isn't yours, or had something stolen? Use this page to report it to THE BELL. so it can be passed on and, where appropriate, mentioned in the magazine to help items get back to their owners.</p>
+        <section class="lost-card">
+          <h2>Lost an item</h2>
+          <p>Tell us what you lost, and where and when you last had it. Include anything that would help identify it, such as the colour, brand or a name written on it.</p>
+        </section>
+        <section class="lost-card">
+          <h2>Found an item</h2>
+          <p>If you find something, hand it in to the school office. You can also let us know here so it can be listed.</p>
+        </section>
+        <section class="lost-card">
+          <h2>Report a theft</h2>
+          <p>If something has been stolen, tell a teacher or a member of school staff as soon as possible. If you or someone else is in immediate danger, call 999.</p>
+        </section>
+        <form class="form-card" data-lost-theft>
+          <h3>Report a lost, found or stolen item</h3>
+          <fieldset class="role-set">
+            <legend>I am reporting:</legend>
+            <label class="role-option"><input type="radio" name="kind" value="lost" ${draft.kind === "lost" ? "checked" : ""} required> Lost item</label>
+            <label class="role-option"><input type="radio" name="kind" value="found" ${draft.kind === "found" ? "checked" : ""}> Found item</label>
+            <label class="role-option"><input type="radio" name="kind" value="theft" ${draft.kind === "theft" ? "checked" : ""}> Theft</label>
+          </fieldset>
+          <label>What is the item?</label>
+          <input name="item" maxlength="120" required value="${esc(draft.item || "")}">
+          <label>Where did it happen? (optional)</label>
+          <input name="where" maxlength="120" value="${esc(draft.where || "")}">
+          <label>When did it happen? (optional)</label>
+          <input name="when" maxlength="80" value="${esc(draft.when || "")}">
+          <label>Description (colour, brand, distinguishing marks)</label>
+          <textarea name="description" maxlength="800">${esc(draft.description || "")}</textarea>
+          <label>Your name (optional)</label>
+          <input name="name" maxlength="80" value="${esc(draft.name || "")}">
+          <label>Your email (optional)</label>
+          <input name="email" type="email" maxlength="120" value="${esc(draft.email || "")}">
+          <label class="role-option"><input type="checkbox" name="listItem" value="yes" ${draft.listItem ? "checked" : ""}> I am happy for this item to be listed in THE BELL.</label>
+          <p><button class="btn-acid" type="submit">Send report</button></p>
+          <div class="notice" data-lost-notice>${state.lostNotice}</div>
+        </form>
+      </div>${footer()}`;
+  }
+
   function renderConcerns() {
     const draft = state.concernDraft || {};
     return `${privacy()}${desktopChrome("concerns")}${mobileChrome()}
@@ -3944,6 +4006,7 @@
     else if (path === "/account") app.innerHTML = renderAccount();
     else if (path === "/support") app.innerHTML = renderSupport();
     else if (path === "/concerns") app.innerHTML = renderConcerns();
+    else if (path === "/lost-and-theft") app.innerHTML = renderLostTheft();
     else if (path === "/school") app.innerHTML = renderSchool();
     else if (path === "/interview") app.innerHTML = renderInterview();
     else if (path === "/advertise") app.innerHTML = renderAdvertise();
@@ -4454,6 +4517,60 @@
       state.signupDraft = null;
       state.signupNotice = "";
       go("/account");
+      return;
+    }
+    const lostForm = event.target.closest("[data-lost-theft]");
+    if (lostForm) {
+      event.preventDefault();
+      const form = new FormData(lostForm);
+      const kind = safeText(form.get("kind"), 20);
+      const item = safeText(form.get("item"), 120);
+      const where = safeText(form.get("where"), 120);
+      const when = safeText(form.get("when"), 80);
+      const description = safeText(form.get("description"), 800);
+      const name = safeText(form.get("name"), 80);
+      const email = safeText(form.get("email"), 120);
+      const listItem = form.get("listItem") === "yes";
+      state.lostDraft = { kind, item, where, when, description, name, email, listItem };
+      if (!["lost", "found", "theft"].includes(kind) || !item) {
+        state.lostNotice = "Say whether you are reporting a lost item, a found item or a theft, and what the item is.";
+        render();
+        const notice = app.querySelector("[data-lost-notice]");
+        if (notice) notice.scrollIntoView({ block: "center" });
+        return;
+      }
+      const savedAt = new Date().toISOString();
+      const reports = readLostReports();
+      reports.unshift({
+        id: "lost-" + Date.now(),
+        kind,
+        item,
+        where,
+        when,
+        description,
+        name,
+        email,
+        listItem,
+        savedAt,
+      });
+      writeJson(LOST_THEFT_KEY, reports.slice(0, 40));
+      const summary = [
+        "Thank you. Your report has been recorded.",
+        "Recorded " + formatWhen(savedAt) + ".",
+        "I am reporting: " + lostKindLabel(kind),
+        "Item: " + item,
+      ];
+      if (where) summary.push("Where: " + where);
+      if (when) summary.push("When: " + when);
+      if (description) summary.push("Description: " + description);
+      if (name) summary.push("Name: " + name);
+      if (email) summary.push("Email: " + email);
+      summary.push(listItem ? "Listed in THE BELL.: yes" : "Listed in THE BELL.: no");
+      state.lostDraft = null;
+      state.lostNotice = summary.map((line) => `<p>${esc(line)}</p>`).join("");
+      render();
+      const notice = app.querySelector("[data-lost-notice]");
+      if (notice) notice.scrollIntoView({ block: "center" });
       return;
     }
     const concernForm = event.target.closest("[data-concern]");
