@@ -2649,19 +2649,46 @@ input:focus, textarea:focus, select:focus {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.cover-feature-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.cover-feature-link:focus-visible {
+  outline: 3px solid var(--acid);
+  outline-offset: 4px;
+}
 .cover-feature-head {
   margin: 0 0 10px;
+  color: #ffffff;
   font-family: "Archivo Black", sans-serif;
   font-weight: 400;
   font-size: clamp(28px, 5vw, 52px);
   line-height: 0.98;
+  text-decoration: underline;
+  text-decoration-color: var(--acid);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
-.cover-feature-head a {
-  color: #ffffff;
-  text-decoration: none;
+.cover-feature-link:hover .cover-feature-head,
+.cover-feature-link:focus .cover-feature-head { color: var(--acid); }
+.cover-read-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 12px 18px;
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-family: Archivo, sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-.cover-feature-head a:hover,
-.cover-feature-head a:focus { color: var(--acid); }
+.cover-feature-link:hover .cover-read-cta,
+.cover-feature-link:focus .cover-read-cta { filter: brightness(1.04); }
 .cover-feature-line {
   margin: 0 0 8px;
   color: var(--acid);
@@ -2715,6 +2742,10 @@ input:focus, textarea:focus, select:focus {
   .cover-feature-grid,
   .harris-awards-split { grid-template-columns: 1fr; }
   .cover-portrait { order: -1; }
+  .cover-read-cta { display: flex; width: 100%; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .cover-read-cta { display: flex; width: 100%; }
 }
 .cover-secondary-label {
   margin: 0 0 12px;

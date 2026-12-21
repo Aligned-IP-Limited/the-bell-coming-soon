@@ -1673,17 +1673,20 @@
         </aside>
         <section class="cover-feature">
           <p class="draft-banner">DRAFT · Harris to review and amend</p>
-          <div class="cover-feature-grid">
-            <div class="cover-feature-copy">
-              <h1 class="cover-feature-head"><a href="/article/harris-juniorpreneur" data-link>Harris Wyllie launches his new business venture</a></h1>
-              <p class="cover-feature-line">Under the Your News® Juniorpreneur programme</p>
-              <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
+          <a class="cover-feature-link" href="/article/harris-juniorpreneur" data-link>
+            <div class="cover-feature-grid">
+              <div class="cover-feature-copy">
+                <h1 class="cover-feature-head">Harris Wyllie launches his new business venture</h1>
+                <p class="cover-feature-line">Under the Your News® Juniorpreneur programme</p>
+                <p class="cover-feature-line">Exciting times ahead with National 5s just round the corner.</p>
+              </div>
+              <figure class="cover-portrait" data-cover-portrait>
+                <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL." data-harris-photo>
+                <figcaption>Harris Wyllie</figcaption>
+              </figure>
             </div>
-            <figure class="cover-portrait" data-cover-portrait>
-              <img src="assets/harris-portrait.jpg" alt="Harris Wyllie, founder and editor of THE BELL." data-harris-photo>
-              <figcaption>Harris Wyllie</figcaption>
-            </figure>
-          </div>
+            <span class="cover-read-cta">Read the article →</span>
+          </a>
         </section>
         <div class="cover-stories">
           <div>
