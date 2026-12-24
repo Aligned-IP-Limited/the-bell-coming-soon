@@ -3709,3 +3709,102 @@ body.is-offline { background: #0A0A0C; }
   letter-spacing: 0.02em;
   border: 1px solid #E6FF00;
 }
+
+
+/* v112: mobile bottom bar with the raised acid Publish Your News® centre circle */
+.bell-tabbar { display: none; }
+@media (max-width: 767px) {
+  body.has-bell-tabbar nav.bell-tabbar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 15;
+    height: calc(66px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 2px env(safe-area-inset-bottom, 0px);
+    background: #050506;
+    border-top: 2px solid var(--acid);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.55);
+    align-items: flex-start;
+    justify-content: space-around;
+    overflow: visible;
+  }
+  body.has-bell-tabbar .bell-tabbar-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    height: 52px;
+    padding: 3px 0 0;
+    margin: 0;
+    background: none;
+    border: 0;
+    color: #ffffff;
+    font-family: Archivo, Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    cursor: pointer;
+  }
+  body.has-bell-tabbar .bell-tabbar-item svg { width: 22px; height: 22px; }
+  body.has-bell-tabbar .bell-tabbar-item.active { color: var(--acid); }
+  body.has-bell-tabbar .bell-tabbar-pub {
+    flex: 0 0 92px;
+    width: 92px;
+    display: flex;
+    justify-content: center;
+    margin-top: -34px;
+    overflow: visible;
+    text-decoration: none;
+  }
+  body.has-bell-tabbar .bell-tabbar-pubc {
+    width: 92px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--acid);
+    border: 4px solid #050506;
+    box-shadow: 0 0 0 2px var(--acid), 0 6px 16px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 4px 6px 8px;
+    color: #000000;
+    box-sizing: border-box;
+  }
+  body.has-bell-tabbar .bell-tabbar-pubc svg { width: 16px; height: 16px; stroke: #000000; }
+  body.has-bell-tabbar .bell-tabbar-pub-l1,
+  body.has-bell-tabbar .bell-tabbar-pub-l2 {
+    display: block;
+    color: #000000;
+    font-family: Archivo, Inter, sans-serif;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+  }
+  body.has-bell-tabbar .bell-tabbar-pub-l1 { font-size: 12px; text-transform: uppercase; }
+  body.has-bell-tabbar .bell-tabbar-pub-l2 { font-size: 11px; }
+  body.has-bell-tabbar .bell-tabbar-pub.active .bell-tabbar-pubc { box-shadow: 0 0 0 2px #ffffff, 0 6px 16px rgba(0, 0, 0, 0.6); }
+  body.has-bell-tabbar .bell-tabbar-item:focus-visible,
+  body.has-bell-tabbar .bell-tabbar-pub:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+  body.has-bell-tabbar .footer { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  body.has-bell-tabbar .drawer-panel { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* v112: sub-headings inside the Trade mark and licensing footer accordion */
+.footer-fold-panel .footer-subhead {
+  margin: 14px 0 6px;
+  color: #ffffff;
+  font-family: Archivo, Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.footer-fold-panel a[rel~="noreferrer"] { text-decoration: underline; text-underline-offset: 3px; }

@@ -1033,8 +1033,14 @@
         ${footerFold(
           "trademark",
           "Trade mark and licensing",
-          `<p>Your News® is a registered trade mark of the UK Intellectual Property Office (UKIPO). The Your News® trade mark is licensed to THE BELL. and operated under Your News (Trading) Limited by Aligned Holdings (U.K.) Limited, part of Your News Group Limited.</p>
-           <p>The technology used by THE BELL. is licensed to THE BELL. by Aligned IP Limited, part of Your News Group Limited.</p>`
+          `<p>THE BELL. is operated as a trading name of Your News (Trading) Limited (SC834985), part of Your News Group Limited.</p>
+           <p>Your News® is a UK trade mark registered with the UK Intellectual Property Office (UKIPO) and owned by Aligned Holdings (U.K.) Limited (SC580620), part of Your News Group Limited, and licensed under a head licence to Your News (Trading) Limited (SC834985).</p>
+           <p>The platform technology used by THE BELL. is owned by Aligned IP Limited (12714041), part of Your News Group Limited, and licensed under a head licence to Your News (Trading) Limited (SC834985).</p>
+           <h3 class="footer-subhead">Public liability insurance</h3>
+           <p>Your News (Trading) Limited (SC834985) maintains £10,000,000 Public Liability insurance (subject to policy terms, exclusions, and a £250 excess).</p>
+           <h3 class="footer-subhead">Cyber security certification</h3>
+           <p>Your News (Trading) Limited (SC834985) holds IASME Cyber Essentials certification (Certificate No. be38b7ee-7e9f-44bd-a433-e6894232325a, Profile 3.3 Danzell, Whole organisation scope, certified 20 November 2026 and valid until 20 November 2027).</p>
+           <p><a href="https://iasme.co.uk/cyber-essentials/ncsc-certificate-search/" target="_blank" rel="noopener noreferrer">Verify on the IASME register</a></p>`
         )}
       </div>
       ${publicPage() ? adSlot("footer") : ""}
@@ -5177,6 +5183,27 @@
     return Boolean(cloudOn && siteState && siteState.killSwitch && !isSmaPage());
   }
 
+  function mobileBottomBar() {
+    const page = document.body.dataset.page || "home";
+    if (page === "sma" || page === "sma-reset") return "";
+    const path = currentPath();
+    const icon = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const item = (href, label, d) => `<a href="${href}" data-link class="bell-tabbar-item${path === href ? " active" : ""}"${path === href ? ' aria-current="page"' : ""}>${icon(d)}<span>${label}</span></a>`;
+    return `<nav class="bell-tabbar" aria-label="Mobile shortcuts">
+      ${item("/", "Home", '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>')}
+      ${item("/news", "News", '<path d="M4 5h13v14H5a1 1 0 0 1-1-1V5z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2"/><path d="M7 9h7M7 12h7M7 15h5"/>')}
+      <a class="bell-tabbar-pub${path === "/publish" ? " active" : ""}" href="/publish" data-link aria-label="Publish Your News®"${path === "/publish" ? ' aria-current="page"' : ""}>
+        <span class="bell-tabbar-pubc">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+          <span class="bell-tabbar-pub-l1">Publish</span>
+          <span class="bell-tabbar-pub-l2">Your News®</span>
+        </span>
+      </a>
+      ${item("/updates", "Updates", '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>')}
+      <button type="button" class="bell-tabbar-item bell-tabbar-menu" data-drawer aria-label="Open menu" aria-expanded="${state.drawer ? "true" : "false"}">${icon('<path d="M4 7h16M4 12h16M4 17h16"/>')}<span>Menu</span></button>
+    </nav>`;
+  }
+
   function render() {
     if (!state.data) return;
     if (publicOffline()) {
@@ -5225,6 +5252,8 @@
     else if (path === "/awards") app.innerHTML = renderAwards();
     else if (path === "/aspirations") app.innerHTML = renderAspirations();
     else app.innerHTML = renderHome();
+    document.body.classList.toggle("has-bell-tabbar", !["sma", "sma-reset"].includes(document.body.dataset.page || "home"));
+    app.insertAdjacentHTML("beforeend", mobileBottomBar());
     rewriteLinks();
     showAwardPlaceholders();
     showHarrisPortrait();
