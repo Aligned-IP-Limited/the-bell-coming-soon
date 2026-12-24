@@ -3676,3 +3676,36 @@ body.is-offline { background: #0A0A0C; }
   .photo-split .photo-block img { width: 100%; height: auto; }
   .photo-split .article-body { width: 100%; }
 }
+
+/* v111: SMA sign-in card - status messages and reset link in crisp black on the white card */
+.sma-signin .notice,
+.sma-signin .sma-signin-notice,
+.sma-signin .meta,
+.sma-signin .sma-signin-note,
+.sma-signin .sma-signin-reset,
+.sma-signin .sma-signin-reset a,
+.sma-signin a:not(.btn-acid),
+.sma-signin a:not(.btn-acid):visited {
+  color: #000000;
+}
+.sma-signin .sma-signin-reset a,
+.sma-signin .meta a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.sma-signin .sma-signin-reset { font-size: 14px; }
+
+/* v111: badge for SMA items saved on this device only and still waiting to sync */
+.sma-device-only {
+  display: inline-block;
+  margin: 8px 0 4px;
+  padding: 4px 8px;
+  background: #E6FF00;
+  color: #000000;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid #E6FF00;
+}

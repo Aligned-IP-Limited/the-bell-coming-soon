@@ -213,7 +213,17 @@
   // Cloud rows first (newest first), then entries saved only on this device, then the labelled examples.
   function mergeQueue(kind, localList) {
     const local = Array.isArray(localList) ? localList : [];
-    if (!cloudQueues) return local;
+    if (!cloudQueues) {
+      // v111: shared queue not loaded (offline or storage unreachable). Badge local items not known to be shared.
+      if (!cloudOn || !isSmaPage() || !cloud.readSession()) return local;
+      const synced = readSyncedIds();
+      const known = new Set(Array.isArray(synced[kind]) ? synced[kind] : []);
+      return local.map((item) =>
+        isExampleItem(item) || item.status === "removed" || known.has(String(item.id || ""))
+          ? item
+          : Object.assign({}, item, { _deviceOnly: true })
+      );
+    }
     const examples = local.filter((item) => item.example);
     const rows = (cloudQueues[kind] || []).map(rowItem);
     const ids = new Set(rows.map((item) => item._clientId));
@@ -222,13 +232,145 @@
       if (removedHere.has(item._clientId) || removedHere.has(item.id)) item.status = "removed";
     });
     const rowIds = new Set(rows.map((item) => item.id));
-    const localOnly = local.filter((item) => !item.example && !ids.has(item.id) && !rowIds.has(item.id));
+    const localOnly = local
+      .filter((item) => !item.example && !ids.has(item.id) && !rowIds.has(item.id))
+      .map((item) => Object.assign({}, item, { _deviceOnly: true }));
     return rows.concat(localOnly, examples);
   }
 
   function cloudRow(kind, id) {
     if (!cloudQueues) return null;
     return (cloudQueues[kind] || []).find((row) => row.client_id === id) || null;
+  }
+
+  // v111: shared-queue sync. Local-only, non-example items saved on this device are uploaded to
+  // central storage when SMA opens while signed in, so every phone sees the same shared queue.
+  const SYNCED_KEY = "the-bell-synced-ids-v1";
+  let deviceSyncRunning = false;
+
+  function readSyncedIds() {
+    const saved = readJsonSafe(SYNCED_KEY, {});
+    return saved && typeof saved === "object" ? saved : {};
+  }
+
+  function markSynced(kind, id) {
+    const saved = readSyncedIds();
+    const list = Array.isArray(saved[kind]) ? saved[kind] : [];
+    if (!list.includes(id)) list.push(id);
+    saved[kind] = list.slice(-500);
+    try { writeJson(SYNCED_KEY, saved); } catch (err) {}
+  }
+
+  function localQueueLists() {
+    const store = readStore();
+    return {
+      story: { list: readSubmissions(), key: SUBMISSIONS_KEY },
+      comment: { list: Array.isArray(store.comments) ? store.comments : [], store: true },
+      tip: { list: readTips(), key: TIP_KEY },
+      signup: { list: readSignups(), key: SIGNUPS_KEY },
+      interview: { list: readInterviews(), key: INTERVIEWS_KEY },
+      concern: { list: readConcerns().concat(readPoliceReports()), keys: [[CONCERNS_KEY, readConcerns()], [POLICE_REPORTS_KEY, readPoliceReports()]] },
+      lost: { list: readLostReports(), key: LOST_THEFT_KEY },
+      advert: { list: readAdverts(), key: ADVERTS_KEY },
+      donation: { list: readDonations(), key: DONATIONS_KEY },
+    };
+  }
+
+  function saveLocalQueue(kind, entry) {
+    try {
+      if (entry.store) {
+        const store = readStore();
+        store.comments = entry.list;
+        writeStore(store);
+      } else if (entry.keys) {
+        entry.keys.forEach(([key, list]) => writeJson(key, list));
+      } else if (entry.key) {
+        writeJson(entry.key, entry.list);
+      }
+    } catch (err) {}
+  }
+
+  function isExampleItem(item) {
+    return !item || item.example === true || String(item.id || "").startsWith("ex-");
+  }
+
+  function cloudIdsFor(kind) {
+    const ids = new Set();
+    ((cloudQueues && cloudQueues[kind]) || []).forEach((row) => {
+      if (row.client_id) ids.add(String(row.client_id));
+      if (row.data && row.data.id) ids.add(String(row.data.id));
+    });
+    return ids;
+  }
+
+  async function syncLocalOnlyToCloud() {
+    if (!cloudOn || !cloudQueues || !cloud.readSession() || deviceSyncRunning) return { uploaded: 0, waiting: 0 };
+    deviceSyncRunning = true;
+    let uploaded = 0;
+    let waiting = 0;
+    try {
+      try { await flushOutbox(); } catch (err) {}
+      const reloaded = await cloud.loadQueues();
+      if (reloaded && reloaded.queues && !reloaded.failed) cloudQueues = reloaded.queues;
+      else if (!reloaded || reloaded.signedOut || reloaded.failed) return { uploaded, waiting };
+      const synced = readSyncedIds();
+      const queues = localQueueLists();
+      for (const kind of Object.keys(queues)) {
+        const entry = queues[kind];
+        const ids = cloudIdsFor(kind);
+        const alreadySynced = new Set(Array.isArray(synced[kind]) ? synced[kind] : []);
+        let changed = false;
+        for (const item of entry.list) {
+          if (isExampleItem(item)) continue;
+          if (!item.id) {
+            // Older local entries without an id get a stable id so they are only uploaded once.
+            const basis = [kind, item.savedAt || item.createdAt || "", item.email || "", item.name || ""].join("|");
+            let hash = 0;
+            for (let i = 0; i < basis.length; i++) hash = (hash * 31 + basis.charCodeAt(i)) >>> 0;
+            item.id = kind + "-local-" + hash.toString(36);
+            changed = true;
+          }
+          const id = String(item.id);
+          if (ids.has(id)) continue;
+          // Uploaded earlier from this device but no longer in the shared queue (deleted there): do not bring it back.
+          if (alreadySynced.has(id)) continue;
+          // Removed on this device and never shared: keep it off the shared queue.
+          if (item.status === "removed") continue;
+          let result;
+          try {
+            result = await cloud.submit(kind, cleanForCloud(item), id);
+          } catch (err) {
+            result = { sent: false };
+          }
+          if (result && result.sent) {
+            uploaded++;
+            markSynced(kind, id);
+            const status = item.status;
+            if (status && !["pending", "new"].includes(status)) {
+              try { await cloud.setStatus(kind, id, status); } catch (err) {}
+            }
+          } else {
+            waiting++;
+          }
+        }
+        if (changed) saveLocalQueue(kind, entry);
+      }
+      if (uploaded) {
+        const after = await cloud.loadQueues();
+        if (after && after.queues && !after.failed) cloudQueues = after.queues;
+      }
+      // Remember every shared id this device has seen.
+      Object.keys(queues).forEach((kind) => cloudIdsFor(kind).forEach((id) => markSynced(kind, id)));
+    } finally {
+      deviceSyncRunning = false;
+    }
+    return { uploaded, waiting };
+  }
+
+  function deviceOnlyBadge(item) {
+    return item && item._deviceOnly && !item.example
+      ? `<p class="sma-device-only">Saved on this device only — waiting to sync</p>`
+      : "";
   }
 
   async function refreshCloudQueues() {
@@ -3222,7 +3364,7 @@
   function lostPanel() {
     const list = mergeQueue("lost", readLostReports());
     if (!list.length) return `<p class="muted">No lost, found or theft reports yet.</p>`;
-    return list.map((item) => `<article class="queue-item sma-item">
+    return list.map((item) => `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
       <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(simpleStatusLabel(item.status || "new")).toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
       <h3>${esc(lostKindLabel(item.kind))}: ${esc(item.item)}</h3>
       ${item.where ? `<p class="meta">Where: ${esc(item.where)}</p>` : ""}
@@ -3240,7 +3382,7 @@
   function advertsPanel() {
     const list = mergeQueue("advert", readAdverts());
     if (!list.length) return `<p class="muted">No advert bookings yet.</p>`;
-    return `<p>Advert bookings are demonstrations. No payment is taken.</p>` + list.map((item) => `<article class="queue-item sma-item">
+    return `<p>Advert bookings are demonstrations. No payment is taken.</p>` + list.map((item) => `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
       <div class="status-${item.status === "approved" ? "approved" : item.status === "rejected" ? "rejected" : "pending"}">${item.status === "approved" || item.status === "rejected" ? esc(simpleStatusLabel(item.status)).toUpperCase() : "NEW"}${item.example ? " · EXAMPLE" : ""}</div>
       <h3>${esc(item.name || "Advertiser")}</h3>
       ${item.text ? `<p>${esc(item.text)}</p>` : ""}
@@ -3259,7 +3401,7 @@
     const list = mergeQueue("donation", readDonations());
     if (!list.length) return `<p class="muted">No donations yet.</p>`;
     const total = list.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-    return `<p>Donations are demonstrations. No payment is taken. ${list.length} recorded, £${esc(total.toFixed(2))} in total.</p>` + list.map((item) => `<article class="queue-item sma-item">
+    return `<p>Donations are demonstrations. No payment is taken. ${list.length} recorded, £${esc(total.toFixed(2))} in total.</p>` + list.map((item) => `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
       <div class="status-pending">DONATION${item.example ? " · EXAMPLE" : ""}</div>
       <h3>£${esc(item.amount || "")}</h3>
       <p class="meta">${item.name ? esc(item.name) : "No name given"}${item.email ? " · " + esc(item.email) : ""} · ${esc(item.method || "")}</p>
@@ -3433,7 +3575,7 @@
               </div>
             </form>`
           : "";
-        return `<article class="queue-item si-item" data-si-item="${esc(key)}">
+        return `<article class="queue-item si-item" data-si-item="${esc(key)}">${deviceOnlyBadge(entry.item)}
           <div class="status-pending">${esc(entry.label).toUpperCase()} · AWAITING APPROVAL${entry.example ? " · EXAMPLE" : ""}</div>
           ${original}
           <div class="si-suggestion">
@@ -3581,7 +3723,7 @@
         ? submissions
             .map((item) => {
               const editing = state.smaEditId === item.id && item.status === "pending";
-              return `<article class="queue-item sma-item">
+              return `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
                 <div class="status-${item.status === "pending" ? "pending" : item.status}">${item.status === "pending" ? "AWAITING APPROVAL" : item.status.toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
                 ${
                   editing
@@ -3634,7 +3776,7 @@
         ${
           pendingComments
             .map(
-              (comment) => `<div class="queue-item">
+              (comment) => `<div class="queue-item">${deviceOnlyBadge(comment)}
                 <div class="status-pending">AWAITING APPROVAL${comment.example ? " · EXAMPLE" : ""}${comment.flagged ? " · FLAGGED FOR REVIEW" : ""}</div>
                 <p><strong>${esc(comment.name)}</strong> on ${esc(commentStoryTitle(comment.articleId))}</p>
                 <p>${esc(comment.body)}</p>
@@ -3650,7 +3792,7 @@
         <h3>Already checked</h3>
         ${
           reviewedComments
-            .map((comment) => `<div class="queue-item"><div class="status-${comment.status}">${comment.status === "removed" ? "REMOVED" : esc(comment.status).toUpperCase()}</div><p>${esc(comment.body)}</p>
+            .map((comment) => `<div class="queue-item">${deviceOnlyBadge(comment)}<div class="status-${comment.status}">${comment.status === "removed" ? "REMOVED" : esc(comment.status).toUpperCase()}</div><p>${esc(comment.body)}</p>
                 ${
                   comment.status === "approved"
                     ? `<div class="queue-actions"><button class="btn-ghost sma-remove" type="button" data-sma-remove-comment="${esc(comment.id)}">Remove</button></div>`
@@ -3715,7 +3857,7 @@
       panel = tips.length
         ? tips
             .map(
-              (tip) => `<div class="queue-item">
+              (tip) => `<div class="queue-item">${deviceOnlyBadge(tip)}
                 <div class="status-${tip.status === "pending" ? "pending" : tip.status}">${tip.status === "pending" ? "AWAITING APPROVAL" : tip.status.toUpperCase()}${tip.example ? " · EXAMPLE" : ""}</div>
                 <p>${esc(tip.idea)}</p>
                 <p class="meta">${tip.name ? esc(tip.name) + " · " : ""}${esc(formatWhen(tip.savedAt))}</p>
@@ -3735,7 +3877,7 @@
       panel = signups.length
         ? signups
             .map(
-              (signup) => `<div class="queue-item">
+              (signup) => `<div class="queue-item">${deviceOnlyBadge(signup)}
                 <div class="status-pending">${signup.example ? "EXAMPLE" : "SIGN-UP"}</div>
                 <p><strong>${esc(signup.name)}</strong></p>
                 <p class="meta">${esc(signup.email)} · ${esc(roleLabel(signup.role, signup.roleOther))}${signup.school ? " · " + esc(signup.school) : ""}${signup.yearGroup ? " · " + esc(signup.yearGroup) : ""} · ${esc(formatWhen(signup.savedAt))}</p>
@@ -3749,7 +3891,7 @@
           concerns.length
             ? concerns
                 .map(
-                  (item) => `<article class="queue-item sma-item">
+                  (item) => `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
                     <div class="status-${item.status === "closed" ? "closed" : item.status === "reviewing" ? "reviewing" : "new"}">${esc(concernStatusLabel(item.status)).toUpperCase()}${item.example ? " · EXAMPLE" : ""}${item.policeReport ? " · POLICE REPORT" : ""}</div>
                     <h3>${esc(item.policeReport ? "Police report" : concernAboutLabel(item.about))}</h3>
                     <p>${esc(item.what)}</p>
@@ -3774,7 +3916,7 @@
         ? interviews
             .map((item) => {
               const editing = state.smaEditId === item.id && item.status === "pending";
-              return `<article class="queue-item sma-item">
+              return `<article class="queue-item sma-item">${deviceOnlyBadge(item)}
                 <div class="status-${item.status === "pending" ? "pending" : item.status}">${item.status === "pending" ? "AWAITING APPROVAL" : item.status.toUpperCase()}${item.example ? " · EXAMPLE" : ""}</div>
                 ${
                   editing
@@ -5165,6 +5307,7 @@
     }
     if (event.target.closest("[data-sma-refresh]")) {
       await refreshCloudQueues();
+      try { await syncLocalOnlyToCloud(); } catch (err) {}
       if (!state.smaNotice) state.smaNotice = "Queues refreshed.";
       render();
       return;
@@ -5813,6 +5956,7 @@
       state.smaTab = "stories";
       state.smaNotice = "";
       await refreshCloudQueues();
+      try { await syncLocalOnlyToCloud(); } catch (err) {}
       render();
       return;
     }
@@ -6478,6 +6622,7 @@
       if (cloudOn && isSmaPage() && cloud.readSession()) {
         try {
           await refreshCloudQueues();
+          await syncLocalOnlyToCloud();
         } catch (err) {}
       }
       render();
