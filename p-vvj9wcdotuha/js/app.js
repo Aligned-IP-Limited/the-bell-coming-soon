@@ -1039,8 +1039,8 @@
            <h3 class="footer-subhead">Public liability insurance</h3>
            <p>Your News (Trading) Limited (SC834985) maintains £10,000,000 Public Liability insurance (subject to policy terms and exclusions).</p>
            <h3 class="footer-subhead">Cyber security certification</h3>
-           <p>Your News (Trading) Limited (SC834985) holds IASME Cyber Essentials certification (Certificate No. be38b7ee-7e9f-44bd-a433-e6894232325a, Profile 3.3 Danzell, Whole organisation scope, certified 20 November 2026 and valid until 20 November 2027).</p>
-           <p><a href="https://iasme.co.uk/cyber-essentials/ncsc-certificate-search/" target="_blank" rel="noopener noreferrer">Verify on the IASME register</a></p>`
+           <p>Your News (Trading) Limited (SC834985) holds IASME Cyber Essentials certification (Profile 3.3 Danzell, Whole organisation scope, certified 20 November 2026 and valid until 20 November 2027).</p>
+           <p><a href="docs/Your-News-Trading-Limited-Cyber-Essentials-Certificate.pdf" target="_blank" rel="noopener noreferrer">View Cyber Essentials certificate (PDF)</a> &middot; <a href="https://iasme.co.uk/cyber-essentials/ncsc-certificate-search/" target="_blank" rel="noopener noreferrer">Verify on the IASME register</a></p>`
         )}
       </div>
       ${publicPage() ? adSlot("footer") : ""}
